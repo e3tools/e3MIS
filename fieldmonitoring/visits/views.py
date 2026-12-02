@@ -91,15 +91,19 @@ def _confirms_capture_of(user, visit) -> bool:
 class PhotoView(APIView):
     """Photos are served through an authorised endpoint, never as public media."""
 
+    # Which of the visit's two arrival photos this endpoint serves.
+    field = "photo"
+
     @extend_schema(responses={(200, "image/jpeg"): bytes})
     def get(self, request, visit_id):
-        visit = get_object_or_404(Visit.objects.select_related("user", "photo"), pk=visit_id)
+        visit = get_object_or_404(Visit.objects.select_related("user", self.field), pk=visit_id)
         if not can_view_visit(request.user, visit) and not _confirms_capture_of(request.user, visit):
             raise PermissionDenied()
-        if not visit.photo:
+        photo = getattr(visit, self.field)
+        if not photo:
             raise Http404
         try:
-            handle = visit.photo.file.open("rb")
+            handle = photo.file.open("rb")
         except (FileNotFoundError, OSError):
             # The record exists but the file is gone (e.g. stored on an instance's
             # disk before object storage was configured).
@@ -108,6 +112,12 @@ class PhotoView(APIView):
         # Evidence never changes (blobs are immutable); let the browser keep it, privately.
         response["Cache-Control"] = "private, max-age=86400"
         return response
+
+
+class SelfieView(PhotoView):
+    """The agent's selfie on the site, under the same access rules as the site photo."""
+
+    field = "selfie"
 
 
 def _record_waiting(user, record_uuid) -> bool:

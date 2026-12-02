@@ -263,3 +263,79 @@ def test_short_visit_flag_below_threshold(ft, worksite, check_in, client_for, mi
 
 def test_short_visit_not_flagged_while_in_progress(ft, worksite, check_in):
     assert check_in(ft, worksite).json()["short_visit"] is False
+
+
+# --- Selfie on the site: a second arrival photo (training feedback, Dec 2026) -------------
+
+
+def _selfie_check_in(client, capture, user, worksite, **extra):
+    return client.post(
+        "/api/v1/visits/check-in/",
+        {
+            "worksite_id": str(worksite.id), "lat": BASE_LAT, "lng": BASE_LNG, "accuracy_m": 10,
+            "capture_token": capture(user), "idempotency_key": str(uuid.uuid4()), **extra,
+        },
+        format="json",
+    )
+
+
+def test_selfie_uploaded_before_check_in_is_kept_with_the_visit(ft, sc, other_sc, worksite, capture, client_for):
+    client = client_for(ft)
+    selfie = capture(ft, pattern=3)
+    body = _selfie_check_in(client, capture, ft, worksite, selfie_capture_token=selfie).json()
+    assert body["has_photo"] and body["has_selfie"]
+    assert body["state"] == "in_progress" and body["flags"] == []
+    url = f"/api/v1/visits/{body['id']}/selfie/"
+    assert client.get(url).status_code == 200
+    assert client_for(sc).get(url).status_code == 200
+    assert client_for(other_sc).get(url).status_code == 403
+
+
+def test_selfie_arriving_late_is_attached_without_changing_state(ft, worksite, capture, client_for):
+    client = client_for(ft)
+    selfie = capture(ft, upload=False)
+    body = _selfie_check_in(client, capture, ft, worksite, selfie_capture_token=selfie).json()
+    assert not body["has_selfie"]
+    assert client.get(f"/api/v1/visits/{body['id']}/selfie/").status_code == 404
+    events = VisitEvent.objects.filter(visit_id=body["id"]).count()
+    client.post("/api/v1/photos/", {"capture_token": selfie, "file": jpeg(pattern=3)}, format="multipart")
+    visit = Visit.objects.get(pk=body["id"])
+    assert visit.selfie_id and visit.photo_id != visit.selfie_id
+    assert visit.state == "in_progress"
+    assert VisitEvent.objects.filter(visit=visit).count() == events
+
+
+def test_visit_without_selfie_still_verifies(ft, worksite, check_in, client_for):
+    """Builds that take one photo keep working: the selfie never decides the state."""
+    body = check_in(ft, worksite).json()
+    out = client_for(ft).post(
+        f"/api/v1/visits/{body['id']}/check-out/",
+        {"lat": BASE_LAT, "lng": BASE_LNG, "accuracy_m": 10, "idempotency_key": str(uuid.uuid4())},
+        format="json",
+    ).json()
+    assert out["state"] == "verified" and not out["has_selfie"]
+
+
+def test_selfie_token_cannot_be_reused_for_another_visit(ft, worksite, capture, client_for):
+    client = client_for(ft)
+    selfie = capture(ft, pattern=3)
+    assert _selfie_check_in(client, capture, ft, worksite, selfie_capture_token=selfie).status_code == 201
+    again = _selfie_check_in(client, capture, ft, worksite, selfie_capture_token=selfie)
+    assert again.status_code == 400 and again.json()["code"] == "capture_token_used"
+    as_site_photo = client.post(
+        "/api/v1/visits/check-in/",
+        {
+            "worksite_id": str(worksite.id), "lat": BASE_LAT, "lng": BASE_LNG, "accuracy_m": 10,
+            "capture_token": selfie, "idempotency_key": str(uuid.uuid4()),
+        },
+        format="json",
+    )
+    assert as_site_photo.json()["code"] == "capture_token_used"
+
+
+def test_selfies_are_not_compared_for_photo_reuse(ft, worksite, capture, client_for):
+    """BR-11 compares site photos; two selfies of the same agent look alike by nature."""
+    client = client_for(ft)
+    first = _selfie_check_in(client, lambda u: capture(u, pattern=9), ft, worksite, selfie_capture_token=capture(ft, pattern=5)).json()
+    second = _selfie_check_in(client, lambda u: capture(u, pattern=40), ft, worksite, selfie_capture_token=capture(ft, pattern=5)).json()
+    assert first["flags"] == [] and "photo_reuse" not in [f["kind"] for f in second["flags"]]
