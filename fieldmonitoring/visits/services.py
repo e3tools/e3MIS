@@ -72,7 +72,8 @@ def upload_photo(user, token_id, file) -> Photo:
         raise VisitError("invalid_capture_token")
     if token.photo_id:
         raise VisitError("capture_token_used")
-    visit = Visit.objects.filter(capture_token=token).first()
+    visit = Visit.objects.filter(Q(capture_token=token) | Q(selfie_token=token)).first()
+    is_selfie = visit is not None and visit.selfie_token_id == token.pk
     # A token claimed by a check-in stays valid for its queued photo; otherwise it expires.
     if visit is None and clock.now() > token.expires_at:
         raise VisitError("capture_token_expired")
@@ -96,9 +97,17 @@ def upload_photo(user, token_id, file) -> Photo:
     )
     token.photo = photo
     token.save(update_fields=["photo"])
-    if visit is not None:
+    if visit is not None and is_selfie:
+        _attach_selfie(visit, photo)
+    elif visit is not None:
         _attach_photo(visit, photo)
     return photo
+
+
+def _attach_selfie(visit: Visit, photo: Photo):
+    """The agent's photo of themselves on the site: evidence only, no state change, no flags."""
+    visit.selfie = photo
+    visit.save(update_fields=["selfie"])
 
 
 def _attach_photo(visit: Visit, photo: Photo):
@@ -153,6 +162,8 @@ class CheckIn:
     capture_token: object
     is_mock_location: bool
     idempotency_key: str
+    # Token of the agent's selfie on the site, from builds that take one.
+    selfie_capture_token: object = None
     client_captured_at: datetime | None = None
     # Trusted-clock evidence from a phone that recorded the arrival offline (core/trusted_clock.py).
     clock: dict | None = None
@@ -178,8 +189,18 @@ def _check_in(user, data: CheckIn) -> Visit:
         token = CaptureToken.objects.select_for_update().get(token=data.capture_token, user=user)
     except (CaptureToken.DoesNotExist, ValidationError, ValueError):
         raise VisitError("invalid_capture_token")
-    if Visit.objects.filter(capture_token=token).exists():
+    if _token_claimed(token):
         raise VisitError("capture_token_used")
+    selfie_token = None
+    if data.selfie_capture_token and str(data.selfie_capture_token) != str(token.pk):
+        try:
+            selfie_token = CaptureToken.objects.select_for_update().get(
+                token=data.selfie_capture_token, user=user
+            )
+        except (CaptureToken.DoesNotExist, ValidationError, ValueError):
+            raise VisitError("invalid_capture_token")
+        if _token_claimed(selfie_token):
+            raise VisitError("capture_token_used")
 
     point = make_point(data.lat, data.lng)
     distance = distance_m(point, worksite.location) if point and worksite.location else None
@@ -211,6 +232,8 @@ def _check_in(user, data: CheckIn) -> Visit:
         is_mock_location=data.is_mock_location,
         capture_token=token,
         photo=token.photo,
+        selfie_token=selfie_token,
+        selfie=selfie_token.photo if selfie_token else None,
         checkin_idempotency_key=data.idempotency_key,
         client_captured_at=data.client_captured_at,
     )
@@ -246,6 +269,10 @@ def _check_in(user, data: CheckIn) -> Visit:
     if visit.photo_id:
         _raise_photo_flags(visit, visit.photo)
     return visit
+
+
+def _token_claimed(token) -> bool:
+    return Visit.objects.filter(Q(capture_token=token) | Q(selfie_token=token)).exists()
 
 
 def _awaits_form_position(worksite) -> bool:

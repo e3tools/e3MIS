@@ -96,6 +96,13 @@ class Visit(UUIDModel):
         CaptureToken, null=True, blank=True, on_delete=models.SET_NULL, related_name="visit"
     )
     photo = models.ForeignKey(Photo, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    # A second arrival photo, taken with the front camera: the agent on the site (training feedback,
+    # Dec 2026). Evidence for the reviewer only: it never changes the visit's state, and builds
+    # that do not send it keep working.
+    selfie_token = models.OneToOneField(
+        CaptureToken, null=True, blank=True, on_delete=models.SET_NULL, related_name="selfie_visit"
+    )
+    selfie = models.ForeignKey(Photo, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     auto_closed = models.BooleanField(default=False)
     field_reason_code = models.CharField(
         max_length=32, choices=FieldReasonCode.choices, null=True, blank=True

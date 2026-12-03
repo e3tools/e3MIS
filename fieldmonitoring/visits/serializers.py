@@ -32,6 +32,8 @@ class CheckInSerializer(serializers.Serializer):
     lng = serializers.FloatField(required=False, allow_null=True, min_value=-180, max_value=180)
     accuracy_m = serializers.FloatField(required=False, allow_null=True, min_value=0)
     capture_token = serializers.UUIDField()
+    # The agent's selfie on the site (second arrival photo); older builds do not send it.
+    selfie_capture_token = serializers.UUIDField(required=False, allow_null=True)
     is_mock_location = serializers.BooleanField(default=False)
     idempotency_key = serializers.CharField(max_length=64)
     # Metadata only (Story 2.7): when the client captured a queued submission.
@@ -131,6 +133,7 @@ class VisitSerializer(serializers.ModelSerializer):
     checkin = serializers.SerializerMethodField()
     checkout = serializers.SerializerMethodField()
     has_photo = serializers.SerializerMethodField()
+    has_selfie = serializers.SerializerMethodField()
     awaiting_review = serializers.BooleanField(read_only=True)
     needs_reason = serializers.SerializerMethodField()
     resolved_by = serializers.CharField(source="resolved_by.full_name", default=None)
@@ -143,7 +146,7 @@ class VisitSerializer(serializers.ModelSerializer):
         fields = (
             "id", "user", "worksite", "state", "unverified_reason", "checked_in_at",
             "checked_out_at", "time_on_site_s", "checkin", "checkout", "is_mock_location",
-            "has_photo", "auto_closed", "status", "flags", "field_reason_code", "field_reason",
+            "has_photo", "has_selfie", "auto_closed", "status", "flags", "field_reason_code", "field_reason",
             "field_reason_at", "awaiting_review", "needs_reason", "resolved_by", "resolved_at",
             "resolution_note", "client_captured_at", "queued_submission", "short_visit",
             "checkin_received_at", "checkout_received_at", "checkin_time_source", "checkout_time_source",
@@ -162,6 +165,9 @@ class VisitSerializer(serializers.ModelSerializer):
 
     def get_has_photo(self, obj) -> bool:
         return obj.photo_id is not None
+
+    def get_has_selfie(self, obj) -> bool:
+        return obj.selfie_id is not None
 
     def get_needs_reason(self, obj) -> bool:
         return obj.awaiting_review and obj.field_reason_code is None
