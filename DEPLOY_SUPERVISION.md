@@ -57,14 +57,19 @@ Dans `/home/adminroot/docker-app`, avec `sudo` devant chaque `docker`.
 
 ```bash
 docker pull cosobenin/smp-supervision:<commit>
-rm -rf data/supervision && mkdir -p data/supervision
+mkdir -p data/supervision
+find data/supervision -mindepth 1 -delete     # vider le dossier, sans le supprimer
 id=$(docker create cosobenin/smp-supervision:<commit>)
 docker cp $id:/supervision/. data/supervision/
 docker rm $id
-ls data/supervision                # index.html et assets/
+docker compose exec nginx ls /var/www/supervision   # index.html et assets/, vus par nginx
 ```
 
-Pour une mise à jour, nginx n'a besoin ni de modification ni de rechargement.
+Pour une mise à jour, nginx n'a besoin ni de modification ni de rechargement, **à condition de ne pas
+supprimer le dossier** `data/supervision` : nginx resterait attaché à l'ancien dossier (vide), ne
+trouverait plus `index.html` et répondrait `500 Internal Server Error` (« rewrite or internal
+redirection cycle » dans `docker compose logs nginx`). Si c'est arrivé :
+`docker compose up -d --force-recreate nginx`.
 
 ## 4. Vérifier
 
