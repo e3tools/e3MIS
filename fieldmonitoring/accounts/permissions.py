@@ -58,7 +58,7 @@ def visible_worksites(viewer):
     """Worksites the viewer may open, in any status (history stays readable)."""
     from fieldmonitoring.registry.models import Worksite
 
-    worksites = Worksite.objects.select_related("village", "commune")
+    worksites = Worksite.objects.select_related("village__parent", "commune")
     if viewer.role in (Role.RDP, Role.ADMIN, Role.NATIONAL_SPECIALIST):
         return worksites
     if viewer.role == Role.REGIONAL_SPECIALIST:
