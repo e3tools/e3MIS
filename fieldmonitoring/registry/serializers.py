@@ -18,12 +18,15 @@ class VillageSerializer(serializers.ModelSerializer):
 class WorksiteSerializer(serializers.ModelSerializer):
     village = VillageSerializer(read_only=True)
     commune = serializers.CharField(source="commune.name", read_only=True)
+    # The unit between the village and its commune (Benin: the arrondissement), when the tree has
+    # one: shown under the site's name so sites with the same short name can be told apart.
+    arrondissement = serializers.SerializerMethodField()
     has_coordinate = serializers.SerializerMethodField()
 
     class Meta:
         model = Worksite
         fields = (
-            "id", "name", "code", "village", "commune", "latitude", "longitude",
+            "id", "name", "code", "village", "arrondissement", "commune", "latitude", "longitude",
             "tolerance_m", "is_high_risk", "status", "is_provisional", "has_coordinate",
             "record_id", "record_client_uuid",
         )
@@ -31,6 +34,12 @@ class WorksiteSerializer(serializers.ModelSerializer):
     # The sub-project record (form 1) describing this site, if any: the app opens its forms.
     record_id = serializers.IntegerField(source="trackable_object_instance_id", read_only=True, allow_null=True)
     record_client_uuid = serializers.SerializerMethodField()
+
+    def get_arrondissement(self, obj) -> str | None:
+        village = obj.village
+        if village is None or village.parent_id is None or village.parent_id == obj.commune_id:
+            return None
+        return village.parent.name
 
     def get_has_coordinate(self, obj) -> bool:
         return obj.location is not None
