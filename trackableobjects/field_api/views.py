@@ -228,6 +228,9 @@ class SyncView(APIView):
                 # Villages: urban/rural and the check-in radius it gives new worksites (COSO 1.9).
                 "zone": u.zone or None,
                 "radius_m": config.tolerance_for(u) if u.zone else None,
+                # Population by sex (COSO F2 2.3.7/2.3.8 beneficiaries); None when not entered.
+                "population_male": u.population_male,
+                "population_female": u.population_female,
             }
             for u in units.select_related("level").distinct().order_by("level__order", "name")
         ]

@@ -96,6 +96,9 @@ records become a visits worksite (village = first administrative-level answer, G
 seed_suivi_chantier` creates the COSO sub-project forms (F1 identification, F2 inspection, F3
 provisional handover, F4 post-handover). Village zone (`AdministrativeUnit.zone`, `manage.py
 import_village_zones`) sets the radius: `ProgrammeConfig.urban_tolerance_m` / `rural_tolerance_m`.
+Population by sex (`AdministrativeUnit.population_male` / `population_female`, editable on the MIS
+unit page, `manage.py import_unit_population`, sent to the app in forms sync) feeds F2's
+beneficiary questions 2.3.7/2.3.8.
 
 Visit forms (`trackableobjects/visit_forms.py`): records and responses carry `visit_key` (the
 check-in idempotency key) and a `visit` link set by whichever of form or check-in reaches the

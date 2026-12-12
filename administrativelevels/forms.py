@@ -25,8 +25,10 @@ class AdministrativeUnitForm(forms.ModelForm):
 class AdministrativeUnitEditForm(forms.ModelForm):
     class Meta:
         model = AdministrativeUnit
-        fields = ['name', 'zone']
+        fields = ['name', 'zone', 'population_male', 'population_female']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
             'zone': forms.Select(attrs={'class': 'form-control'}),
+            'population_male': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
+            'population_female': forms.NumberInput(attrs={'class': 'form-control', 'min': 0}),
         }

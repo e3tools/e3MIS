@@ -359,6 +359,62 @@ def test_import_village_zones_dry_run_writes_nothing(tmp_path, village):
     assert village.zone == ""
 
 
+# --- population by sex (COSO F2 2.3.7/2.3.8) ---------------------------------------------------------
+
+
+def test_import_unit_population_sets_both_counts(tmp_path, village):
+    sheet = tmp_path / "population.csv"
+    sheet.write_text("Village;Hommes;Femmes\nSéguéla;1 204;1310\nNulle part;5;6\n", encoding="utf-8")
+    out = tmp_path / "out.txt"
+    call_command("import_unit_population", str(sheet), stdout=out.open("w"))
+    village.refresh_from_db()
+    assert (village.population_male, village.population_female) == (1204, 1310)
+    assert "Not found (1)" in out.read_text()
+
+
+def test_import_unit_population_empty_cell_keeps_value_and_bad_cell_is_listed(tmp_path, village):
+    village.population_male, village.population_female = 10, 20
+    village.save()
+    sheet = tmp_path / "population.csv"
+    sheet.write_text("Village,Hommes,Femmes\nSeguela,,25\nSeguela,-3,4\n", encoding="utf-8")
+    out = tmp_path / "out.txt"
+    call_command("import_unit_population", str(sheet), stdout=out.open("w"))
+    village.refresh_from_db()
+    assert (village.population_male, village.population_female) == (10, 25)
+    assert "Not a whole number (1)" in out.read_text()
+
+
+def test_import_unit_population_dry_run_writes_nothing(tmp_path, village):
+    sheet = tmp_path / "population.csv"
+    sheet.write_text("Village,Hommes,Femmes\nSeguela,7,8\n", encoding="utf-8")
+    call_command("import_unit_population", str(sheet), "--dry-run", stdout=open("/dev/null", "w"))
+    village.refresh_from_db()
+    assert village.population_male is None and village.population_female is None
+
+
+def test_sync_gives_unit_population(forms, agent, village, client_for):
+    village.population_male, village.population_female = 300, 320
+    village.save()
+    units = {u["id"]: u for u in client_for(agent).get(SYNC).json()["administrative_units"]}
+    assert (units[village.pk]["population_male"], units[village.pk]["population_female"]) == (300, 320)
+    assert units[village.parent_id]["population_male"] is None
+
+
+def test_mis_edit_form_saves_population(village, client):
+    from django.contrib.auth import get_user_model
+    from django.urls import reverse
+
+    staff = get_user_model().objects.create_superuser(email="popadmin@example.org", password="x")
+    client.force_login(staff)
+    url = reverse("administrativelevels:administrative_unit_detail", args=[village.pk])
+    response = client.post(url, {"action": "edit", "name": village.name, "zone": "",
+                                 "population_male": "150", "population_female": "160"})
+    assert response.status_code in (200, 302)
+    village.refresh_from_db()
+    assert (village.population_male, village.population_female) == (150, 160)
+    assert b"Male population" in client.get(url).content
+
+
 
 # --- 1.17 ≥ 1.16 and the village zone (1.9) ---------------------------------------------------
 

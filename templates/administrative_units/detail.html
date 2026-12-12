@@ -47,6 +47,17 @@
                             <dt class="col-sm-3">{% translate 'Hierarchy' %}</dt>
                             <dd class="col-sm-9">{{ administrative_unit.hierarchy_name }}</dd>
 
+                            {% if administrative_unit.zone %}
+                                <dt class="col-sm-3">{% translate 'Zone' %}</dt>
+                                <dd class="col-sm-9">{{ administrative_unit.get_zone_display }}</dd>
+                            {% endif %}
+
+                            <dt class="col-sm-3">{% translate 'Male population' %}</dt>
+                            <dd class="col-sm-9">{{ administrative_unit.population_male|default_if_none:"—" }}</dd>
+
+                            <dt class="col-sm-3">{% translate 'Female population' %}</dt>
+                            <dd class="col-sm-9">{{ administrative_unit.population_female|default_if_none:"—" }}</dd>
+
                             <dt class="col-sm-3">{% translate 'Children Count' %}</dt>
                             <dd class="col-sm-9">
                                 <span class="badge badge-info">{{ children|length }}</span>
@@ -179,6 +190,8 @@
                         <div class="form-group">
                             {% bootstrap_field edit_form.name %}
                             {% bootstrap_field edit_form.zone %}
+                            {% bootstrap_field edit_form.population_male %}
+                            {% bootstrap_field edit_form.population_female %}
                         </div>
                     </div>
                     <div class="modal-footer">
