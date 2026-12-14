@@ -100,6 +100,16 @@ Population by sex (`AdministrativeUnit.population_male` / `population_female`, e
 unit page, `manage.py import_unit_population`, sent to the app in forms sync) feeds F2's
 beneficiary questions 2.3.7/2.3.8.
 
+Field-app form engine extensions (COSO workbook of 4 Dec 2026; documented at the top of
+`field_api/validation.py`, mirrored in the app's `src/lib/forms/schema.ts` + `context.ts`):
+conditions and `min_field` may name `previous:<field>` (latest earlier answer among the record's
+follow-ups, `trackableobjects/form_context.py`), `unit:<attr>` (the record's village) or
+`record:<field>`; operators `is_empty` / `not_empty` / `is_not`; `ref` compares with another answer;
+`options.auto` (server sets the answer), `options.choices_by` (choices filtered by an earlier
+answer), `options.warnings` (app only), validators `exclusive` and `total_with`/`total_min`.
+**Forms using them need app build ≥ 25**: older builds hide those questions and the server then
+rejects the answers as incomplete. Reseed production only after build 25 is on the phones.
+
 Visit forms (`trackableobjects/visit_forms.py`): records and responses carry `visit_key` (the
 check-in idempotency key) and a `visit` link set by whichever of form or check-in reaches the
 server second. A form 1 pushed with `worksite_id` completes the visited site instead of creating

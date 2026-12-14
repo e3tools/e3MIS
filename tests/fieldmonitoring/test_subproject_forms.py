@@ -58,8 +58,11 @@ def identification(village, **overrides):
     answers = {
         "nom": "Forage de Séguéla",
         "financement": "FA1",
+        "sous_composante": "1.1 – Infrastructures résilientes au climat",
         "secteur": "Eau et assainissement",
         "sous_secteur_s03": "Eau potable",
+        "investissements_connexes": ["Château d'eau / réservoir", "Bornes-fontaines"],
+        "cout_previsionnel": 24_000_000,
         "village": village.pk,
         "site_physique": True,
         "position": f"{BASE_LAT:.6f} {BASE_LNG:.6f} 8.00",
@@ -98,16 +101,26 @@ def inspection(**overrides):
     return answers
 
 
+def completed(**overrides):
+    """An inspection at "Travaux achevés" with the questions of 4 Dec 2026 (2.3.6–2.3.10, 2.10.2)."""
+    answers = inspection(
+        phase=spec.DONE, taux_physique=100, taux_financier=95, infrastructures=1, beneficiaires_hommes=120,
+        beneficiaires_femmes=130, audit_social=False, retenue_garantie="Oui", retenue_taux=5,
+    )
+    answers.update(overrides)
+    return answers
+
+
 def handover(decision, **overrides):
     answers = {
         "date_reception": "2026-10-01",
         "parties": ["Commune", "Entreprise"],
         "decision": decision,
+        "audit_social": True,
+        "audit_date": "2026-10-01",
         "photo_1": PHOTO,
         "photo_2": PHOTO,
     }
-    if decision == spec.WITH_RESERVES:
-        answers.update(reserves="Peinture à reprendre", delai_reserves=30)
     if decision == spec.POSTPONED:
         answers.update(motif_ajournement="Fuite au réservoir", date_nouvelle_reception="2026-11-01")
     else:
@@ -118,6 +131,7 @@ def handover(decision, **overrides):
 
 def post_handover():
     return {
+        "reception_definitive": False,
         "etat": "Fonctionnel", "degradations": False, "comite": True, "comite_fonctionnel": True,
         "entretien": False, "usagers": 300, "photo_1": PHOTO, "photo_2": PHOTO,
     }
@@ -225,11 +239,11 @@ def test_editing_the_name_renames_the_worksite(subproject, agent, client_for, vi
 def test_full_lifecycle_works_acceptance_postponed_accepted(subproject, forms, agent, client_for):
     answer(client_for, agent, forms["f2"], subproject, inspection())
     assert subproject.stage == "works"
-    answer(client_for, agent, forms["f2"], subproject, inspection(phase=spec.DONE))
+    answer(client_for, agent, forms["f2"], subproject, completed())
     assert subproject.stage == "acceptance"
     answer(client_for, agent, forms["f3"], subproject, handover(spec.POSTPONED))
     assert subproject.stage == "postponed"
-    answer(client_for, agent, forms["f3"], subproject, handover(spec.WITH_RESERVES))
+    answer(client_for, agent, forms["f3"], subproject, handover(spec.PRONOUNCED))
     assert subproject.stage == "accepted"
     answer(client_for, agent, forms["f4"], subproject, post_handover())
     assert subproject.stage == "accepted"
@@ -239,7 +253,7 @@ def test_full_lifecycle_works_acceptance_postponed_accepted(subproject, forms, a
 
 def test_handover_requires_minutes_unless_postponed(subproject, forms, agent, client_for):
     lifecycle._move(subproject, "acceptance")
-    no_minutes = handover(spec.WITHOUT_RESERVES)
+    no_minutes = handover(spec.PRONOUNCED)
     del no_minutes["proces_verbal"]
     [result] = push(client_for, agent, new_response(forms["f3"], subproject.pk, no_minutes))
     assert result["status"] == "invalid" and "proces_verbal" in result["errors"]
@@ -271,7 +285,7 @@ def test_temporary_stop_asks_for_restart_date_and_stays_in_works(subproject, for
 def test_late_offline_answer_is_kept_but_moves_nothing(subproject, forms, agent, client_for):
     lifecycle._move(subproject, "accepted")
     # An inspection saying "works finished", filled offline before the handover, arrives now.
-    result = answer(client_for, agent, forms["f2"], subproject, inspection(phase=spec.DONE))
+    result = answer(client_for, agent, forms["f2"], subproject, completed())
     assert FollowUpEventResponse.objects.filter(pk=result["id"]).exists()
     assert subproject.stage == "accepted"
 
@@ -560,3 +574,169 @@ def test_workers_breakdown_cannot_exceed_workers_present(subproject, forms, agen
     assert result["status"] == "invalid" and field in result["errors"], result
     [ok] = push(client_for, agent, new_response(forms["f2"], subproject.pk, inspection(**{**present, field: 10})))
     assert ok["status"] == "created", ok
+
+
+# --- COSO workbook of 4 Dec 2026 -------------------------------------------------------------
+
+
+def stored(result):
+    return FollowUpEventResponse.objects.get(pk=result["id"]).jsonForm
+
+
+def test_related_investments_follow_the_sub_sector(forms, agent, village, client_for):
+    wrong = identification(village, investissements_connexes=["Abreuvoirs"])  # not for drinking water
+    [result] = push(client_for, agent, new_record(forms, wrong))
+    assert result["status"] == "invalid" and "investissements_connexes" in result["errors"]
+
+
+def test_no_related_investment_is_exclusive(forms, agent, village, client_for):
+    both = identification(village, investissements_connexes=[spec.NO_INVESTMENT, "Bornes-fontaines"])
+    [result] = push(client_for, agent, new_record(forms, both))
+    assert result["status"] == "invalid" and "investissements_connexes" in result["errors"]
+    [ok] = push(client_for, agent, new_record(forms, identification(village, investissements_connexes=[spec.NO_INVESTMENT])))
+    assert ok["status"] == "created"
+
+
+def test_other_related_investment_must_be_described(forms, agent, village, client_for):
+    other = identification(village, investissements_connexes=[spec.OTHER_INVESTMENT])
+    [result] = push(client_for, agent, new_record(forms, other))
+    assert result["status"] == "invalid" and "investissement_autre" in result["errors"]
+
+
+def test_every_sub_sector_has_its_related_investments():
+    assert set(spec.RELATED) == {s for subsectors in spec.SECTORS.values() for s in subsectors}
+    assert all(code in spec.INVESTMENTS for codes in spec.RELATED.values() for code in codes)
+
+
+def test_reservations_at_completion_are_asked_until_all_lifted(subproject, forms, agent, client_for):
+    constat = inspection(phase=spec.COMPLETION, constat_date="2026-10-01", reserves_emises=True,
+                         reserves="Peinture", delai_reserves=30, audit_social=False)
+    answer(client_for, agent, forms["f2"], subproject, constat)
+    [result] = push(client_for, agent, new_response(forms["f2"], subproject.pk, inspection()))
+    assert result["status"] == "invalid" and "reserves_levees" in result["errors"]
+    answer(client_for, agent, forms["f2"], subproject, inspection(reserves_levees="En partie"))
+    answer(client_for, agent, forms["f2"], subproject, inspection(reserves_levees="Toutes"))
+    later = answer(client_for, agent, forms["f2"], subproject, inspection(reserves_levees="Aucune"))
+    assert "reserves_levees" not in stored(later)  # no longer asked
+
+
+def test_beneficiaries_come_from_the_village_population(subproject, forms, agent, client_for, village):
+    village.population_male, village.population_female = 410, 455
+    village.save()
+    result = answer(client_for, agent, forms["f2"], subproject,
+                    completed(beneficiaires_hommes=1, beneficiaires_femmes=1))
+    answers = stored(result)
+    assert (answers["beneficiaires_hommes"], answers["beneficiaires_femmes"]) == (410, 455)
+
+
+def test_beneficiaries_typed_for_a_gie(forms, agent, village, client_for):
+    village.population_male, village.population_female = 410, 455
+    village.save()
+    [rec] = push(client_for, agent, new_record(forms, identification(village, sous_composante=spec.GIE)))
+    record = TrackableObjectInstance.objects.get(pk=rec["id"])
+    result = answer(client_for, agent, forms["f2"], record, completed(beneficiaires_hommes=12, beneficiaires_femmes=20))
+    assert (stored(result)["beneficiaires_hommes"], stored(result)["beneficiaires_femmes"]) == (12, 20)
+
+
+def test_beneficiaries_typed_when_the_village_has_no_population(subproject, forms, agent, client_for):
+    result = answer(client_for, agent, forms["f2"], subproject, completed(beneficiaires_hommes=7, beneficiaires_femmes=9))
+    assert stored(result)["beneficiaires_hommes"] == 7
+
+
+def test_beneficiaries_total_must_be_above_zero(subproject, forms, agent, client_for):
+    zero = completed(beneficiaires_hommes=0, beneficiaires_femmes=0)
+    [result] = push(client_for, agent, new_response(forms["f2"], subproject.pk, zero))
+    assert result["status"] == "invalid" and "beneficiaires_femmes" in result["errors"]
+
+
+def test_infrastructures_count_only_for_a_physical_site(forms, agent, village, client_for):
+    [rec] = push(client_for, agent, new_record(forms, identification(village, site_physique=False)))
+    record = TrackableObjectInstance.objects.get(pk=rec["id"])
+    no_count = completed()
+    del no_count["infrastructures"]
+    result = answer(client_for, agent, forms["f2"], record, no_count)
+    assert "infrastructures" not in stored(result)
+
+
+def test_lower_rate_than_last_visit_needs_a_reason(subproject, forms, agent, client_for):
+    answer(client_for, agent, forms["f2"], subproject, inspection(taux_physique=40, taux_financier=30))
+    lower = inspection(taux_physique=35, taux_financier=30)
+    [result] = push(client_for, agent, new_response(forms["f2"], subproject.pk, lower))
+    assert result["status"] == "invalid" and "baisse_raison" in result["errors"]
+    answer(client_for, agent, forms["f2"], subproject, {**lower, "baisse_raison": "Erreur de saisie corrigée"})
+    same = answer(client_for, agent, forms["f2"], subproject, inspection(taux_physique=35, taux_financier=30))
+    assert "baisse_raison" not in stored(same)
+
+
+def test_guarantee_retention_is_asked_once(subproject, forms, agent, client_for):
+    answer(client_for, agent, forms["f2"], subproject, completed())
+    again = answer(client_for, agent, forms["f2"], subproject, completed(retenue_garantie="Non"))
+    assert "retenue_garantie" not in stored(again) and "retenue_taux" not in stored(again)
+
+
+def test_guarantee_retention_rate_at_most_ten(subproject, forms, agent, client_for):
+    [result] = push(client_for, agent, new_response(forms["f2"], subproject.pk, completed(retenue_taux=12)))
+    assert result["status"] == "invalid" and "retenue_taux" in result["errors"]
+
+
+def test_social_audit_carried_to_handover_and_post_handover(subproject, forms, agent, client_for):
+    answer(client_for, agent, forms["f2"], subproject, completed(audit_social=False))
+    no_audit = handover(spec.PRONOUNCED)
+    del no_audit["audit_social"], no_audit["audit_date"]
+    [result] = push(client_for, agent, new_response(forms["f3"], subproject.pk, no_audit))
+    assert result["status"] == "invalid" and "audit_social" in result["errors"]
+    answer(client_for, agent, forms["f3"], subproject, {**no_audit, "audit_social": False})
+    [result] = push(client_for, agent, new_response(forms["f4"], subproject.pk, post_handover()))
+    assert result["status"] == "invalid" and "audit_social" in result["errors"]
+    answer(client_for, agent, forms["f4"], subproject, {**post_handover(), "audit_social": True, "audit_date": "2026-11-02"})
+    later = answer(client_for, agent, forms["f4"], subproject, post_handover())
+    assert "audit_social" not in stored(later)
+
+
+def test_social_audit_done_at_completion_is_not_asked_again(subproject, forms, agent, client_for):
+    answer(client_for, agent, forms["f2"], subproject, completed(audit_social=True, audit_date="2026-10-01"))
+    result = answer(client_for, agent, forms["f3"], subproject, handover(spec.PRONOUNCED))
+    assert "audit_social" not in stored(result)
+
+
+@pytest.mark.parametrize("history, status", [
+    ([], "Aucune réserve"),
+    ([{"reserves_emises": False}], "Aucune réserve"),
+    ([{"reserves_emises": True}], "Non levées"),
+    ([{"reserves_emises": True}, {"reserves_levees": "En partie"}], "En partie levées"),
+    ([{"reserves_emises": True}, {"reserves_levees": "Toutes"}], "Toutes levées"),
+])
+def test_handover_shows_the_reservations_status(subproject, forms, agent, client_for, history, status):
+    for earlier in history:
+        FollowUpEventResponse.objects.create(follow_up_event=forms["f2"], trackable_object_instance=subproject,
+                                             created_by=agent, jsonForm=earlier)
+    lifecycle._move(subproject, "acceptance")
+    result = answer(client_for, agent, forms["f3"], subproject, handover(spec.PRONOUNCED, statut_reserves="Toutes levées"))
+    assert stored(result)["statut_reserves"] == status
+
+
+def test_final_acceptance_after_provisional_and_asked_until_yes(subproject, forms, agent, client_for):
+    lifecycle._move(subproject, "acceptance")
+    answer(client_for, agent, forms["f3"], subproject, handover(spec.PRONOUNCED, date_reception="2026-10-01"))
+    too_early = {**post_handover(), "reception_definitive": True, "date_reception_definitive": "2026-09-01",
+                 "garantie_levee": False}
+    [result] = push(client_for, agent, new_response(forms["f4"], subproject.pk, too_early))
+    assert result["status"] == "invalid" and "date_reception_definitive" in result["errors"]
+    answer(client_for, agent, forms["f4"], subproject, {**too_early, "date_reception_definitive": "2026-11-01"})
+    # Final acceptance given: 4.2.1 is no longer asked, the guarantee is until it is released.
+    [result] = push(client_for, agent, new_response(forms["f4"], subproject.pk, post_handover()))
+    assert result["status"] == "invalid" and set(result["errors"]) == {"garantie_levee"}
+    answer(client_for, agent, forms["f4"], subproject, {**post_handover(), "garantie_levee": True})
+    done = post_handover()
+    del done["reception_definitive"]
+    last = answer(client_for, agent, forms["f4"], subproject, done)
+    assert not {"reception_definitive", "garantie_levee"} & set(stored(last))
+
+
+def test_correcting_an_answer_looks_only_at_earlier_visits(subproject, forms, agent, client_for):
+    first = answer(client_for, agent, forms["f2"], subproject, inspection(taux_physique=40))
+    answer(client_for, agent, forms["f2"], subproject, inspection(taux_physique=60))
+    item = {"kind": "response", "op": "update", "id": first["id"], "base_version": first["version"],
+            "answers": inspection(taux_physique=45)}
+    [result] = push(client_for, agent, item)
+    assert result["status"] == "updated"  # 45 < 60 came later: no reason asked

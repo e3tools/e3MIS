@@ -26,7 +26,7 @@ from rest_framework.views import APIView
 
 from administrativelevels.models import AdministrativeUnit
 from subprojects.models import Attachment
-from trackableobjects import lifecycle, visibility, visit_forms
+from trackableobjects import form_context, lifecycle, visibility, visit_forms
 from trackableobjects.models import (
     FollowUpEvent,
     FollowUpEventDependency,
@@ -355,7 +355,8 @@ class PushView(APIView):
                 earlier = earlier.filter(created_by=user)
             if existing := earlier.first():
                 raise ItemError("conflict", reason="already_answered", server=_response(existing, user, {}))
-        answers = _validated(event.jsonForm, item.get("answers"), user, _parent_data(event, instance))
+        answers = _validated(event.jsonForm, item.get("answers"), user, _parent_data(event, instance),
+                             form_context.response_context(instance))
         try:
             response = FollowUpEventResponse.objects.create(
                 follow_up_event=event, trackable_object_instance=instance, created_by=user, jsonForm=answers,
@@ -384,16 +385,18 @@ class PushView(APIView):
         base = item.get("base_version")
         if not isinstance(base, int):
             raise ItemError("invalid", errors={"base_version": ["Required for update."]})
+        context = {}
         if model is TrackableObjectInstance:
             template, parent = target.trackable_object, {}
             server_copy = lambda: _record(target, user, {})  # noqa: E731
         else:
             template = target.follow_up_event
             parent = _parent_data(template, target.trackable_object_instance)
+            context = form_context.response_context(target.trackable_object_instance, current=target)
             server_copy = lambda: _response(target, user, {})  # noqa: E731
         if not visibility.can_fill(user, template):
             raise ItemError("forbidden")
-        answers = _validated(template.jsonForm, item.get("answers"), user, parent)
+        answers = _validated(template.jsonForm, item.get("answers"), user, parent, context)
         if target.version != base:
             if target.jsonForm == answers:
                 return _done("duplicate", target, item)
@@ -426,8 +429,8 @@ def _done(status_, obj, item) -> dict:
     return {"client_uuid": _key(item), "status": status_, "id": obj.id, "version": obj.version}
 
 
-def _validated(schema, answers, user, parent=None):
-    clean, errors = validate_answers(schema, answers, user=user, parent_data=parent)
+def _validated(schema, answers, user, parent=None, context=None):
+    clean, errors = validate_answers(schema, answers, user=user, parent_data=parent, context=context)
     if errors:
         raise ItemError("invalid", errors=errors)
     return clean
