@@ -17,8 +17,9 @@ from authorization.models import Role, User
 from fieldmonitoring.accounts.permissions import (
     IsAdmin,
     IsSupervisorOrAbove,
-
+    SeesSupervision,
     can_view_user,
+    supervised_users,
     has_role,
 )
 from fieldmonitoring.core.negotiation import IgnoreFormatParamNegotiation
@@ -61,32 +62,43 @@ def team_members(viewer, supervisor_id=None):
     if viewer.role == Role.SC:
         return users.filter(supervisor=viewer)
     if supervisor_id:
-        return users.filter(supervisor_id=supervisor_id)
-    return User.objects.filter(is_active=True, role__in=[Role.FT, Role.FC, Role.SC])
+        return supervised_users(viewer).filter(is_active=True, supervisor_id=supervisor_id)
+    # A département for the departmental level; everyone for the national level, RdP and admins.
+    return supervised_users(viewer).filter(is_active=True)
 
 
 class TeamPresenceView(APIView):
     """Story 5.3. Paused people are shown, never hidden."""
 
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(parameters=[OpenApiParameter("supervisor", str)], responses=Dict)
     def get(self, request):
         viewer = request.user
         config, thresholds, today = ProgrammeConfig.get(), RoleThreshold.as_dict(), clock.today()
         members = team_members(viewer, request.query_params.get("supervisor")).select_related(
-            "commune"
+            "commune", "supervisor"
         )
-        rows = [services.team_row(u, today, config, thresholds) for u in members]
+        rows = [
+            {
+                **services.team_row(u, today, config, thresholds),
+                # Where and under whom: the departmental and national views group by these.
+                "commune": u.commune.name if u.commune_id else None,
+                "supervisor": u.supervisor.full_name if u.supervisor_id else None,
+            }
+            for u in members
+        ]
 
         supervisor_id = request.query_params.get("supervisor")
         queue = queue_for(viewer)
         active_sites = Worksite.objects.filter(status=WorksiteStatus.ACTIVE)
         if viewer.role == Role.SC:
             active_sites = active_sites.filter(commune_id=viewer.commune_id)
+        elif viewer.role == Role.REGIONAL_SPECIALIST and not supervisor_id:
+            active_sites = active_sites.filter(region_id=viewer.region_id)
         elif supervisor_id:
             # RdP/admin looking at one SC's team: scope the tiles to that team too.
-            supervisor = get_object_or_404(User, pk=supervisor_id, role=Role.SC)
+            supervisor = get_object_or_404(supervised_users(viewer), pk=supervisor_id, role=Role.SC)
             queue = Visit.objects.filter(
                 state=VisitState.UNVERIFIED, resolved_by__isnull=True, user__supervisor=supervisor
             )
@@ -96,7 +108,7 @@ class TeamPresenceView(APIView):
 
         one_sc = None
         if supervisor_id and viewer.role != Role.SC:
-            one_sc = get_object_or_404(User, pk=supervisor_id, role=Role.SC)
+            one_sc = get_object_or_404(supervised_users(viewer), pk=supervisor_id, role=Role.SC)
         pending_positions = pending_position_sites(viewer, one_sc).count()
         lo, _ = clock.local_day_bounds(today - timedelta(days=6), config)
         visited = (

@@ -139,4 +139,11 @@ def entries_for(warning: Warning, viewer: User):
     entries = warning.entries.select_related("user", "supervisor")
     if viewer.role == Role.SC:
         return entries.filter(supervisor=viewer)
+    if viewer.role == Role.REGIONAL_SPECIALIST:
+        # The field staff of their département, plus their own line.
+        from django.db.models import Q
+
+        from fieldmonitoring.accounts.permissions import region_commune_ids
+
+        return entries.filter(Q(user__commune_id__in=region_commune_ids(viewer.region_id)) | Q(user=viewer))
     return entries

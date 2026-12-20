@@ -44,6 +44,16 @@ Non-negotiables (from the spec; they govern visits, not MIS forms):
 5. The tool warns, it does not enforce: no acknowledgement, escalation or action tracking.
 6. Paused people are excluded from evaluation but always counted and shown.
 
+Who sees what in supervision (`fieldmonitoring/accounts/permissions.py`, Dec 2026):
+`supervised_users(viewer)` is the one rule: an SC sees their team, a regional specialist (the
+**departmental level**) the FT/FC/SC whose commune lies in their région, national specialist / RdP /
+admin everyone. `SeesSupervision` opens team presence, profiles, the review queue and the weekly
+warning to all of them. **BR-10 amended:** the regional specialist may also resolve unverified
+visits and confirm positions in their région (a take-over when the SC is absent: no timer, nothing
+reassigned); the national level reads only. Pauses stay with SC / RdP / admin.
+**Phone identifier:** check-in accepts `device_id`; `visits/services._check_device` raises the
+flags `device_changed` / `device_shared` (30 days). Information only: they never change a state.
+
 How it maps onto the MIS:
 - **Users:** `CustomUser.role` (ft, fc, sc, regional/national specialist, rdp, admin), `supervisor`,
   `commune`, `region`. Roles drive visit rules; groups still decide which forms a user sees. Saving

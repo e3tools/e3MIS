@@ -18,6 +18,9 @@ class VillageSerializer(serializers.ModelSerializer):
 class WorksiteSerializer(serializers.ModelSerializer):
     village = VillageSerializer(read_only=True)
     commune = serializers.CharField(source="commune.name", read_only=True)
+    # The département: with the commune, arrondissement and village it feeds the check-in list's
+    # filter by administrative unit (Brice, 4 Dec 2026).
+    region = serializers.CharField(source="region.name", read_only=True, default=None)
     # The unit between the village and its commune (Benin: the arrondissement), when the tree has
     # one: shown under the site's name so sites with the same short name can be told apart.
     arrondissement = serializers.SerializerMethodField()
@@ -26,7 +29,7 @@ class WorksiteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Worksite
         fields = (
-            "id", "name", "code", "village", "arrondissement", "commune", "latitude", "longitude",
+            "id", "name", "code", "village", "arrondissement", "commune", "region", "latitude", "longitude",
             "tolerance_m", "is_high_risk", "status", "is_provisional", "has_coordinate",
             "record_id", "record_client_uuid",
         )

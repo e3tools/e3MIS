@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 
 from authorization.models import Role, User
 from fieldmonitoring.compliance.services import current_pause
-from fieldmonitoring.accounts.permissions import IsRdpOrAdmin, IsSupervisorOrAbove
+from fieldmonitoring.accounts.permissions import IsRdpOrAdmin, SeesSupervision, supervised_users
 from fieldmonitoring.core.negotiation import IgnoreFormatParamNegotiation
 from fieldmonitoring.core import clock
 
@@ -51,14 +51,16 @@ def _payload(warning, viewer):
         services.entries_for(previous, viewer).filter(kind="regularity").count() if previous else None
     )
     data = WarningSerializer(warning).data
-    if viewer.role == Role.SC:
-        # The SC's view is their team: totals are scoped the same way as the entries.
-        team = User.objects.filter(supervisor=viewer, is_active=True)
+    if viewer.role in (Role.SC, Role.REGIONAL_SPECIALIST):
+        # An SC's view is their team, a departmental one their département: totals are scoped the
+        # same way as the entries.
+        team = supervised_users(viewer).filter(is_active=True)
         data["total_field_staff"] = team.count()
         data["paused_count"] = sum(1 for u in team if current_pause(u, warning.week_of))
     return {
         **data,
         "filtered_to_team": viewer.role == Role.SC,
+        "filtered_to_region": viewer.role == Role.REGIONAL_SPECIALIST,
         "activity": _activity(warning, viewer),
         "summary": {
             "over_threshold": sum(1 for e in entries if e.kind == "regularity"),
@@ -85,6 +87,9 @@ def _activity(warning, viewer) -> dict:
     if viewer.role == Role.SC:
         visits = visits.filter(user__supervisor=viewer)
         sites = sites.filter(created_by__supervisor=viewer)
+    elif viewer.role == Role.REGIONAL_SPECIALIST:
+        visits = visits.filter(worksite__region_id=viewer.region_id)
+        sites = sites.filter(region_id=viewer.region_id)
     cancelled = visits.filter(state=VisitState.CANCELLED).count()
     return {
         # Visits cancelled by the agent (wrong site) are not check-ins; they are shown apart.
@@ -97,7 +102,7 @@ def _activity(warning, viewer) -> dict:
 
 
 class WarningListView(APIView):
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(responses=WarningSerializer(many=True))
     def get(self, request):
@@ -109,7 +114,7 @@ class WarningDetailView(APIView):
 
     """RdP: the full list. SC: the same generated list filtered to their team (Story 5.5)."""
 
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(parameters=[OpenApiParameter("format", str)], responses=OpenApiTypes.OBJECT)
     def get(self, request, week_of):

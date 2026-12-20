@@ -276,6 +276,9 @@ def coordinate_scope(user):
     those in their commune or created by their team (sub-project forms, Brice's answer 1)."""
     if user.role == Role.ADMIN:
         return Worksite.objects.all()
+    if user.role == Role.REGIONAL_SPECIALIST:
+        # The departmental level may take over while a communal supervisor is away (Brice, 20 Nov).
+        return Worksite.objects.filter(region_id=user.region_id) if user.region_id else Worksite.objects.none()
     if user.role == Role.SC:
         mine = Q(created_by__supervisor=user) | Q(created_by=user)
         if user.commune_id:
@@ -284,7 +287,7 @@ def coordinate_scope(user):
     return Worksite.objects.none()
 
 
-CanConfirmCoordinates = has_role(Role.ADMIN, Role.SC)
+CanConfirmCoordinates = has_role(Role.ADMIN, Role.SC, Role.REGIONAL_SPECIALIST)
 
 
 def pending_position_sites(viewer, supervisor=None):
@@ -292,7 +295,7 @@ def pending_position_sites(viewer, supervisor=None):
     RdP: everything (or one SC's area when ``supervisor`` is given)."""
     if supervisor is not None:
         scope = coordinate_scope(supervisor)
-    elif viewer.role == Role.RDP:
+    elif viewer.role in (Role.RDP, Role.NATIONAL_SPECIALIST):
         scope = Worksite.objects.all()
     else:
         scope = coordinate_scope(viewer)

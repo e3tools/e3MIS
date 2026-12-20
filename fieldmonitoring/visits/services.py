@@ -165,6 +165,8 @@ class CheckIn:
     # Token of the agent's selfie on the site, from builds that take one.
     selfie_capture_token: object = None
     client_captured_at: datetime | None = None
+    # Identifier of the phone (app install) the arrival was recorded on; builds from 25.
+    device_id: str | None = None
     # Trusted-clock evidence from a phone that recorded the arrival offline (core/trusted_clock.py).
     clock: dict | None = None
 
@@ -236,6 +238,7 @@ def _check_in(user, data: CheckIn) -> Visit:
         selfie=selfie_token.photo if selfie_token else None,
         checkin_idempotency_key=data.idempotency_key,
         client_captured_at=data.client_captured_at,
+        device_id=(data.device_id or "").strip(),
     )
     if reason:
         apply(visit, Event.CHECK_IN_FAILED, reason=UnverifiedReason(reason))
@@ -266,9 +269,49 @@ def _check_in(user, data: CheckIn) -> Visit:
     link_waiting_forms(visit)
     _check_impossible_travel(visit, config)
     _check_rotation(visit, config)
+    _check_device(visit)
     if visit.photo_id:
         _raise_photo_flags(visit, visit.photo)
     return visit
+
+
+DEVICE_SHARED_WINDOW = timedelta(days=30)
+
+
+def _check_device(visit: Visit):
+    """Phone identifier (training feedback, Dec 2026): information for the reviewer, never a state
+    change. A phone can be replaced, lent or shared for good reasons; the flags only say so."""
+    if not visit.device_id:
+        return
+    previous = (
+        Visit.objects.filter(user=visit.user)
+        .exclude(pk=visit.pk)
+        .exclude(device_id="")
+        .filter(checked_in_at__lte=visit.checked_in_at)
+        .order_by("-checked_in_at")
+        .first()
+    )
+    if previous is not None and previous.device_id != visit.device_id:
+        VisitFlag.objects.create(
+            visit=visit,
+            kind=FlagKind.DEVICE_CHANGED,
+            detail={"previous_visit_id": str(previous.id), "previous_visit_at": previous.checked_in_at.isoformat()},
+        )
+    others = (
+        Visit.objects.filter(device_id=visit.device_id, checked_in_at__gte=visit.checked_in_at - DEVICE_SHARED_WINDOW)
+        .exclude(user=visit.user)
+        .order_by("-checked_in_at")
+        .values_list("user__full_name", "checked_in_at")
+    )
+    seen = {}
+    for name, at in others:
+        seen.setdefault(name, at)
+    if seen:
+        VisitFlag.objects.create(
+            visit=visit,
+            kind=FlagKind.DEVICE_SHARED,
+            detail={"users": [{"full_name": name, "last_visit_at": at.isoformat()} for name, at in seen.items()]},
+        )
 
 
 def _token_claimed(token) -> bool:

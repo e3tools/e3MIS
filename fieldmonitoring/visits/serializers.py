@@ -36,6 +36,8 @@ class CheckInSerializer(serializers.Serializer):
     selfie_capture_token = serializers.UUIDField(required=False, allow_null=True)
     is_mock_location = serializers.BooleanField(default=False)
     idempotency_key = serializers.CharField(max_length=64)
+    # The phone's identifier for this app (builds from 25); information for the reviewer only.
+    device_id = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=64)
     # Metadata only (Story 2.7): when the client captured a queued submission.
     client_captured_at = serializers.DateTimeField(required=False, allow_null=True)
     clock = ClockEvidenceSerializer(required=False, allow_null=True)
@@ -150,7 +152,7 @@ class VisitSerializer(serializers.ModelSerializer):
             "field_reason_at", "awaiting_review", "needs_reason", "resolved_by", "resolved_at",
             "resolution_note", "client_captured_at", "queued_submission", "short_visit",
             "checkin_received_at", "checkout_received_at", "checkin_time_source", "checkout_time_source",
-            "forms", "cancelled_at", "cancel_note",
+            "forms", "cancelled_at", "cancel_note", "device_id",
         )
 
     def get_checkin(self, obj) -> dict:
