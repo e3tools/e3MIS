@@ -8,7 +8,8 @@ from subprojects.models import Attachment
 from trackableobjects.models import FollowUpEventResponse
 from administrativelevels.models import AdministrativeLevel
 from django.contrib.auth.mixins import LoginRequiredMixin
-from src.permissions import IsStaffMemberMixin
+from datahub import audit, scope
+from datahub.scope import CanManageDataMixin
 from utils.json_form_parser import parse_custom_jsonschema, staff_unit_ids
 from utils.dynamic_form_io import serialize_for_json
 from trackableobjects.infrastructure.views.editable_submission_mixin import EditableSubmissionMixin
@@ -16,12 +17,16 @@ from trackableobjects.infrastructure.views.editable_submission_mixin import Edit
 EMPTY_SCHEMA = {"form": [{"page": {"properties": {}, "required": []}}]}
 
 
-class FollowUpEventResponseDetailView(EditableSubmissionMixin, LoginRequiredMixin, IsStaffMemberMixin, DetailView):
+class FollowUpEventResponseDetailView(EditableSubmissionMixin, LoginRequiredMixin, CanManageDataMixin, DetailView):
     model = FollowUpEventResponse
     template_name = "trackable_objects/response_detail.html"
     extra_context = {
         'title': 'Response Detail',
     }
+
+    def get_queryset(self):
+        # Data pages: only the answers of the user's administrative units (datahub/scope.py).
+        return scope.responses_in(super().get_queryset(), scope.scope_unit_ids(self.request.user))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -31,6 +36,7 @@ class FollowUpEventResponseDetailView(EditableSubmissionMixin, LoginRequiredMixi
         context['administrative_levels'] = AdministrativeLevel.objects.all().order_by('order')
         context['parent_form_data_json'] = json.dumps(serialize_for_json(self.get_parent_form_data()))
         context.setdefault('editing', False)
+        context['answer_edits'] = audit.history(self.object)
         return context
 
     def get_schema_json(self):

@@ -136,6 +136,38 @@ Sub-project sites and positions (field tests, Oct 2026):
 - Nearby list: sites without a confirmed position are listed when in a nearby village, when their
   pending capture is within the radius, or when assigned to the agent.
 
+## Data management and MIS dashboard (`datahub/`)
+
+Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `dashboard`
+(`/data/`), `table_list` (`/data/tables/`), `table` (`/data/tables/<slug>/`), `table_export`
+(`…/export/csv|xlsx/`). Slugs: `record-<TrackableObject id>`, `response-<FollowUpEvent id>`,
+`check-ins`, `validations` (supervisor decisions, from `VisitEvent`), `positions`
+(`ProvisionalCoordinate`), `edits` (corrections).
+
+- `datahub/tables.py`: one class per table; `columns()` and `rows()` feed both the page and the
+  download, so they always match. Every table has the row ID, the **site ID** (worksite uuid) and
+  the sub-project ID (`TO-…`) to merge tables, then who (id, name, role), where (village,
+  arrondissement, commune, département: `datahub/places.py`) and when. A form's start/end and GPS
+  are the check-in/check-out of the visit it was filled in (blank without a visit); never a phone
+  clock. Column names are unique (a question named like a fixed column shows its field name).
+- **Scope** (`datahub/scope.py`, the single source): `scope_unit_ids(user)` = the user's
+  `administrative_units` + `region` and everything below, `None` when attached to nothing (sees
+  all; superusers too). `records_in`, `responses_in`, `worksites_in`, `edits_in` filter querysets;
+  `narrowed(user, unit_id)` adds the page's unit filter and can only narrow.
+- **Access**: `scope.CanManageDataMixin` (`can_manage_data`): desktop staff, plus the roles
+  regional/national specialist, RdP and admin even when they are field agents. FT, FC and SC are
+  refused. The record and response detail pages use it too, limited to the scope. Those roles land
+  on the dashboard after sign-in (`mobile_views/index.py`) and the sidebar hides the form-design and
+  user menus from them (`datahub_tags`: `can_manage_data`, `is_desktop_staff`).
+- **Corrections**: `EditableSubmissionMixin` calls `datahub.audit.record_edits` in the same
+  transaction as the save: one `AnswerEdit` per changed answer (who, when, field, old, new, the
+  reason typed in `edit_reason`). Shown on the detail page and in the `edits` table. Never updated
+  or deleted. Edits made by the agent from the phone (push) are not traced here.
+- `datahub/stats.py`: one function per dashboard block (sub-projects by stage and sector, forms
+  received, check-ins week/month, waiting for validation by commune with the SC's name and the
+  oldest wait, agents, sites). Information only: no action on that page (non-negotiable 5).
+  "Sector" reads the answer named `secteur` (or `sector`).
+
 ## Domain model
 
 | App | Models |
@@ -186,7 +218,7 @@ Every `jsonForm` / `config_schema` **template** has this shape (a dict, not a li
   nested `…:mobile:` and `…:api:`. All URLs are inside `i18n_patterns` (paths start `/fr/` or `/en/`).
 - Templates in the root `templates/` by area, with `mobile/` and `partials/` subfolders.
 - Permission mixins in `src/permissions.py`: `IsStaffMemberMixin`, `IsFieldAgentUserMixin`
-  (optional `groups_required`). Put one on every new view.
+  (optional `groups_required`); data pages use `datahub.scope.CanManageDataMixin`. Put one on every new view.
 - Strings go through `gettext`; translations in `locale/fr/LC_MESSAGES/django.po`.
 - Pre-commit: black + isort + flake8, line length 120; commitizen commit messages.
 

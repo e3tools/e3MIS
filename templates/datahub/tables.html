@@ -1,0 +1,45 @@
+{% extends 'layout/base.html' %}
+{% load i18n %}
+
+{% block content %}
+    {% if limited %}
+        <div class="callout callout-info">{% translate 'You see the data of your administrative units only.' %}</div>
+    {% endif %}
+    {% for label, tables in groups %}
+        <div class="card">
+            <div class="card-header"><h3 class="card-title">{{ label }}</h3></div>
+            <div class="card-body p-0">
+                <table class="table table-striped mb-0">
+                    <thead>
+                    <tr>
+                        <th>{% translate 'Table' %}</th>
+                        <th class="text-right">{% translate 'Rows' %}</th>
+                        <th class="text-right">{% translate 'Download' %}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for item in tables %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'datahub:table' item.table.slug %}">
+                                    <i class="fas {{ item.table.icon }} mr-2 text-muted"></i>{{ item.table.title }}
+                                </a>
+                            </td>
+                            <td class="text-right">{{ item.count }}</td>
+                            <td class="text-right">
+                                <a class="btn btn-sm btn-outline-secondary" href="{% url 'datahub:table_export' item.table.slug 'csv' %}">CSV</a>
+                                <a class="btn btn-sm btn-outline-success" href="{% url 'datahub:table_export' item.table.slug 'xlsx' %}">Excel</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="3" class="text-muted">{% translate 'No table yet.' %}</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endfor %}
+    <p class="text-muted small">
+        {% translate 'Every table has the same identifiers (row, site, sub-project), so tables can be merged for analysis. Times are in the programme time zone.' %}
+    </p>
+{% endblock %}

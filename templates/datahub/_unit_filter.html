@@ -1,0 +1,7 @@
+{% load i18n %}
+<select name="unit" class="form-control form-control-sm">
+    <option value="">{% translate 'All administrative units' %}</option>
+    {% for unit in units %}
+        <option value="{{ unit.pk }}" {% if unit.pk == selected %}selected{% endif %}>{{ unit.level.name }} · {{ unit.name }}</option>
+    {% endfor %}
+</select>
