@@ -38,7 +38,6 @@ class EmailAuthenticationForm(AuthenticationForm):
     def clean(self):
         username = self.cleaned_data.get("email")
         password = self.cleaned_data.get("password")
-        print(username, password)
         if username is not None and password:
             print('here')
             self.user_cache = authenticate(
