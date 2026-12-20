@@ -10,6 +10,8 @@ from trackableobjects import lifecycle
 from trackableobjects.models import TrackableObjectInstance
 from administrativelevels.models import AdministrativeLevel
 from django.contrib.auth.mixins import LoginRequiredMixin
+from datahub import audit, scope
+from datahub.scope import CanManageDataMixin
 from src.permissions import IsStaffMemberMixin
 from utils.json_form_parser import parse_custom_jsonschema, staff_unit_ids
 from trackableobjects.infrastructure.views.editable_submission_mixin import EditableSubmissionMixin
@@ -17,12 +19,16 @@ from trackableobjects.infrastructure.views.editable_submission_mixin import Edit
 EMPTY_SCHEMA = {"form": [{"page": {"properties": {}, "required": []}}]}
 
 
-class TrackableObjectInstanceDetailView(EditableSubmissionMixin, LoginRequiredMixin, IsStaffMemberMixin, DetailView):
+class TrackableObjectInstanceDetailView(EditableSubmissionMixin, LoginRequiredMixin, CanManageDataMixin, DetailView):
     model = TrackableObjectInstance
     template_name = "trackable_objects/response_detail.html"
     extra_context = {
         'title': 'Response Detail',
     }
+
+    def get_queryset(self):
+        # Data pages: only the records of the user's administrative units (datahub/scope.py).
+        return scope.records_in(super().get_queryset(), scope.scope_unit_ids(self.request.user))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -32,6 +38,9 @@ class TrackableObjectInstanceDetailView(EditableSubmissionMixin, LoginRequiredMi
         context['administrative_levels'] = AdministrativeLevel.objects.all().order_by('order')
         context.setdefault('editing', False)
         context.update(stage_context(self.object))
+        # Reopening a record stays with the MIS desktop staff.
+        context['can_reopen'] = context.get('can_reopen', False) and scope.is_desktop_staff(self.request.user)
+        context['answer_edits'] = audit.history(self.object)
         return context
 
     def get_schema_json(self):

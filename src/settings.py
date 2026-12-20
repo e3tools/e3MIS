@@ -70,6 +70,8 @@ INSTALLED_APPS = [
     'fieldmonitoring.review',
     'fieldmonitoring.compliance',
     'fieldmonitoring.warning',
+    # Data tables, corrections trace and the MIS dashboard.
+    'datahub',
 ]
 
 

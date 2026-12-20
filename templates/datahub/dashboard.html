@@ -1,0 +1,120 @@
+{% extends 'layout/base.html' %}
+{% load i18n %}
+
+{% block content %}
+    <form method="get" class="form-inline mb-3">
+        <span class="mr-2">{% include 'datahub/_unit_filter.html' with selected=unit_id %}</span>
+        <button type="submit" class="btn btn-sm btn-primary mr-2">{% translate 'Filter' %}</button>
+        <a href="{% url 'datahub:table_list' %}" class="btn btn-sm btn-default"><i class="fas fa-table mr-1"></i>{% translate 'Data tables' %}</a>
+        {% if limited %}<span class="text-muted small ml-3">{% translate 'You see the data of your administrative units only.' %}</span>{% endif %}
+    </form>
+
+    <div class="row">
+        <div class="col-6 col-lg-3">
+            <div class="info-box"><span class="info-box-icon bg-info"><i class="fas fa-map-marker-alt"></i></span>
+                <div class="info-box-content"><span class="info-box-text">{% translate 'Active sites' %}</span>
+                    <span class="info-box-number">{{ sites.total }}</span>
+                    <span class="small text-muted">{{ sites.without_position }} {% translate 'without a confirmed position' %}</span></div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="info-box"><span class="info-box-icon bg-success"><i class="fas fa-check"></i></span>
+                <div class="info-box-content"><span class="info-box-text">{% translate 'Check-ins this week' %}</span>
+                    <span class="info-box-number">{{ check_ins.week.total }}</span>
+                    <span class="small text-muted">{{ check_ins.week.verified }} {% translate 'verified' %}</span></div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="info-box"><span class="info-box-icon bg-warning"><i class="fas fa-hourglass-half"></i></span>
+                <div class="info-box-content"><span class="info-box-text">{% translate 'Check-ins to review' %}</span>
+                    <span class="info-box-number">{{ check_ins.month.awaiting }}</span>
+                    <span class="small text-muted">{% translate 'this month' %}</span></div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="info-box"><span class="info-box-icon bg-secondary"><i class="fas fa-users"></i></span>
+                <div class="info-box-content"><span class="info-box-text">{% translate 'Field agents' %}</span>
+                    <span class="info-box-number">{{ agents.active }} / {{ agents.total }}</span>
+                    <span class="small text-muted">{% translate 'active in the last 30 days' %}</span></div></div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">{% translate 'Check-ins' %}</h3></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th></th><th class="text-right">{% translate 'This week' %}</th><th class="text-right">{% translate 'This month' %}</th></tr></thead>
+                        <tbody>
+                        <tr><td>{% translate 'Check-ins' %}</td><td class="text-right">{{ check_ins.week.total }}</td><td class="text-right">{{ check_ins.month.total }}</td></tr>
+                        <tr><td>{% translate 'Verified' %}</td><td class="text-right">{{ check_ins.week.verified }}</td><td class="text-right">{{ check_ins.month.verified }}</td></tr>
+                        <tr><td>{% translate 'Not verified, waiting for review' %}</td><td class="text-right">{{ check_ins.week.awaiting }}</td><td class="text-right">{{ check_ins.month.awaiting }}</td></tr>
+                        <tr><td>{% translate 'Not counted (decided by a supervisor)' %}</td><td class="text-right">{{ check_ins.week.missed }}</td><td class="text-right">{{ check_ins.month.missed }}</td></tr>
+                        <tr><td>{% translate 'In progress' %}</td><td class="text-right">{{ check_ins.week.in_progress }}</td><td class="text-right">{{ check_ins.month.in_progress }}</td></tr>
+                        <tr class="text-muted"><td>{% translate 'Cancelled by the agent (not check-ins)' %}</td><td class="text-right">{{ check_ins.week.cancelled }}</td><td class="text-right">{{ check_ins.month.cancelled }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">{% translate 'Forms received' %}</h3></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>{% translate 'Form' %}</th><th class="text-right">{% translate 'This week' %}</th><th class="text-right">{% translate 'This month' %}</th><th class="text-right">{% translate 'Total' %}</th></tr></thead>
+                        <tbody>
+                        {% for row in forms_received %}
+                            <tr><td><a href="{% url 'datahub:table' row.slug %}">{{ row.name }}</a></td><td class="text-right">{{ row.week }}</td><td class="text-right">{{ row.month }}</td><td class="text-right">{{ row.total }}</td></tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="text-muted">{% translate 'No form yet.' %}</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header"><h3 class="card-title">{% translate 'Waiting for validation, by commune' %}</h3></div>
+                <div class="card-body p-0">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>{% translate 'Commune' %}</th><th>{% translate 'Supervisor' %}</th><th class="text-right">{% translate 'Positions to confirm' %}</th><th class="text-right">{% translate 'Check-ins to review' %}</th><th class="text-right">{% translate 'Oldest (days)' %}</th></tr></thead>
+                        <tbody>
+                        {% for row in awaiting %}
+                            <tr>
+                                <td>{{ row.commune }}</td>
+                                <td>{% if row.supervisors %}{{ row.supervisors }}{% else %}<span class="badge badge-warning">{% translate 'No supervisor' %}</span>{% endif %}</td>
+                                <td class="text-right">{{ row.positions }}</td>
+                                <td class="text-right">{{ row.visits }}</td>
+                                <td class="text-right">{{ row.waiting_days|default_if_none:"—" }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="text-muted">{% translate 'Nothing is waiting.' %}</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% for block in subprojects %}
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">{{ block.name }} · {{ block.total }}</h3></div>
+                    <div class="card-body p-0">
+                        <div class="row no-gutters">
+                            <div class="col-md-6">
+                                <table class="table table-sm mb-0">
+                                    <thead><tr><th>{% translate 'Stage' %}</th><th class="text-right">{% translate 'Number' %}</th></tr></thead>
+                                    <tbody>{% for stage in block.stages %}<tr><td>{{ stage.label }}</td><td class="text-right">{{ stage.count }}</td></tr>{% endfor %}</tbody>
+                                </table>
+                            </div>
+                            <div class="col-md-6">
+                                {% if block.sectors %}
+                                <table class="table table-sm mb-0">
+                                    <thead><tr><th>{% translate 'Sector' %}</th><th class="text-right">{% translate 'Number' %}</th></tr></thead>
+                                    <tbody>{% for sector in block.sectors %}<tr><td>{{ sector.label }}</td><td class="text-right">{{ sector.count }}</td></tr>{% endfor %}</tbody>
+                                </table>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
