@@ -26,7 +26,7 @@ from .serializers import (
     VisitStatusSerializer,
 )
 
-VISIT_RELATED = ("user", "worksite__village", "status", "resolved_by")
+VISIT_RELATED = ("user__commune", "user__supervisor", "worksite__village", "status", "resolved_by")
 
 
 def error(exc: services.VisitError, code=status.HTTP_409_CONFLICT):

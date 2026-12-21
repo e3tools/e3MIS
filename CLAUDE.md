@@ -44,6 +44,16 @@ Non-negotiables (from the spec; they govern visits, not MIS forms):
 5. The tool warns, it does not enforce: no acknowledgement, escalation or action tracking.
 6. Paused people are excluded from evaluation but always counted and shown.
 
+Who sees what in supervision (`fieldmonitoring/accounts/permissions.py`, Dec 2026):
+`supervised_users(viewer)` is the one rule: an SC sees their team, a regional specialist (the
+**departmental level**) the FT/FC/SC whose commune lies in their région, national specialist / RdP /
+admin everyone. `SeesSupervision` opens team presence, profiles, the review queue and the weekly
+warning to all of them. **BR-10 amended:** the regional specialist may also resolve unverified
+visits and confirm positions in their région (a take-over when the SC is absent: no timer, nothing
+reassigned); the national level reads only. Pauses stay with SC / RdP / admin.
+**Phone identifier:** check-in accepts `device_id`; `visits/services._check_device` raises the
+flags `device_changed` / `device_shared` (30 days). Information only: they never change a state.
+
 How it maps onto the MIS:
 - **Users:** `CustomUser.role` (ft, fc, sc, regional/national specialist, rdp, admin), `supervisor`,
   `commune`, `region`. Roles drive visit rules; groups still decide which forms a user sees. Saving
@@ -96,6 +106,19 @@ records become a visits worksite (village = first administrative-level answer, G
 seed_suivi_chantier` creates the COSO sub-project forms (F1 identification, F2 inspection, F3
 provisional handover, F4 post-handover). Village zone (`AdministrativeUnit.zone`, `manage.py
 import_village_zones`) sets the radius: `ProgrammeConfig.urban_tolerance_m` / `rural_tolerance_m`.
+Population by sex (`AdministrativeUnit.population_male` / `population_female`, editable on the MIS
+unit page, `manage.py import_unit_population`, sent to the app in forms sync) feeds F2's
+beneficiary questions 2.3.7/2.3.8.
+
+Field-app form engine extensions (COSO workbook of 4 Dec 2026; documented at the top of
+`field_api/validation.py`, mirrored in the app's `src/lib/forms/schema.ts` + `context.ts`):
+conditions and `min_field` may name `previous:<field>` (latest earlier answer among the record's
+follow-ups, `trackableobjects/form_context.py`), `unit:<attr>` (the record's village) or
+`record:<field>`; operators `is_empty` / `not_empty` / `is_not`; `ref` compares with another answer;
+`options.auto` (server sets the answer), `options.choices_by` (choices filtered by an earlier
+answer), `options.warnings` (app only), validators `exclusive` and `total_with`/`total_min`.
+**Forms using them need app build ≥ 25**: older builds hide those questions and the server then
+rejects the answers as incomplete. Reseed production only after build 25 is on the phones.
 
 Visit forms (`trackableobjects/visit_forms.py`): records and responses carry `visit_key` (the
 check-in idempotency key) and a `visit` link set by whichever of form or check-in reaches the
@@ -122,6 +145,38 @@ Sub-project sites and positions (field tests, Oct 2026):
   (`visits/views._confirms_capture_of`).
 - Nearby list: sites without a confirmed position are listed when in a nearby village, when their
   pending capture is within the radius, or when assigned to the agent.
+
+## Data management and MIS dashboard (`datahub/`)
+
+Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `dashboard`
+(`/data/`), `table_list` (`/data/tables/`), `table` (`/data/tables/<slug>/`), `table_export`
+(`…/export/csv|xlsx/`). Slugs: `record-<TrackableObject id>`, `response-<FollowUpEvent id>`,
+`check-ins`, `validations` (supervisor decisions, from `VisitEvent`), `positions`
+(`ProvisionalCoordinate`), `edits` (corrections).
+
+- `datahub/tables.py`: one class per table; `columns()` and `rows()` feed both the page and the
+  download, so they always match. Every table has the row ID, the **site ID** (worksite uuid) and
+  the sub-project ID (`TO-…`) to merge tables, then who (id, name, role), where (village,
+  arrondissement, commune, département: `datahub/places.py`) and when. A form's start/end and GPS
+  are the check-in/check-out of the visit it was filled in (blank without a visit); never a phone
+  clock. Column names are unique (a question named like a fixed column shows its field name).
+- **Scope** (`datahub/scope.py`, the single source): `scope_unit_ids(user)` = the user's
+  `administrative_units` + `region` and everything below, `None` when attached to nothing (sees
+  all; superusers too). `records_in`, `responses_in`, `worksites_in`, `edits_in` filter querysets;
+  `narrowed(user, unit_id)` adds the page's unit filter and can only narrow.
+- **Access**: `scope.CanManageDataMixin` (`can_manage_data`): desktop staff, plus the roles
+  regional/national specialist, RdP and admin even when they are field agents. FT, FC and SC are
+  refused. The record and response detail pages use it too, limited to the scope. Those roles land
+  on the dashboard after sign-in (`mobile_views/index.py`) and the sidebar hides the form-design and
+  user menus from them (`datahub_tags`: `can_manage_data`, `is_desktop_staff`).
+- **Corrections**: `EditableSubmissionMixin` calls `datahub.audit.record_edits` in the same
+  transaction as the save: one `AnswerEdit` per changed answer (who, when, field, old, new, the
+  reason typed in `edit_reason`). Shown on the detail page and in the `edits` table. Never updated
+  or deleted. Edits made by the agent from the phone (push) are not traced here.
+- `datahub/stats.py`: one function per dashboard block (sub-projects by stage and sector, forms
+  received, check-ins week/month, waiting for validation by commune with the SC's name and the
+  oldest wait, agents, sites). Information only: no action on that page (non-negotiable 5).
+  "Sector" reads the answer named `secteur` (or `sector`).
 
 ## Domain model
 
@@ -173,7 +228,7 @@ Every `jsonForm` / `config_schema` **template** has this shape (a dict, not a li
   nested `…:mobile:` and `…:api:`. All URLs are inside `i18n_patterns` (paths start `/fr/` or `/en/`).
 - Templates in the root `templates/` by area, with `mobile/` and `partials/` subfolders.
 - Permission mixins in `src/permissions.py`: `IsStaffMemberMixin`, `IsFieldAgentUserMixin`
-  (optional `groups_required`). Put one on every new view.
+  (optional `groups_required`); data pages use `datahub.scope.CanManageDataMixin`. Put one on every new view.
 - Strings go through `gettext`; translations in `locale/fr/LC_MESSAGES/django.po`.
 - Pre-commit: black + isort + flake8, line length 120; commitizen commit messages.
 

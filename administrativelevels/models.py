@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class AdministrativeLevel(models.Model):
@@ -28,6 +29,9 @@ class AdministrativeUnit(models.Model):
     hierarchy_name = models.CharField(max_length=255, null=True, blank=True)
     # Urban or rural, for villages: sets the check-in radius of worksites in it.
     zone = models.CharField(max_length=8, blank=True, default="", choices=ZONE_CHOICES)
+    # Population by sex, entered by MIS staff (COSO F2 2.3.7/2.3.8: beneficiaries). Empty = unknown.
+    population_male = models.PositiveIntegerField(_("Male population"), null=True, blank=True)
+    population_female = models.PositiveIntegerField(_("Female population"), null=True, blank=True)
 
     class Meta:
         constraints = [

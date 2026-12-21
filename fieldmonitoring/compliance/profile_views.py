@@ -14,7 +14,7 @@ from rest_framework.views import APIView
 
 from authorization.models import FIELD_STAFF_ROLES, Role, User
 from fieldmonitoring.accounts.permissions import (
-    IsSupervisorOrAbove,
+    SeesSupervision,
     can_view_user,
     visible_visits,
     visible_worksites,
@@ -61,7 +61,7 @@ def _viewable_user(request, user_id) -> User:
 class UserProfileView(APIView):
     """Profile header for one person: who they are, presence or quota, visit counts."""
 
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request, user_id):
@@ -113,7 +113,7 @@ class UserWorksitesView(APIView):
     """Worksites assigned to a person (in force today), with their own visit counts there.
     Specialists have no assignments, so their list is the worksites they have visited."""
 
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request, user_id):
@@ -158,7 +158,7 @@ class UserWorksitesView(APIView):
 class UserVisitsView(APIView):
     """A person's visit history, newest first. `?worksite=<id>` narrows it to one worksite."""
 
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(parameters=[OpenApiParameter("worksite", str), *PAGING], responses=OpenApiTypes.OBJECT)
     def get(self, request, user_id):
@@ -172,7 +172,7 @@ class UserVisitsView(APIView):
 class WorksiteDetailView(APIView):
     """One worksite: registry data, who is assigned, and visit counts."""
 
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def get(self, request, worksite_id):
@@ -211,7 +211,7 @@ class WorksiteDetailView(APIView):
 class WorksiteVisitsView(APIView):
     """Everyone's visits to one worksite that the viewer may see, newest first."""
 
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(parameters=PAGING, responses=OpenApiTypes.OBJECT)
     def get(self, request, worksite_id):

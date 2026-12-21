@@ -43,6 +43,7 @@ urlpatterns += i18n_patterns(
     path('subprojects/', include('subprojects.urls')),
     path('trackable-objects/', include('trackableobjects.urls')),
     path('', include('events.urls')),
+    path('data/', include('datahub.urls')),
 
 )
 

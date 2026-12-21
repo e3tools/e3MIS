@@ -12,7 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from authorization.models import Role
-from fieldmonitoring.accounts.permissions import IsSupervisorOrAbove, can_resolve
+from fieldmonitoring.accounts.permissions import SeesSupervision, can_resolve, supervised_users
 from fieldmonitoring.visits.models import UnverifiedReason, Visit, VisitState
 from fieldmonitoring.visits.serializers import ResolveSerializer, VisitSerializer
 from fieldmonitoring.visits.state_machine import Event, apply
@@ -27,11 +27,15 @@ def queue_for(viewer):
         return visits.filter(user__supervisor=viewer)
     if viewer.role == Role.RDP:
         return visits.filter(user__supervisor__isnull=True)
+    if viewer.role in (Role.REGIONAL_SPECIALIST, Role.NATIONAL_SPECIALIST):
+        # Everything waiting in their area, whoever the supervisor is: the departmental level can
+        # take over (`can_resolve`); the national level reads only.
+        return visits.filter(user__in=supervised_users(viewer))
     return visits  # admin
 
 
 class ReviewQueueView(APIView):
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(responses=VisitSerializer(many=True))
     def get(self, request):
@@ -45,7 +49,7 @@ class ReviewQueueView(APIView):
 
 
 class ResolveView(APIView):
-    permission_classes = [IsSupervisorOrAbove]
+    permission_classes = [SeesSupervision]
 
     @extend_schema(request=ResolveSerializer, responses=VisitSerializer)
     @transaction.atomic

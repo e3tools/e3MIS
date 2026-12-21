@@ -14,6 +14,11 @@ class IndexTemplateView(LoginRequiredMixin, TemplateView):
     def get(self, request, *args, **kwargs):
         if request.user.is_authenticated and not request.user.is_field_agent:
             return HttpResponseRedirect(reverse_lazy('subprojects:subproject_list'))
+        # Specialists, RdP and admin signing in on the web come for the data, not the mobile forms.
+        from datahub.scope import can_manage_data
+
+        if can_manage_data(request.user):
+            return HttpResponseRedirect(reverse_lazy('datahub:dashboard'))
         context = self.get_context_data(**kwargs)
         return self.render_to_response(context)
 

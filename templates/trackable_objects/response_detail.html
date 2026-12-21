@@ -117,6 +117,12 @@
                                     </div>
                                 </div>
                             </div>
+                            <div id="edit-reason" class="form-group mt-2 {% if not editing %}d-none{% endif %}">
+                                <label for="edit_reason">{% translate 'Reason for the correction' %}</label>
+                                <input type="text" class="form-control" id="edit_reason" name="edit_reason" maxlength="500"
+                                       placeholder="{% translate 'For example: input error confirmed with the agent' %}">
+                                <small class="form-text text-muted">{% translate 'Every correction is kept: who, when, the old and the new value.' %}</small>
+                            </div>
                             <div class="mt-2">
                                 <button type="button" id="edit-btn" class="btn btn-primary {% if editing %}d-none{% endif %}">
                                     <i class="fas fa-edit mr-1"></i>{% translate 'Edit' %}
@@ -129,6 +135,31 @@
                                 </button>
                             </div>
                         </form>
+                        {% if answer_edits %}
+                            <h5 class="mt-4">{% translate 'Corrections' %}</h5>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-striped" id="answer-edits">
+                                    <thead>
+                                    <tr>
+                                        <th>{% translate 'Date' %}</th><th>{% translate 'By' %}</th><th>{% translate 'Question' %}</th>
+                                        <th>{% translate 'Old value' %}</th><th>{% translate 'New value' %}</th><th>{% translate 'Reason' %}</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    {% for edit in answer_edits %}
+                                        <tr>
+                                            <td class="text-nowrap">{{ edit.edited_at|date:"d M, Y - H:i" }}</td>
+                                            <td>{% firstof edit.edited_by.full_name edit.edited_by.email "—" %}</td>
+                                            <td>{% firstof edit.label edit.field %}</td>
+                                            <td>{{ edit.old_value|default_if_none:"—" }}</td>
+                                            <td>{{ edit.new_value|default_if_none:"—" }}</td>
+                                            <td>{{ edit.reason|default:"—" }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -148,7 +179,7 @@
             $('#edit-btn').on('click', function () {
                 $('#answers-fields').removeClass('answers-locked');
                 $(this).addClass('d-none');
-                $('#save-btn, #cancel-btn').removeClass('d-none');
+                $('#save-btn, #cancel-btn, #edit-reason').removeClass('d-none');
             });
             $('#cancel-btn').on('click', function () {
                 window.location.reload();

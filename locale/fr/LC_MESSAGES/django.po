@@ -1342,3 +1342,423 @@ msgstr "Un nouvel agent commence à la ligne suivante qui a des informations. Un
 #: authorization/agent_import/template.py
 msgid "A national specialist has no unit: one row, levels empty."
 msgstr "Un spécialiste national n’a pas d’unité : une ligne, niveaux vides."
+
+#: datahub
+msgid "Yes"
+msgstr "Oui"
+
+#: datahub
+msgid "No"
+msgstr "Non"
+
+#: datahub
+msgid "Row ID"
+msgstr "ID de la ligne"
+
+#: datahub
+msgid "Site ID"
+msgstr "ID du site"
+
+#: datahub
+msgid "Sub-project ID"
+msgstr "ID du sous-projet"
+
+#: datahub
+msgid "Site"
+msgstr "Site"
+
+#: datahub
+msgid "User ID"
+msgstr "ID de l'utilisateur"
+
+#: datahub
+msgid "User"
+msgstr "Utilisateur"
+
+#: datahub
+msgid "Visit ID"
+msgstr "ID de la visite"
+
+#: datahub
+msgid "Form start (check-in)"
+msgstr "Début du formulaire (pointage d'arrivée)"
+
+#: datahub
+msgid "Form end (check-out)"
+msgstr "Fin du formulaire (pointage de départ)"
+
+#: datahub
+msgid "Accuracy (m)"
+msgstr "Précision (m)"
+
+#: datahub
+msgid "Received by the server"
+msgstr "Reçu par le serveur"
+
+#: datahub
+msgid "Updated"
+msgstr "Mis à jour"
+
+#: datahub
+msgid "Version"
+msgstr "Version"
+
+#: datahub
+msgid "Stage"
+msgstr "Étape"
+
+#: datahub
+msgid "Check-ins"
+msgstr "Pointages"
+
+#: datahub
+msgid "Device ID"
+msgstr "ID de l'appareil"
+
+#: datahub
+msgid "State"
+msgstr "État"
+
+#: datahub
+msgid "Reason not verified"
+msgstr "Motif de non-vérification"
+
+#: datahub
+msgid "Check-in"
+msgstr "Pointage d'arrivée"
+
+#: datahub
+msgid "Check-out"
+msgstr "Pointage de départ"
+
+#: datahub
+msgid "Time on site (s)"
+msgstr "Temps sur le site (s)"
+
+#: datahub
+msgid "Check-in time source"
+msgstr "Source de l'heure d'arrivée"
+
+#: datahub
+msgid "Distance to the site (m)"
+msgstr "Distance au site (m)"
+
+#: datahub
+msgid "Check-out latitude"
+msgstr "Latitude au départ"
+
+#: datahub
+msgid "Check-out longitude"
+msgstr "Longitude au départ"
+
+#: datahub
+msgid "Simulated position"
+msgstr "Position simulée"
+
+#: datahub
+msgid "Site photo"
+msgstr "Photo du site"
+
+#: datahub
+msgid "Selfie"
+msgstr "Selfie"
+
+#: datahub
+msgid "Closed automatically"
+msgstr "Clôturé automatiquement"
+
+#: datahub
+msgid "Forms saved"
+msgstr "Formulaires enregistrés"
+
+#: datahub
+msgid "Agent's reason"
+msgstr "Motif de l'agent"
+
+#: datahub
+msgid "Agent's note"
+msgstr "Note de l'agent"
+
+#: datahub
+msgid "Cancelled at"
+msgstr "Annulé le"
+
+#: datahub
+msgid "Reason for cancelling"
+msgstr "Motif de l'annulation"
+
+#: datahub
+msgid "Decided by"
+msgstr "Décidé par"
+
+#: datahub
+msgid "Decided at"
+msgstr "Décidé le"
+
+#: datahub
+msgid "Decision note"
+msgstr "Note de décision"
+
+#: datahub
+msgid "Supervisor validations"
+msgstr "Validations du superviseur"
+
+#: datahub
+msgid "Check-in ID"
+msgstr "ID du pointage"
+
+#: datahub
+msgid "Decision"
+msgstr "Décision"
+
+#: datahub
+msgid "Decided by (ID)"
+msgstr "Décidé par (ID)"
+
+#: datahub
+msgid "Role of the decider"
+msgstr "Rôle du décideur"
+
+#: datahub
+msgid "Position confirmations"
+msgstr "Confirmations de position"
+
+#: datahub
+msgid "Captured at"
+msgstr "Relevé le"
+
+#: datahub
+msgid "Corrections"
+msgstr "Corrections"
+
+#: datahub
+msgid "Form"
+msgstr "Formulaire"
+
+#: datahub
+msgid "Corrected row"
+msgstr "Ligne corrigée"
+
+#: datahub
+msgid "Field"
+msgstr "Champ"
+
+#: datahub
+msgid "Question"
+msgstr "Question"
+
+#: datahub
+msgid "Old value"
+msgstr "Ancienne valeur"
+
+#: datahub
+msgid "New value"
+msgstr "Nouvelle valeur"
+
+#: datahub
+msgid "Reason"
+msgstr "Motif"
+
+#: datahub
+msgid "Corrected at"
+msgstr "Corrigé le"
+
+#: datahub
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+#: datahub
+msgid "Data"
+msgstr "Données"
+
+#: datahub
+msgid "Forms"
+msgstr "Formulaires"
+
+#: datahub
+msgid "Field monitoring"
+msgstr "Suivi terrain"
+
+#: datahub
+msgid "Data cleaning"
+msgstr "Nettoyage des données"
+
+#: datahub
+msgid "All administrative units"
+msgstr "Toutes les unités administratives"
+
+#: datahub
+msgid "From"
+msgstr "Du"
+
+#: datahub
+msgid "To"
+msgstr "Au"
+
+#: datahub
+msgid "Filter"
+msgstr "Filtrer"
+
+#: datahub
+msgid "rows"
+msgstr "lignes"
+
+#: datahub
+msgid "No row for these filters."
+msgstr "Aucune ligne pour ces filtres."
+
+#: datahub
+msgid "Page"
+msgstr "Page"
+
+#: datahub
+msgid "Previous"
+msgstr "Précédent"
+
+#: datahub
+msgid "Next"
+msgstr "Suivant"
+
+#: datahub
+msgid "Open a row to correct an answer. Every correction is kept in the table \"Corrections\"."
+msgstr "Ouvrez une ligne pour corriger une réponse. Chaque correction est conservée dans la table « Corrections »."
+
+#: datahub
+msgid "Data tables"
+msgstr "Tables de données"
+
+#: datahub
+msgid "You see the data of your administrative units only."
+msgstr "Vous voyez uniquement les données de vos unités administratives."
+
+#: datahub
+msgid "Active sites"
+msgstr "Sites actifs"
+
+#: datahub
+msgid "without a confirmed position"
+msgstr "sans position confirmée"
+
+#: datahub
+msgid "Check-ins this week"
+msgstr "Pointages cette semaine"
+
+#: datahub
+msgid "verified"
+msgstr "vérifiés"
+
+#: datahub
+msgid "Check-ins to review"
+msgstr "Pointages à examiner"
+
+#: datahub
+msgid "this month"
+msgstr "ce mois-ci"
+
+#: datahub
+msgid "active in the last 30 days"
+msgstr "actifs sur les 30 derniers jours"
+
+#: datahub
+msgid "This week"
+msgstr "Cette semaine"
+
+#: datahub
+msgid "This month"
+msgstr "Ce mois-ci"
+
+#: datahub
+msgid "Verified"
+msgstr "Vérifiés"
+
+#: datahub
+msgid "Not verified, waiting for review"
+msgstr "Non vérifiés, en attente d'examen"
+
+#: datahub
+msgid "Not counted (decided by a supervisor)"
+msgstr "Non comptés (décision du superviseur)"
+
+#: datahub
+msgid "In progress"
+msgstr "En cours"
+
+#: datahub
+msgid "Cancelled by the agent (not check-ins)"
+msgstr "Annulés par l'agent (hors pointages)"
+
+#: datahub
+msgid "Forms received"
+msgstr "Formulaires reçus"
+
+#: datahub
+msgid "No form yet."
+msgstr "Aucun formulaire pour l'instant."
+
+#: datahub
+msgid "Waiting for validation, by commune"
+msgstr "En attente de validation, par commune"
+
+#: datahub
+msgid "Positions to confirm"
+msgstr "Positions à confirmer"
+
+#: datahub
+msgid "Oldest (days)"
+msgstr "Plus ancien (jours)"
+
+#: datahub
+msgid "No supervisor"
+msgstr "Aucun superviseur"
+
+#: datahub
+msgid "Nothing is waiting."
+msgstr "Rien n'est en attente."
+
+#: datahub
+msgid "Number"
+msgstr "Nombre"
+
+#: datahub
+msgid "Sector"
+msgstr "Secteur"
+
+#: datahub
+msgid "Table"
+msgstr "Table"
+
+#: datahub
+msgid "Rows"
+msgstr "Lignes"
+
+#: datahub
+msgid "Download"
+msgstr "Télécharger"
+
+#: datahub
+msgid "No table yet."
+msgstr "Aucune table pour l'instant."
+
+#: datahub
+msgid "Every table has the same identifiers (row, site, sub-project), so tables can be merged for analysis. Times are in the programme time zone."
+msgstr "Chaque table porte les mêmes identifiants (ligne, site, sous-projet) : les tables peuvent être fusionnées pour l'analyse. Les heures sont dans le fuseau horaire du programme."
+
+#: datahub
+msgid "Reason for the correction"
+msgstr "Motif de la correction"
+
+#: datahub
+msgid "For example: input error confirmed with the agent"
+msgstr "Par exemple : erreur de saisie confirmée avec l'agent"
+
+#: datahub
+msgid "Every correction is kept: who, when, the old and the new value."
+msgstr "Chaque correction est conservée : qui, quand, l'ancienne et la nouvelle valeur."
+
+#: datahub
+msgid "Date"
+msgstr "Date"
+
+#: datahub
+msgid "By"
+msgstr "Par"

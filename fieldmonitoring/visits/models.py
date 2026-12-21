@@ -117,6 +117,11 @@ class Visit(UUIDModel):
     # Set when the agent cancels a visit started by mistake (server time, the agent's reason).
     cancelled_at = models.DateTimeField(null=True, blank=True)
     cancel_note = models.TextField(null=True, blank=True)
+    # The phone the arrival was recorded on (an identifier of this app's install on that phone;
+    # training feedback, Dec 2026). Evidence only: a change of phone or a phone used by two
+    # accounts raises a flag for the reviewer and never changes the visit's state. Empty for
+    # builds that do not send it.
+    device_id = models.CharField(max_length=64, blank=True, default="", db_index=True)
     # Metadata from a queued submission (Story 2.7). Never used for any rule.
     client_captured_at = models.DateTimeField(null=True, blank=True)
     checkin_idempotency_key = models.CharField(max_length=64)
@@ -177,6 +182,10 @@ class FlagKind(models.TextChoices):
     IMPOSSIBLE_TRAVEL = "impossible_travel", "Impossible travel"
     PHOTO_REUSE = "photo_reuse", "Photo reuse"
     ROTATION_REPEAT = "rotation_repeat", "Rotation repeat"
+    # Information about the phone (never a state change): the agent's previous visit came from
+    # another phone; another account recorded a visit from this phone recently.
+    DEVICE_CHANGED = "device_changed", "Phone changed"
+    DEVICE_SHARED = "device_shared", "Phone shared between accounts"
 
 
 class VisitFlag(UUIDModel):
