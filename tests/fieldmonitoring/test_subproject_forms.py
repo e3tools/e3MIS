@@ -426,7 +426,7 @@ def test_mis_edit_form_saves_population(village, client):
     assert response.status_code in (200, 302)
     village.refresh_from_db()
     assert (village.population_male, village.population_female) == (150, 160)
-    assert b"Male population" in client.get(url).content
+    assert "Population hommes" in client.get(url).content.decode()  # the label, now in French
 
 
 

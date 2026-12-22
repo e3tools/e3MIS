@@ -336,7 +336,9 @@ agent import. The template holds the current tree, one row per unit at the botto
 (the layout of `sync_administrative_levels` files, which are accepted too), plus an optional Zone
 column. Add only: names are matched under their parent ignoring case and extra spaces; nothing is
 renamed or deleted. A changed village zone also resets the radius of its worksites that have no
-confirmed position. `utils/xlsx_layout.py` sets row heights for wrapped text (Excel does not resize
+confirmed position. Two more optional columns, Male population and Female population (Dec 2026,
+for F2's beneficiaries): whole numbers on village rows; a different number replaces the current one,
+an empty cell keeps it; files without these columns are still read. `utils/xlsx_layout.py` sets row heights for wrapped text (Excel does not resize
 rows written by openpyxl).
 
 ## Event attendance lists (`events/`)

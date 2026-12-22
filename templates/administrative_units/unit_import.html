@@ -77,6 +77,9 @@
                                 {% if summary.radii %}{% blocktranslate count counter=summary.radii %}The radius of {{ counter }} worksite without a confirmed position follows.{% plural %}The radius of {{ counter }} worksites without a confirmed position follows.{% endblocktranslate %}{% endif %}
                             </p>
                         {% endif %}
+                        {% if summary.populations %}
+                            <p>{% blocktranslate count counter=summary.populations %}Population set or changed for {{ counter }} village.{% plural %}Population set or changed for {{ counter }} villages.{% endblocktranslate %}</p>
+                        {% endif %}
                         {% if new_units %}
                             <h5 class="mt-3">{% translate 'New units' %}</h5>
                             <ul id="import-new-units">
@@ -88,7 +91,7 @@
                         {% endif %}
                         <form method="post" action="{% url 'administrativelevels:administrative_unit_import_confirm' %}" class="mt-4">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-success" {% if not new_total and not summary.zones %}disabled{% endif %}>{% translate 'Confirm the import' %}</button>
+                            <button type="submit" class="btn btn-success" {% if not new_total and not summary.zones and not summary.populations %}disabled{% endif %}>{% translate 'Confirm the import' %}</button>
                             <a href="{% url 'administrativelevels:administrative_unit_import' %}" class="btn btn-default">{% translate 'Cancel' %}</a>
                         </form>
                     </div>
@@ -98,6 +101,7 @@
                     <div class="card-body">
                         <h5>{% translate '1. Download the template' %}</h5>
                         <p>{% blocktranslate %}It holds the current units, one row per unit at the bottom of its branch. Add the new units as rows below, with Excel or LibreOffice (not Google Sheets): at most {{ max_rows }} rows per file. The Instructions sheet explains each column, including the optional zone.{% endblocktranslate %}</p>
+                        <p>{% translate 'To enter the population of the villages, fill in the columns "Male population" and "Female population" on the rows of the villages and upload the file: units that already exist are not created again.' %}</p>
                         <p><a class="btn btn-outline-primary" href="{% url 'administrativelevels:administrative_unit_import_template' %}"><i class="fas fa-file-excel"></i> {% translate 'Download the template' %}</a></p>
 
                         <h5 class="mt-4">{% translate '2. Upload the completed file' %}</h5>

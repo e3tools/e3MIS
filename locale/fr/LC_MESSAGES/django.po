@@ -1762,3 +1762,54 @@ msgstr "Date"
 #: datahub
 msgid "By"
 msgstr "Par"
+
+# --- Population by sex in the unit import (Dec 2026) ---
+
+msgid "Male population"
+msgstr "Population hommes"
+
+msgid "Female population"
+msgstr "Population femmes"
+
+msgid "After the levels, only the columns %(expected)s are read, in this order."
+msgstr "Après les niveaux, seules les colonnes %(expected)s sont lues, dans cet ordre."
+
+msgid "\"%(value)s\" is not a number of people: write a whole number, or leave the cell empty."
+msgstr "« %(value)s » n’est pas un nombre de personnes : écrivez un nombre entier, ou laissez la cellule vide."
+
+msgid "A population is only for a unit of the %(level)s level: leave it empty on this row."
+msgstr "Une population ne concerne qu’une unité du niveau %(level)s : laissez-la vide sur cette ligne."
+
+msgid "Another row gives this unit a different population (row %(row)s)."
+msgstr "Une autre ligne donne une population différente à cette unité (ligne %(row)s)."
+
+msgid "Not a number of people"
+msgstr "Ce n’est pas un nombre de personnes"
+
+msgid "Write a whole number, or leave the cell empty."
+msgstr "Écrivez un nombre entier, ou laissez la cellule vide."
+
+msgid "Male population and Female population columns (optional): the number of men and of women living in the village, as whole numbers."
+msgstr "Colonnes Population hommes et Population femmes (facultatives) : le nombre d’hommes et de femmes qui vivent dans le village, en nombres entiers."
+
+msgid "Form 2 of the site monitoring uses them for the beneficiaries of a sub-project. Only for units of the %(level)s level, on the row of that unit."
+msgstr "Le formulaire 2 du suivi de chantier les utilise pour les bénéficiaires d’un sous-projet. Uniquement pour les unités du niveau %(level)s, sur la ligne de cette unité."
+
+msgid "A number that differs from the current one replaces it. An empty cell leaves the population as it is: the import never erases one."
+msgstr "Un nombre différent de l’actuel le remplace. Une cellule vide laisse la population telle quelle : l’import n’en efface jamais."
+
+msgid "Population set for %(count)s village."
+msgid_plural "Population set for %(count)s villages."
+msgstr[0] "Population enregistrée pour %(count)s village."
+msgstr[1] "Population enregistrée pour %(count)s villages."
+
+msgid "Population set or changed for %(counter)s village."
+msgid_plural "Population set or changed for %(counter)s villages."
+msgstr[0] "Population enregistrée ou modifiée pour %(counter)s village."
+msgstr[1] "Population enregistrée ou modifiée pour %(counter)s villages."
+
+msgid "To enter the population of the villages, fill in the columns \"Male population\" and \"Female population\" on the rows of the villages and upload the file: units that already exist are not created again."
+msgstr "Pour saisir la population des villages, remplissez les colonnes « Population hommes » et « Population femmes » sur les lignes des villages et téléversez le fichier : les unités qui existent déjà ne sont pas créées de nouveau."
+
+msgid "\"%(name)s\""
+msgstr "« %(name)s »"
