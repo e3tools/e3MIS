@@ -262,6 +262,45 @@ def test_unit_filter_narrows_and_cannot_widen(regional, staff, forms, here, else
     assert rows == []
 
 
+def test_unit_filter_is_a_cascade_from_the_users_scope(regional, staff, region, here, elsewhere):
+    """Brice, 22 Dec 2026: one list per level, not one list of every unit."""
+    village, commune = elsewhere["village"], elsewhere["commune"]
+    # Unlimited user, nothing picked: only the top of the tree.
+    steps = scope.unit_cascade(staff)
+    assert len(steps) == 1 and steps[0]["selected"] is None
+    top = {pk for pk, _name in steps[0]["options"]}
+    assert region.pk in top and commune.pk not in top
+    # A village picked: one step per level down to it, each with its choice.
+    steps = scope.unit_cascade(staff, village.pk)
+    assert steps[-1]["selected"] == village.pk
+    assert [step["selected"] for step in steps] == [elsewhere["region"].pk, commune.pk, village.parent_id, village.pk]
+    # A commune picked: its children are offered next, nothing chosen yet.
+    steps = scope.unit_cascade(staff, commune.pk)
+    assert steps[-2]["selected"] == commune.pk and steps[-1]["selected"] is None
+    assert [pk for pk, _name in steps[-1]["options"]] == [village.parent_id]
+    # A departmental user starts at their département and is never offered another one.
+    steps = scope.unit_cascade(regional)
+    assert [pk for pk, _name in steps[0]["options"]] == [region.pk]
+    assert len(scope.unit_cascade(regional, commune.pk)) == 1
+
+
+def test_unit_children_endpoint_follows_the_scope(regional, staff, region, commune, other_commune, elsewhere, fc):
+    inside = reverse("datahub:unit_children", kwargs={"pk": region.pk})
+    outside = reverse("datahub:unit_children", kwargs={"pk": elsewhere["region"].pk})
+    names = [unit["name"] for unit in web(regional).get(inside).json()["units"]]
+    assert names and names == sorted(names)
+    assert web(regional).get(outside).json()["units"] == []
+    assert web(staff).get(outside).json()["units"]
+    assert web(fc).get(inside).status_code == 403
+
+
+def test_table_and_dashboard_pages_show_the_cascade(staff, forms, here, elsewhere):
+    for url in (reverse("datahub:table", kwargs={"slug": "check-ins"}), reverse("datahub:dashboard")):
+        page = web(staff).get(url, {"unit": elsewhere["commune"].pk}).content.decode()
+        assert f'name="unit" value="{elsewhere["commune"].pk}"' in page
+        assert page.count("<select") >= 2 and "data-children-url" in page
+
+
 def test_date_filter(staff, forms, here):
     _header, rows = read_csv(web(staff), "check-ins", "?date_to=2020-01-01")
     assert rows == []

@@ -582,8 +582,8 @@ msgid "Data cleaning"
 msgstr "Nettoyage des données"
 
 #: datahub
-msgid "All administrative units"
-msgstr "Toutes les unités administratives"
+msgid ": all"
+msgstr " : tous"
 
 #: datahub
 msgid "From"

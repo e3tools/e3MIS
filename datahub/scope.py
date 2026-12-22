@@ -132,11 +132,56 @@ def edits_in(queryset, ids):
     return queryset.filter(Q(record__in=records) | Q(response__in=responses))
 
 
-def filter_units(user):
-    """Units offered in the "administrative unit" filter: those with units below them (so not the
-    villages, too many for a list), inside the user's scope."""
-    units = AdministrativeUnit.objects.filter(children__isnull=False).distinct().select_related("level")
+def _scope_roots(user):
+    """The top units of the user's scope: the tree's roots when unlimited, else the user's own units
+    that do not lie under another of their units."""
     ids = scope_unit_ids(user)
-    if ids is not None:
-        units = units.filter(pk__in=ids)
-    return units.order_by("level__order", "name")
+    units = AdministrativeUnit.objects.select_related("level")
+    if ids is None:
+        return units.filter(parent__isnull=True)
+    return units.filter(pk__in=ids).exclude(parent_id__in=ids)
+
+
+def unit_children(user, parent_id):
+    """Units directly under ``parent_id``, inside the user's scope (the cascade's next list)."""
+    ids = scope_unit_ids(user)
+    if ids is not None and int(parent_id) not in ids:
+        return AdministrativeUnit.objects.none()
+    return AdministrativeUnit.objects.filter(parent_id=parent_id).select_related("level").order_by("name")
+
+
+def unit_cascade(user, unit_id=None):
+    """The "administrative unit" filter as a cascade (Brice, 22 Dec 2026: one list of every unit was
+    too long): one step per level from the top of the user's scope down to ``unit_id``, plus the
+    list under it. Each step: ``{"label", "options": [(id, name)], "selected": id or None}``.
+    A ``unit_id`` outside the scope gives the first step only."""
+    ids = scope_unit_ids(user)
+    roots = list(_scope_roots(user).order_by("level__order", "name"))
+    root_ids = {unit.pk for unit in roots}
+    path = []
+    if unit_id and (ids is None or unit_id in ids):
+        unit = AdministrativeUnit.objects.filter(pk=unit_id).select_related("parent").first()
+        while unit is not None:
+            path.insert(0, unit)
+            if unit.pk in root_ids:
+                break
+            unit = unit.parent
+        if not path or path[0].pk not in root_ids:
+            path = []
+
+    def step(units, selected):
+        units = list(units)
+        names = sorted({unit.level.name for unit in units})
+        return {
+            "label": " / ".join(names),
+            "options": [(unit.pk, unit.name) for unit in units],
+            "selected": selected,
+        }
+
+    steps = [step(roots, path[0].pk if path else None)]
+    for index, unit in enumerate(path):
+        children = unit_children(user, unit.pk)
+        if not children:
+            break
+        steps.append(step(children, path[index + 1].pk if index + 1 < len(path) else None))
+    return steps
