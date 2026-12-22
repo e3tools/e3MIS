@@ -164,6 +164,10 @@ Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `
   `administrative_units` + `region` and everything below, `None` when attached to nothing (sees
   all; superusers too). `records_in`, `responses_in`, `worksites_in`, `edits_in` filter querysets;
   `narrowed(user, unit_id)` adds the page's unit filter and can only narrow.
+  The unit filter is a cascade (`scope.unit_cascade`, `templates/datahub/_unit_filter.html`,
+  `units/<id>/children/`): one list per level from the top of the user's scope; the form still
+  sends one `unit`. The table scrolls inside a box sized to the window (header and first column
+  frozen), so the column names and both scroll bars stay on screen (Brice, 22 Dec 2026).
 - **Access**: `scope.CanManageDataMixin` (`can_manage_data`): desktop staff, plus the roles
   regional/national specialist, RdP and admin even when they are field agents. FT, FC and SC are
   refused. The record and response detail pages use it too, limited to the scope. Those roles land

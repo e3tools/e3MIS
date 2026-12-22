@@ -1584,8 +1584,8 @@ msgid "Data cleaning"
 msgstr "Nettoyage des données"
 
 #: datahub
-msgid "All administrative units"
-msgstr "Toutes les unités administratives"
+msgid ": all"
+msgstr " : tous"
 
 #: datahub
 msgid "From"
@@ -1764,6 +1764,13 @@ msgid "By"
 msgstr "Par"
 
 # --- Population by sex in the unit import (Dec 2026) ---
+
+# Unit page: the button also edits the zone and the population (Brice could not find it, 22 Dec 2026)
+msgid "Edit name, zone, population"
+msgstr "Modifier le nom, la zone, la population"
+
+msgid "Edit the unit"
+msgstr "Modifier l’unité"
 
 msgid "Male population"
 msgstr "Population hommes"

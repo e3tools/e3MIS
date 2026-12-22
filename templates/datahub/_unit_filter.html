@@ -1,7 +1,43 @@
 {% load i18n %}
-<select name="unit" class="form-control form-control-sm">
-    <option value="">{% translate 'All administrative units' %}</option>
-    {% for unit in units %}
-        <option value="{{ unit.pk }}" {% if unit.pk == selected %}selected{% endif %}>{{ unit.level.name }} · {{ unit.name }}</option>
+{# Cascade: one list per level, the next one loaded when a unit is picked. The form sends "unit" = the lowest unit picked. #}
+<span class="unit-cascade d-inline-flex flex-wrap align-items-center" data-children-url="{% url 'datahub:unit_children' 0 %}" data-all="{% translate ': all' %}">
+    <input type="hidden" name="unit" value="{{ selected|default_if_none:'' }}">
+    {% for step in unit_steps %}
+        <select class="form-control form-control-sm mr-1 mb-1" aria-label="{{ step.label }}">
+            <option value="">{{ step.label }}{% translate ': all' %}</option>
+            {% for pk, name in step.options %}
+                <option value="{{ pk }}" {% if pk == step.selected %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
     {% endfor %}
-</select>
+</span>
+<script>
+(function () {
+    var box = document.currentScript.previousElementSibling;
+    var hidden = box.querySelector('input[name="unit"]');
+    var allSuffix = box.dataset.all;
+    box.addEventListener('change', function (event) {
+        var select = event.target;
+        if (select.tagName !== 'SELECT') return;
+        while (select.nextElementSibling) select.nextElementSibling.remove();
+        var value = select.value;
+        if (!value) {
+            var above = select.previousElementSibling;
+            hidden.value = above && above.tagName === 'SELECT' ? above.value : '';
+            return;
+        }
+        hidden.value = value;
+        fetch(box.dataset.childrenUrl.replace('/0/', '/' + value + '/'), {credentials: 'same-origin'})
+            .then(function (response) { return response.ok ? response.json() : {units: []}; })
+            .then(function (data) {
+                if (!data.units.length || select.value !== value || select.nextElementSibling) return;
+                var next = document.createElement('select');
+                next.className = select.className;
+                next.setAttribute('aria-label', data.label);
+                next.add(new Option(data.label + allSuffix, ''));
+                data.units.forEach(function (unit) { next.add(new Option(unit.name, unit.id)); });
+                box.appendChild(next);
+            });
+    });
+})();
+</script>
