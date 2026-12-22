@@ -772,3 +772,16 @@ msgstr "Date"
 #: datahub
 msgid "By"
 msgstr "Par"
+
+# Unit page: the button also edits the zone and the population (Brice could not find it, 22 Dec 2026)
+msgid "Edit name, zone, population"
+msgstr "Modifier le nom, la zone, la population"
+
+msgid "Edit the unit"
+msgstr "Modifier l’unité"
+
+msgid "Male population"
+msgstr "Population hommes"
+
+msgid "Female population"
+msgstr "Population femmes"

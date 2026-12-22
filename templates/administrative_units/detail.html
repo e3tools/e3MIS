@@ -16,7 +16,7 @@
                             <button type="button" class="btn btn-sm btn-primary edit-unit-modal-show"
                                     data-id="{{ administrative_unit.id }}"
                                     data-name="{{ administrative_unit.name }}">
-                                <i class="fas fa-pencil-alt"></i> {% translate 'Edit Name' %}
+                                <i class="fas fa-pencil-alt"></i> {% translate 'Edit name, zone, population' %}
                             </button>
                             <button type="button" class="btn btn-sm btn-danger delete-unit-btn"
                                     data-id="{{ administrative_unit.id }}"
@@ -178,7 +178,7 @@
             <div class="modal-content">
                 <form action="{% url 'administrativelevels:administrative_unit_detail' administrative_unit.id %}" method="post" id="editUnitForm">
                     <div class="modal-header">
-                        <h5 class="modal-title">{% translate 'Edit Unit Name' %}</h5>
+                        <h5 class="modal-title">{% translate 'Edit the unit' %}</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
                             <span aria-hidden="true">&times;</span>
                         </button>
