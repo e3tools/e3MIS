@@ -274,7 +274,9 @@ read-only at `/fr/api/v1/` (JWT from `/fr/api/login/` or `MIS-…` API tokens, d
 
 ## Deployments
 
-- **Production:** government server (`mis.coso.gouv.bj`), Docker image from Florentin's `prod_config`.
+- **Production:** government server (`mis.coso.gouv.bj`), deployed by Florentin from
+  `mis-monitoring-prod` with `Dockerfile` + `deploy/` (Benin's stack: an example for another country,
+  see `DEPLOYMENT.md`). Since 23 Dec 2026 `develop` holds everything that branch has.
 - **Internal demo:** https://e3mis-demo.vercel.app — Vercel project `e3mis-demo`, container runtime
   (`Dockerfile.vercel`, `vercel.json`), Neon (PostGIS) and a private Vercel Blob store, Vercel Cron.
   Deploy with `vercel deploy --prod`. Migrate Neon right after a schema change, from this Mac:
@@ -316,7 +318,7 @@ under a non-interactive shell): write that migration by hand with `preserve_defa
 
 ## Field agent import (`authorization/agent_import/`)
 
-"Import from Excel" on the field-agents page (`is_staff` only; on `mis-monitoring-prod`, Nov 2026).
+"Import from Excel" on the field-agents page (`is_staff` only, Nov 2026; Florentin's, in `develop` since 23 Dec 2026).
 `template.py` builds the .xlsx on each download: Instructions (with a worked example from the real
 tree), Agents (one row per agent and unit: role/group/SC lists, then one column per level) and a
 hidden Lists sheet. The agent's details go on their first row; rows below with the agent cells empty
@@ -324,12 +326,15 @@ add units to them (greyed by conditional formatting); a row with details starts 
 repeats the agent above (same email, or no email and equal values; a differing value is an error).
 The two-sheet template of early Nov 2026 is refused. The level lists cascade with OFFSET/VLOOKUP on
 the parent's path (names joined by `|`): Excel and LibreOffice, not Google Sheets. `reader.py` reads
-it back (headers in fr or en, merged cells spread over their rows) and checks the grouping (unit rows
+it back (headers in any language of `settings.LANGUAGES`, merged cells spread over their rows) and checks the grouping (unit rows
 need their agent right above, no empty row in between); `importer.py` also refuses a unit given twice
 to an agent or inside another of their units, and an agent split into two blocks. It runs every agent
 through `CreateFieldAgentForm` inside one transaction, SCs first, so rules stay the page's: the
 check is the same run rolled back. One group per agent, creation only, at most 200 agents
 (~12 s), all or none. The shared password is asked after the check and hashed once for the file.
+The Instructions sheet names the levels from `ProgrammeConfig` (`template.role_levels`), never
+"village" or "commune": keep it so for other countries (test
+`test_another_country_with_three_levels_uses_its_own_level_names`).
 Do not add msgids already used by a non-lazy `verbose_name` (e.g. "Administrative units"): the
 translated value lands in the model state and `makemigrations` sees a change.
 
@@ -349,7 +354,8 @@ rows written by openpyxl).
 
 Added Nov 2026 for the refugee symposium (10-11 Nov). Django admin users (`is_staff`) create an
 event under Events, open or close its list (one open at a time), download the QR code, print a poster
-(logo band, background colour) and export the list: PDF with the signatures (fpdf2, DejaVu font),
+(logo band, background colour) and export the list: PDF with the signatures (fpdf2; DejaVu font from `PDF_FONT_DIR`, package `fonts-dejavu-core` in both Dockerfiles; without
+it only Latin-1 is written),
 Excel without, and a blank PDF for paper signing. The public pages `/<lang>/e/<token>/` need no
 sign-in: sign (finger signature as a PNG, stored in the database), "have I signed?" by email or phone,
 and the attendees (number, shortened name, organisation only). One signature per email or phone per

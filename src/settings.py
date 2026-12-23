@@ -39,17 +39,14 @@ env.read_env()
 # Production (VM): the real values live in the .env next to docker-compose.yaml on the VM and reach
 # the container through `env_file`. Nothing secret is ever written in this file.
 # Local: `docker compose up` (docker-compose.yml) already sets dev values, see DEPLOYMENT.md.
-# From a venv: `cp .env.example .env` (and install GDAL, see DEPLOYMENT.md). Without a .env, the
-# "local only" lines below can be uncommented instead; comment them again before committing.
+# From a venv: `cp .env.example .env` (and install GDAL, see DEPLOYMENT.md).
 
 # SECURITY WARNING: keep the secret key used in production secret! Changing it in production
 # invalidates every issued MIS API token (see API_KEY_CONFIG).
 SECRET_KEY = env('SECRET_KEY')
-# SECRET_KEY = 'django-insecure-j90lb^5w#_51jeepqdu%72jym7z@#h*0_#f=j2kd3xql&!*4@@'  # local only
 
 # SECURITY WARNING: don't run with debug turned on in production! Defaults to False when unset.
 DEBUG = env('DEBUG')
-# DEBUG = True  # local only
 
 # Comma-separated lists in the environment, e.g. ALLOWED_HOSTS=mis.coso.gouv.bj,10.205.3.46
 ALLOWED_HOSTS = env('ALLOWED_HOSTS')
@@ -293,6 +290,9 @@ LOGIN_REDIRECT_URL = '/trackable-objects/mobile'
 AUTH_USER_MODEL = 'authorization.CustomUser'
 
 LOGIN_URL = '/'
+
+# Fonts of the PDF exports (event attendance lists).
+PDF_FONT_DIR = env('PDF_FONT_DIR', default='/usr/share/fonts/truetype/dejavu')
 
 # Mapbox
 MAPBOX_ACCESS_TOKEN = env('MAPBOX_ACCESS_TOKEN', default='')

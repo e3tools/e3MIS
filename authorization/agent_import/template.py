@@ -218,6 +218,25 @@ def _fill_agents(sheet, levels, ranges, values):
     sheet.column_dimensions["C"].width = 32
 
 
+def role_levels(levels):
+    """The names of the levels playing village, commune and region, for the texts of the template:
+    the programme's mapping (ProgrammeConfig), else the tree position, as geography.py guesses."""
+    config = ProgrammeConfig.get()
+    by_id = {level.pk: level.name for level in levels}
+    names = [level.name for level in levels]
+
+    def name(level_id, position):
+        if level_id in by_id:
+            return by_id[level_id]
+        return names[position] if names and -len(names) <= position < len(names) else "-"
+
+    return {
+        "village": name(config.village_level_id, -1),
+        "commune": name(config.commune_level_id, min(1, len(names) - 1)),
+        "region": name(config.region_level_id, 0),
+    }
+
+
 def _example(levels):
     """Rows of the worked example: (agent cells, unit path, comment). Real units when the tree has
     them, so the example matches the lists; made-up names otherwise."""
@@ -252,11 +271,10 @@ def _example(levels):
         (empty, second, _("Another unit of the same agent: leave the agent cells empty.")),
     ]
     if third:
-        rows.append((empty, third, _("Another unit elsewhere (another arrondissement or commune): pick its levels "
-                                     "again from the left.")))
+        rows.append((empty, third, _("Another unit elsewhere: pick its levels again from the left.")))
     rows += [
         (koffi, first[:commune_depth], _("A new agent starts at the next row with details. A communal supervisor "
-                                         "stops at the commune.")),
+                                         "stops at the level %(commune)s.") % role_levels(levels)),
         (ina, [], _("A national specialist has no unit: one row, levels empty.")),
     ]
     return rows
@@ -264,6 +282,7 @@ def _example(levels):
 
 def _fill_instructions(sheet, levels):
     level_names = " → ".join(level.name for level in levels)
+    roles = role_levels(levels)
     lines = [
         (_("Create field agents from this file"), True),
         (_("Generated on %(date)s from the current data (groups, units, supervisors). Download a new one if "
@@ -288,10 +307,12 @@ def _fill_instructions(sheet, levels):
            "when that commune has several SCs. An SC created in this file can be typed by their email."), False),
         (_("Units: pick them from left to right (%(levels)s); each list only shows the units inside the one on "
            "its left. Stop at the level you need:") % {"levels": level_names}, False),
-        (_("- community facilitator: one row per village;"), False),
-        (_("- technical facilitator and communal supervisor: their commune;"), False),
-        (_("- regional specialist: their department; national specialist: no unit."), False),
-        (_("The commune with most of an agent's units is their commune, and gives their supervisor."), False),
+        (_("- community facilitator: one row per unit of the level %(village)s;") % roles, False),
+        (_("- technical facilitator and communal supervisor: their unit of the level %(commune)s;") % roles, False),
+        (_("- regional specialist: their unit of the level %(region)s; national specialist: no unit.") % roles,
+         False),
+        (_("The unit of the level %(commune)s holding most of an agent's units is their commune, and gives "
+           "their supervisor.") % roles, False),
         ("", False),
         (_("Upload the file on the import page. Nothing is created until every row is correct: the page lists "
            "the errors with their row and column. Then it asks for one password, used by all the new "
