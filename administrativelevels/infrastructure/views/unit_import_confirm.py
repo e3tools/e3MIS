@@ -7,7 +7,7 @@ from administrativelevels.unit_import import importer
 
 
 class AdministrativeUnitImportConfirmView(AdministrativeUnitImportView):
-    """Step 2: creates the missing units and sets the zones, all or nothing. The rows are matched
+    """Step 2: creates the missing units and sets the zones and populations, all or nothing. The rows are matched
     again, since the tree may have changed since step 1."""
 
     http_method_names = ['post']
@@ -34,4 +34,9 @@ class AdministrativeUnitImportConfirmView(AdministrativeUnitImportView):
                 'The radius of %(count)s worksite follows its new zone.',
                 'The radius of %(count)s worksites follows their new zone.', summary['radii'],
             ) % {'count': summary['radii']})
+        if summary['populations']:
+            messages.info(request, ngettext(
+                'Population set for %(count)s village.', 'Population set for %(count)s villages.',
+                summary['populations'],
+            ) % {'count': summary['populations']})
         return redirect('administrativelevels:administrative_unit_root')

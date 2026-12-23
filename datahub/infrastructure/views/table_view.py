@@ -34,7 +34,7 @@ class TableView(LoginRequiredMixin, scope.CanManageDataMixin, TemplateView):
             rows=rows,
             page=page,
             filters=filters,
-            units=scope.filter_units(user),
+            unit_steps=scope.unit_cascade(user, filters["unit_id"]),
             query=query.urlencode(),
         )
         return context

@@ -518,20 +518,16 @@ msgstr ""
 "SC. Un SC créé dans ce fichier peut être saisi par son e-mail."
 
 #: authorization/agent_import/template.py
-msgid "- community facilitator: one row per village;"
-msgstr "- facilitateur communautaire : une ligne par village ;"
+msgid "- community facilitator: one row per unit of the level %(village)s;"
+msgstr "- facilitateur communautaire : une ligne par unité du niveau %(village)s ;"
 
 #: authorization/agent_import/template.py
-msgid "- technical facilitator and communal supervisor: their commune;"
-msgstr "- facilitateur technique et superviseur communal : sa commune ;"
+msgid "- technical facilitator and communal supervisor: their unit of the level %(commune)s;"
+msgstr "- facilitateur technique et superviseur communal : leur unité du niveau %(commune)s ;"
 
 #: authorization/agent_import/template.py
-msgid ""
-"The commune with most of an agent's units is their commune, and gives their "
-"supervisor."
-msgstr ""
-"La commune qui contient le plus d’unités de l’agent devient sa commune, et "
-"donne son superviseur."
+msgid "The unit of the level %(commune)s holding most of an agent's units is their commune, and gives their supervisor."
+msgstr "L’unité du niveau %(commune)s qui contient le plus d’unités de l’agent devient sa commune, et donne son superviseur."
 
 #: authorization/infrastructure/forms/field_agent_import_form.py
 msgid "Completed template (.xlsx)"
@@ -1239,8 +1235,16 @@ msgstr "Hommes : %(n)d"
 msgid "not specified: %(n)d"
 msgstr "non précisé : %(n)d"
 
-msgid "Gender: F = female, H = male, – = prefer not to say"
+msgid "Gender: F = female, M = male, – = prefer not to say"
 msgstr "Genre : F = femme, H = homme, – = ne souhaite pas répondre"
+
+msgctxt "gender letter"
+msgid "F"
+msgstr "F"
+
+msgctxt "gender letter"
+msgid "M"
+msgstr "H"
 
 #: authorization/agent_import/reader.py
 msgid "This is the former template, with a separate Assignments sheet. Download the new template from this page: each agent and their units now go on the Agents sheet."
@@ -1308,8 +1312,8 @@ msgid "Units: pick them from left to right (%(levels)s); each list only shows th
 msgstr "Unités : choisissez-les de gauche à droite (%(levels)s) ; chaque liste ne montre que les unités contenues dans celle de gauche. Arrêtez-vous au niveau voulu :"
 
 #: authorization/agent_import/template.py
-msgid "- regional specialist: their department; national specialist: no unit."
-msgstr "- spécialiste régional : son département ; spécialiste national : aucune unité."
+msgid "- regional specialist: their unit of the level %(region)s; national specialist: no unit."
+msgstr "- spécialiste régional : son unité du niveau %(region)s ; spécialiste national : aucune unité."
 
 #: authorization/agent_import/template.py
 msgid "Upload the file on the import page. Nothing is created until every row is correct: the page lists the errors with their row and column. Then it asks for one password, used by all the new accounts."
@@ -1332,12 +1336,12 @@ msgid "Another unit of the same agent: leave the agent cells empty."
 msgstr "Une autre unité du même agent : laissez les cellules de l’agent vides."
 
 #: authorization/agent_import/template.py
-msgid "Another unit elsewhere (another arrondissement or commune): pick its levels again from the left."
-msgstr "Une unité ailleurs (autre arrondissement ou commune) : choisissez à nouveau ses niveaux depuis la gauche."
+msgid "Another unit elsewhere: pick its levels again from the left."
+msgstr "Une unité ailleurs : choisissez à nouveau ses niveaux depuis la gauche."
 
 #: authorization/agent_import/template.py
-msgid "A new agent starts at the next row with details. A communal supervisor stops at the commune."
-msgstr "Un nouvel agent commence à la ligne suivante qui a des informations. Un superviseur communal s’arrête à la commune."
+msgid "A new agent starts at the next row with details. A communal supervisor stops at the level %(commune)s."
+msgstr "Un nouvel agent commence à la ligne suivante qui a des informations. Un superviseur communal s’arrête au niveau %(commune)s."
 
 #: authorization/agent_import/template.py
 msgid "A national specialist has no unit: one row, levels empty."
@@ -1584,8 +1588,8 @@ msgid "Data cleaning"
 msgstr "Nettoyage des données"
 
 #: datahub
-msgid "All administrative units"
-msgstr "Toutes les unités administratives"
+msgid ": all"
+msgstr " : tous"
 
 #: datahub
 msgid "From"
@@ -1762,3 +1766,61 @@ msgstr "Date"
 #: datahub
 msgid "By"
 msgstr "Par"
+
+# --- Population by sex in the unit import (Dec 2026) ---
+
+# Unit page: the button also edits the zone and the population (Brice could not find it, 22 Dec 2026)
+msgid "Edit name, zone, population"
+msgstr "Modifier le nom, la zone, la population"
+
+msgid "Edit the unit"
+msgstr "Modifier l’unité"
+
+msgid "Male population"
+msgstr "Population hommes"
+
+msgid "Female population"
+msgstr "Population femmes"
+
+msgid "After the levels, only the columns %(expected)s are read, in this order."
+msgstr "Après les niveaux, seules les colonnes %(expected)s sont lues, dans cet ordre."
+
+msgid "\"%(value)s\" is not a number of people: write a whole number, or leave the cell empty."
+msgstr "« %(value)s » n’est pas un nombre de personnes : écrivez un nombre entier, ou laissez la cellule vide."
+
+msgid "A population is only for a unit of the %(level)s level: leave it empty on this row."
+msgstr "Une population ne concerne qu’une unité du niveau %(level)s : laissez-la vide sur cette ligne."
+
+msgid "Another row gives this unit a different population (row %(row)s)."
+msgstr "Une autre ligne donne une population différente à cette unité (ligne %(row)s)."
+
+msgid "Not a number of people"
+msgstr "Ce n’est pas un nombre de personnes"
+
+msgid "Write a whole number, or leave the cell empty."
+msgstr "Écrivez un nombre entier, ou laissez la cellule vide."
+
+msgid "Male population and Female population columns (optional): the number of men and of women living in the village, as whole numbers."
+msgstr "Colonnes Population hommes et Population femmes (facultatives) : le nombre d’hommes et de femmes qui vivent dans le village, en nombres entiers."
+
+msgid "Form 2 of the site monitoring uses them for the beneficiaries of a sub-project. Only for units of the %(level)s level, on the row of that unit."
+msgstr "Le formulaire 2 du suivi de chantier les utilise pour les bénéficiaires d’un sous-projet. Uniquement pour les unités du niveau %(level)s, sur la ligne de cette unité."
+
+msgid "A number that differs from the current one replaces it. An empty cell leaves the population as it is: the import never erases one."
+msgstr "Un nombre différent de l’actuel le remplace. Une cellule vide laisse la population telle quelle : l’import n’en efface jamais."
+
+msgid "Population set for %(count)s village."
+msgid_plural "Population set for %(count)s villages."
+msgstr[0] "Population enregistrée pour %(count)s village."
+msgstr[1] "Population enregistrée pour %(count)s villages."
+
+msgid "Population set or changed for %(counter)s village."
+msgid_plural "Population set or changed for %(counter)s villages."
+msgstr[0] "Population enregistrée ou modifiée pour %(counter)s village."
+msgstr[1] "Population enregistrée ou modifiée pour %(counter)s villages."
+
+msgid "To enter the population of the villages, fill in the columns \"Male population\" and \"Female population\" on the rows of the villages and upload the file: units that already exist are not created again."
+msgstr "Pour saisir la population des villages, remplissez les colonnes « Population hommes » et « Population femmes » sur les lignes des villages et téléversez le fichier : les unités qui existent déjà ne sont pas créées de nouveau."
+
+msgid "\"%(name)s\""
+msgstr "« %(name)s »"

@@ -5,7 +5,7 @@ ENV PYTHONUNBUFFERED=1
 
 # GeoDjango (django.contrib.gis, used for visit GPS positions) needs GDAL/GEOS/PROJ.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gdal-bin libgdal-dev \
+    && apt-get install -y --no-install-recommends gdal-bin libgdal-dev fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --upgrade pip

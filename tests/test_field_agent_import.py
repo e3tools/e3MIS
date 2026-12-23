@@ -440,3 +440,41 @@ def test_the_former_two_sheet_template_is_refused(staff_client, tree):
         " None : C’est l’ancien modèle, avec une feuille Affectations à part. Téléchargez le nouveau modèle "
         "depuis cette page : chaque agent et ses unités vont maintenant sur la feuille Agents."
     ]
+
+
+# --- Another country: three levels with other names ----------------------------------------------
+
+def test_another_country_with_three_levels_uses_its_own_level_names(staff_client, fc_group):
+    """Nothing is tied to Benin's Department → Commune → Arrondissement → Village: the template
+    writes the programme's own level names and the import follows the level mapping."""
+    levels = [
+        AdministrativeLevel.objects.create(name=name, order=order)
+        for order, name in enumerate(["Province", "District", "Ward"], start=20)
+    ]
+    config = ProgrammeConfig.get()
+    config.region_level, config.commune_level, config.village_level = levels
+    config.save()
+    province = AdministrativeUnit.objects.create(name="Lusaka", level=levels[0])
+    district = AdministrativeUnit.objects.create(name="Chongwe", level=levels[1], parent=province)
+    wards = [
+        AdministrativeUnit.objects.create(name=name, level=levels[2], parent=district)
+        for name in ("Kanakantapa", "Nyangwena")
+    ]
+
+    workbook = template(staff_client)
+    assert [cell.value for cell in workbook["Agents"][1]][AGENT_CELLS:] == ["Province", "District", "Ward"]
+    text = "\n".join(str(cell.value) for row in workbook["Instructions"].iter_rows() for cell in row if cell.value)
+    assert "niveau Ward" in text and "niveau District" in text and "niveau Province" in text
+    assert "village" not in text.lower() and "arrondissement" not in text.lower()
+
+    file = fill(workbook, [
+        line(["Mary", "Phiri", "mary@example.test", "", "", "Community facilitator"],
+             "Lusaka", "Chongwe", "Kanakantapa"),
+        line([], "Lusaka", "Chongwe", "Nyangwena"),
+        line(["John", "Banda", "john@example.test", "", "Superviseur communal"], "Lusaka", "Chongwe"),
+    ])
+    assert errors_of(upload(staff_client, file)) == []
+    assert staff_client.post(CONFIRM, {"password1": PASSWORD, "password2": PASSWORD}).status_code == 302
+    mary, john = CustomUser.objects.get(email="mary@example.test"), CustomUser.objects.get(email="john@example.test")
+    assert mary.commune == district and mary.supervisor == john and john.commune == district
+    assert set(mary.administrative_units.all()) == set(wards)

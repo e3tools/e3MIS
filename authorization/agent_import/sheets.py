@@ -6,6 +6,7 @@ on the rows of their other units (a new agent starts at the next row with detail
 Headers are written in the user's language and read back in any language, so a template downloaded
 in French can be uploaded from the English pages.
 """
+from django.conf import settings
 from django.utils import translation
 from django.utils.translation import gettext_lazy as _
 
@@ -33,7 +34,8 @@ AGENT_COLUMNS = [
     ("supervisor", _("Supervisor"), False),
 ]
 
-LANGUAGES = ("fr", "en")
+# Every language of the site (settings.LANGUAGES): a new one needs no change here.
+LANGUAGES = tuple(code for code, _name in settings.LANGUAGES)
 
 
 def in_all_languages(text):

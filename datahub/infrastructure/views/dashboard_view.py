@@ -18,7 +18,7 @@ class DashboardView(LoginRequiredMixin, scope.CanManageDataMixin, TemplateView):
         ids = scope.narrowed(user, unit_id)
         context.update(
             title=_("Dashboard"),
-            units=scope.filter_units(user),
+            unit_steps=scope.unit_cascade(user, unit_id),
             unit_id=unit_id,
             limited=scope.scope_unit_ids(user) is not None,
             subprojects=stats.subprojects(ids),

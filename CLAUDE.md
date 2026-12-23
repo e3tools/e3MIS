@@ -164,6 +164,10 @@ Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `
   `administrative_units` + `region` and everything below, `None` when attached to nothing (sees
   all; superusers too). `records_in`, `responses_in`, `worksites_in`, `edits_in` filter querysets;
   `narrowed(user, unit_id)` adds the page's unit filter and can only narrow.
+  The unit filter is a cascade (`scope.unit_cascade`, `templates/datahub/_unit_filter.html`,
+  `units/<id>/children/`): one list per level from the top of the user's scope; the form still
+  sends one `unit`. The table scrolls inside a box sized to the window (header and first column
+  frozen), so the column names and both scroll bars stay on screen (Brice, 22 Dec 2026).
 - **Access**: `scope.CanManageDataMixin` (`can_manage_data`): desktop staff, plus the roles
   regional/national specialist, RdP and admin even when they are field agents. FT, FC and SC are
   refused. The record and response detail pages use it too, limited to the scope. Those roles land
@@ -270,7 +274,9 @@ read-only at `/fr/api/v1/` (JWT from `/fr/api/login/` or `MIS-…` API tokens, d
 
 ## Deployments
 
-- **Production:** government server (`mis.coso.gouv.bj`), Docker image from Florentin's `prod_config`.
+- **Production:** government server (`mis.coso.gouv.bj`), deployed by Florentin from
+  `mis-monitoring-prod` with `Dockerfile` + `deploy/` (Benin's stack: an example for another country,
+  see `DEPLOYMENT.md`). Since 23 Dec 2026 `develop` holds everything that branch has.
 - **Internal demo:** https://e3mis-demo.vercel.app — Vercel project `e3mis-demo`, container runtime
   (`Dockerfile.vercel`, `vercel.json`), Neon (PostGIS) and a private Vercel Blob store, Vercel Cron.
   Deploy with `vercel deploy --prod`. Migrate Neon right after a schema change, from this Mac:
@@ -312,7 +318,7 @@ under a non-interactive shell): write that migration by hand with `preserve_defa
 
 ## Field agent import (`authorization/agent_import/`)
 
-"Import from Excel" on the field-agents page (`is_staff` only; on `mis-monitoring-prod`, Nov 2026).
+"Import from Excel" on the field-agents page (`is_staff` only, Nov 2026; Florentin's, in `develop` since 23 Dec 2026).
 `template.py` builds the .xlsx on each download: Instructions (with a worked example from the real
 tree), Agents (one row per agent and unit: role/group/SC lists, then one column per level) and a
 hidden Lists sheet. The agent's details go on their first row; rows below with the agent cells empty
@@ -320,12 +326,15 @@ add units to them (greyed by conditional formatting); a row with details starts 
 repeats the agent above (same email, or no email and equal values; a differing value is an error).
 The two-sheet template of early Nov 2026 is refused. The level lists cascade with OFFSET/VLOOKUP on
 the parent's path (names joined by `|`): Excel and LibreOffice, not Google Sheets. `reader.py` reads
-it back (headers in fr or en, merged cells spread over their rows) and checks the grouping (unit rows
+it back (headers in any language of `settings.LANGUAGES`, merged cells spread over their rows) and checks the grouping (unit rows
 need their agent right above, no empty row in between); `importer.py` also refuses a unit given twice
 to an agent or inside another of their units, and an agent split into two blocks. It runs every agent
 through `CreateFieldAgentForm` inside one transaction, SCs first, so rules stay the page's: the
 check is the same run rolled back. One group per agent, creation only, at most 200 agents
 (~12 s), all or none. The shared password is asked after the check and hashed once for the file.
+The Instructions sheet names the levels from `ProgrammeConfig` (`template.role_levels`), never
+"village" or "commune": keep it so for other countries (test
+`test_another_country_with_three_levels_uses_its_own_level_names`).
 Do not add msgids already used by a non-lazy `verbose_name` (e.g. "Administrative units"): the
 translated value lands in the model state and `makemigrations` sees a change.
 
@@ -336,14 +345,17 @@ agent import. The template holds the current tree, one row per unit at the botto
 (the layout of `sync_administrative_levels` files, which are accepted too), plus an optional Zone
 column. Add only: names are matched under their parent ignoring case and extra spaces; nothing is
 renamed or deleted. A changed village zone also resets the radius of its worksites that have no
-confirmed position. `utils/xlsx_layout.py` sets row heights for wrapped text (Excel does not resize
+confirmed position. Two more optional columns, Male population and Female population (Dec 2026,
+for F2's beneficiaries): whole numbers on village rows; a different number replaces the current one,
+an empty cell keeps it; files without these columns are still read. `utils/xlsx_layout.py` sets row heights for wrapped text (Excel does not resize
 rows written by openpyxl).
 
 ## Event attendance lists (`events/`)
 
 Added Nov 2026 for the refugee symposium (10-11 Nov). Django admin users (`is_staff`) create an
 event under Events, open or close its list (one open at a time), download the QR code, print a poster
-(logo band, background colour) and export the list: PDF with the signatures (fpdf2, DejaVu font),
+(logo band, background colour) and export the list: PDF with the signatures (fpdf2; DejaVu font from `PDF_FONT_DIR`, package `fonts-dejavu-core` in both Dockerfiles; without
+it only Latin-1 is written),
 Excel without, and a blank PDF for paper signing. The public pages `/<lang>/e/<token>/` need no
 sign-in: sign (finger signature as a PNG, stored in the database), "have I signed?" by email or phone,
 and the attendees (number, shortened name, organisation only). One signature per email or phone per

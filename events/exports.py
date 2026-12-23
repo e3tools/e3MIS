@@ -4,8 +4,10 @@ import os
 from io import BytesIO
 
 import segno
+from django.conf import settings
 from django.utils import formats, timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import pgettext
 from fpdf import FPDF
 from fpdf.fonts import FontFace
 from openpyxl import Workbook
@@ -14,12 +16,16 @@ from openpyxl.styles import Font, PatternFill
 from events.attendance import gender_counts, gender_summary
 from utils.xlsx_layout import fit_columns
 
-FONT_DIR = "/usr/share/fonts/truetype/dejavu"
+# Folder of DejaVuSans.ttf / DejaVuSans-Bold.ttf (Debian: fonts-dejavu-core). Set PDF_FONT_DIR when
+# the server keeps them elsewhere; without the font the PDF can only write Latin-1.
+FONT_DIR = settings.PDF_FONT_DIR
 HEADER_FILL = (221, 235, 247)
 # Relative column widths: N°, name, gender, organisation, position, origin, email, phone, signature.
 COLUMN_WIDTHS = (7, 32, 10, 30, 25, 25, 32, 26, 38)
-# The narrow PDF column; empty (signed before the field existed) is shown like "prefer not to say".
-GENDER_SHORT = {"F": "F", "H": "H"}
+def gender_short(code):
+    """One letter for the narrow PDF column, in the reader's language (the stored codes are F / H);
+    empty (signed before the field existed) is shown like "prefer not to say"."""
+    return {"F": pgettext("gender letter", "F"), "H": pgettext("gender letter", "M")}.get(code, "–")
 BLANK_ROW_HEIGHT = 12
 BLANK_ROWS_PER_PAGE = 12
 
@@ -103,13 +109,13 @@ def attendance_pdf(event, day=None):
         summary = gender_summary(gender_counts(a.gender for a in attendances)) if attendances else ""
         pdf.heading(event, current, summary)
         pdf.table_of([
-            (a.number, a.full_name, GENDER_SHORT.get(a.gender, "–"), a.organisation, a.position,
+            (a.number, a.full_name, gender_short(a.gender), a.organisation, a.position,
              f"{a.city}, {a.country}", a.email, a.phone,
              bytes(a.signature))
             for a in attendances
         ])
         pdf.set_font(pdf.family, size=7)
-        pdf.cell(0, 5, pdf.text_of(_("Gender: F = female, H = male, – = prefer not to say")),
+        pdf.cell(0, 5, pdf.text_of(_("Gender: F = female, M = male, – = prefer not to say")),
                  new_x="LMARGIN", new_y="NEXT")
     if not pdf.page_no():
         pdf.add_page()

@@ -99,9 +99,9 @@ def test_template_holds_the_current_tree_with_zones(staff_client, tree):
     assert workbook.sheetnames == ["Instructions", "Unités"]
     rows = [list(row) for row in workbook["Unités"].iter_rows(values_only=True)]
     assert rows == [
-        LEVELS + ["Zone"],
-        ["BORGOU", "KALALÈ", None, None, None],
-        ["BORGOU", "NIKKI", "OUÉNOU", "GAH", "Rurale"],
+        LEVELS + ["Zone", "Population hommes", "Population femmes"],
+        ["BORGOU", "KALALÈ", None, None, None, None, None],
+        ["BORGOU", "NIKKI", "OUÉNOU", "GAH", "Rurale", None, None],
     ]
     validation = workbook["Unités"].data_validations.dataValidation[0]
     assert validation.formula1 == '"Urbaine,Rurale"'
@@ -221,6 +221,83 @@ def test_an_empty_zone_cell_keeps_the_zone(staff_client, tree):
     staff_client.post(CONFIRM)
     tree["GAH"].refresh_from_db()
     assert tree["GAH"].zone == RURAL
+
+
+# --- Population by sex (Brice, 22 Dec 2026: no way to enter it for every village) -----------------
+
+def test_population_is_set_from_the_file_and_shown_in_the_next_template(staff_client, tree):
+    workbook = template(staff_client)
+    workbook["Unités"]["F3"], workbook["Unités"]["G3"] = 1204, 1310
+    file = add_rows(workbook, [["BORGOU", "NIKKI", "OUÉNOU", "SANSI", "", 300, "320"]])
+    response = upload(staff_client, file)
+    assert errors_of(response) == []
+    assert response.context["summary"]["populations"] == 2
+    assert "Population enregistrée ou modifiée pour 2 villages." in response.content.decode()
+    staff_client.post(CONFIRM)
+
+    tree["GAH"].refresh_from_db()
+    sansi = AdministrativeUnit.objects.get(name="SANSI")
+    assert (tree["GAH"].population_male, tree["GAH"].population_female, tree["GAH"].zone) == (1204, 1310, RURAL)
+    assert (sansi.population_male, sansi.population_female) == (300, 320)
+    rows = [list(row) for row in template(staff_client)["Unités"].iter_rows(min_row=3, values_only=True)]
+    assert rows == [
+        ["BORGOU", "NIKKI", "OUÉNOU", "GAH", "Rurale", 1204, 1310],
+        ["BORGOU", "NIKKI", "OUÉNOU", "SANSI", None, 300, 320],
+    ]
+    # Uploading the same file again changes nothing.
+    again = upload(staff_client, as_upload(template(staff_client)))
+    assert again.context["summary"]["populations"] == 0 and 'disabled' in again.content.decode()
+
+
+def test_an_empty_population_cell_keeps_the_population(staff_client, tree):
+    AdministrativeUnit.objects.filter(pk=tree["GAH"].pk).update(population_male=10, population_female=20)
+    workbook = template(staff_client)
+    workbook["Unités"]["F3"], workbook["Unités"]["G3"] = None, 25
+    upload(staff_client, as_upload(workbook))
+    staff_client.post(CONFIRM)
+    tree["GAH"].refresh_from_db()
+    assert (tree["GAH"].population_male, tree["GAH"].population_female) == (10, 25)
+
+
+def test_population_errors_are_listed_with_row_and_column(staff_client, tree):
+    file = add_rows(template(staff_client), [
+        ["BORGOU", "NIKKI", "OUÉNOU", "A", "", "beaucoup", -4],
+        ["BORGOU", "NIKKI", "OUÉNOU", "B", "", 12.5, ""],
+    ])
+    assert errors_of(upload(staff_client, file)) == [
+        "4 Population hommes: « beaucoup » n’est pas un nombre de personnes : écrivez un nombre entier, "
+        "ou laissez la cellule vide.",
+        "4 Population femmes: « -4 » n’est pas un nombre de personnes : écrivez un nombre entier, "
+        "ou laissez la cellule vide.",
+        "5 Population hommes: « 12.5 » n’est pas un nombre de personnes : écrivez un nombre entier, "
+        "ou laissez la cellule vide.",
+    ]
+    file = add_rows(template(staff_client), [
+        ["BORGOU", "NIKKI", "OUÉNOU", "", "", 50, ""],
+        ["BORGOU", "NIKKI", "OUÉNOU", "Z", "", 5, ""],
+        ["BORGOU", "NIKKI", "OUÉNOU", "z", "", 6, ""],
+    ])
+    assert errors_of(upload(staff_client, file)) == [
+        "4 Population hommes: Une population ne concerne qu’une unité du niveau Village : "
+        "laissez-la vide sur cette ligne.",
+        "6 Population hommes: Une autre ligne donne une population différente à cette unité (ligne 5).",
+    ]
+    assert AdministrativeUnit.objects.count() == 5
+
+
+def test_files_made_before_the_population_columns_are_still_read(staff_client, tree):
+    """Levels and Zone only (the template until Dec 2026), and an unknown column is refused."""
+    workbook = template(staff_client)
+    workbook["Unités"].delete_cols(6, 2)
+    file = add_rows(workbook, [["BORGOU", "NIKKI", "OUÉNOU", "SANSI", "Urbaine"]])
+    response = upload(staff_client, file)
+    assert errors_of(response) == [] and response.context["summary"]["zones"] == 1
+    workbook = template(staff_client)
+    workbook["Unités"]["F1"] = "Habitants"
+    assert errors_of(upload(staff_client, as_upload(workbook))) == [
+        "1 Habitants: Après les niveaux, seules les colonnes « Zone », « Population hommes », "
+        "« Population femmes » sont lues, dans cet ordre.",
+    ]
 
 
 def test_confirm_without_a_checked_file(staff_client, tree):

@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8000
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends gdal-bin libgdal-dev \
+    && apt-get install -y --no-install-recommends gdal-bin libgdal-dev fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .

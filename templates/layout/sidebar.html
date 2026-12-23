@@ -158,6 +158,7 @@
                             </li>
                         </ul>
                     </li>
+                    {% if request.user.is_staff %}
                     <li class="nav-item">
                         <a href="{% url 'events:list' %}"
                            class="nav-link {% if request.resolver_match.app_name == 'events' %}active{% endif %}">
@@ -165,6 +166,7 @@
                             <p>{% translate "Events" %}</p>
                         </a>
                     </li>
+                    {% endif %}
                     <li class="nav-item">
                         <a href="{% url 'authorization:app_settings' %}"
                            class="nav-link {% if url_name == 'app_settings' %}active{% endif %}">
