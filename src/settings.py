@@ -48,7 +48,7 @@ SECRET_KEY = env('SECRET_KEY')
 # SECURITY WARNING: don't run with debug turned on in production! Defaults to False when unset.
 DEBUG = env('DEBUG')
 
-# Comma-separated lists in the environment, e.g. ALLOWED_HOSTS=mis.coso.gouv.bj,10.205.3.46
+# Comma-separated lists in the environment, e.g. ALLOWED_HOSTS=mis.example.org,192.0.2.10
 ALLOWED_HOSTS = env('ALLOWED_HOSTS')
 CSRF_TRUSTED_ORIGINS = env('CSRF_TRUSTED_ORIGINS')
 

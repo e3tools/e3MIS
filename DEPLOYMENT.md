@@ -114,6 +114,8 @@ Toutes les commandes sont lancées dans le dossier du `docker-compose.yaml` actu
 3. **Remplacer les fichiers de config** par ceux de `deploy/` :
    - `deploy/docker-compose.yaml` → `docker-compose.yaml` (vérifier le tag de l'image, 2 occurrences)
    - `deploy/nginx/nginx.conf` → `data/nginx/nginx.conf`
+     (**remplacer `<COUCHDB_HOST>`** par l'adresse réelle, à reprendre dans l'ancien fichier
+     `~/nginx.conf.v1.4.3` ; sinon `/couchdb/` ne fonctionne plus)
 4. **Récupérer l'image** : `docker compose pull`
 5. **Passer la base sur PostGIS** (image `cosobenin/smp-db:17-postgis3` : même Postgres 17 et même
    Debian que `postgres:17.0`, le volume `pg_data` est réutilisé) :
