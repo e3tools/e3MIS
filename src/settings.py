@@ -45,7 +45,6 @@ env.read_env()
 # SECURITY WARNING: keep the secret key used in production secret! Changing it in production
 # invalidates every issued MIS API token (see API_KEY_CONFIG).
 SECRET_KEY = env('SECRET_KEY')
-# SECRET_KEY = 'django-insecure-j90lb^5w#_51jeepqdu%72jym7z@#h*0_#f=j2kd3xql&!*4@@'  # local only
 
 # SECURITY WARNING: don't run with debug turned on in production! Defaults to False when unset.
 DEBUG = env('DEBUG')
