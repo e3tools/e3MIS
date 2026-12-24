@@ -1,9 +1,10 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.paginator import Paginator
 from django.http import Http404
+from django.urls import reverse
 from django.views.generic import TemplateView
 
-from datahub import scope
+from datahub import deletion, scope
 from datahub.filters import read
 from datahub.tables import get_table, linked
 
@@ -22,8 +23,10 @@ class TableView(LoginRequiredMixin, scope.CanManageDataMixin, TemplateView):
             raise Http404()
         user, filters = self.request.user, read(self.request)
         page = Paginator(table.queryset(user, **filters), PAGE_SIZE).get_page(self.request.GET.get("page"))
-        rows = table.rows(list(page.object_list))
-        for row in rows:
+        objects = list(page.object_list)
+        rows = table.rows(objects)
+        for row, obj in zip(rows, objects):
+            row["pk"] = obj.pk
             row["cells"][0] = linked(row["cells"][0], row["url"])
         query = self.request.GET.copy()
         query.pop("page", None)
@@ -36,5 +39,7 @@ class TableView(LoginRequiredMixin, scope.CanManageDataMixin, TemplateView):
             filters=filters,
             unit_steps=scope.unit_cascade(user, filters["unit_id"]),
             query=query.urlencode(),
+            can_delete=deletion.deletable(table) and deletion.can_delete(user),
+            api_url=self.request.build_absolute_uri(reverse("api_data_table_csv", kwargs={"slug": table.slug})),
         )
         return context

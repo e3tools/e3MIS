@@ -1824,3 +1824,158 @@ msgstr "Pour saisir la population des villages, remplissez les colonnes « Popul
 
 msgid "\"%(name)s\""
 msgstr "« %(name)s »"
+
+#: datahub
+msgid "Deletions"
+msgstr "Suppressions"
+
+#: datahub
+msgid "Rows deleted"
+msgstr "Lignes supprimées"
+
+#: datahub
+msgid "Deleted with them"
+msgstr "Supprimé avec elles"
+
+#: datahub
+msgid "Filters"
+msgstr "Filtres"
+
+#: datahub
+msgid "Deleted at"
+msgstr "Supprimé le"
+
+#: datahub
+msgid "Follow-up forms of these records"
+msgstr "Formulaires de suivi de ces fiches"
+
+#: datahub
+msgid "Check-ins at these sites"
+msgstr "Pointages sur ces sites"
+
+#: datahub
+msgid "Photos of these check-ins"
+msgstr "Photos de ces pointages"
+
+#: datahub
+msgid "Positions captured for these sites"
+msgstr "Positions relevées pour ces sites"
+
+#: datahub
+msgid "Attached files"
+msgstr "Fichiers joints"
+
+#: datahub
+msgid "Corrections made on these rows"
+msgstr "Corrections faites sur ces lignes"
+
+#: datahub
+msgid "Forms filled in during these check-ins (kept, without their check-in)"
+msgstr "Formulaires remplis pendant ces pointages (conservés, sans leur pointage)"
+
+#: datahub
+msgid "Tick the rows to delete first."
+msgstr "Cochez d'abord les lignes à supprimer."
+
+#: datahub
+msgid "Nothing to delete: a check-in in progress protects these rows."
+msgstr "Rien à supprimer : un pointage en cours protège ces lignes."
+
+#: datahub
+msgid "Give the reason for this deletion."
+msgstr "Indiquez le motif de cette suppression."
+
+#: datahub
+msgid "Type the number of rows to delete to confirm."
+msgstr "Saisissez le nombre de lignes à supprimer pour confirmer."
+
+#: datahub
+msgid "The rows changed since this page was shown. Check the numbers again."
+msgstr "Les lignes ont changé depuis l'affichage de cette page. Vérifiez à nouveau les nombres."
+
+#: datahub
+msgid "Delete rows"
+msgstr "Supprimer des lignes"
+
+#: datahub
+msgid "Delete the ticked rows"
+msgstr "Supprimer les lignes cochées"
+
+#: datahub
+#, python-format
+msgid "Delete all %(n)s rows of this list"
+msgstr "Supprimer les %(n)s lignes de cette liste"
+
+#: datahub
+msgid "Tick this row"
+msgstr "Cocher cette ligne"
+
+#: datahub
+msgid "Read this table from Power BI or another reporting tool"
+msgstr "Lire ce tableau depuis Power BI ou un autre outil de rapports"
+
+#: datahub
+msgid "Address of this table (CSV, with the filters as on this page: date_from, date_to, unit):"
+msgstr "Adresse de ce tableau (CSV, avec les mêmes filtres que cette page : date_from, date_to, unit) :"
+
+#: datahub
+msgid "It needs an API token, sent as \"Authorization: Bearer\" followed by the token. An administrator creates the token in the Django admin (API tokens) for one user account: the tool then reads the rows that account sees. In Power BI: Get data, Blank query, Advanced editor:"
+msgstr "Il faut un jeton d'API, envoyé sous la forme « Authorization: Bearer » suivi du jeton. Un administrateur crée le jeton dans l'administration Django (API tokens) pour un compte utilisateur : l'outil lit alors les lignes que ce compte voit. Dans Power BI : Obtenir des données, Requête vide, Éditeur avancé :"
+
+#: datahub
+msgid "These rows hold names of agents, phone identifiers and GPS positions. A report shown to the public should use totals, not the rows."
+msgstr "Ces lignes contiennent des noms d'agents, des identifiants de téléphone et des positions GPS. Un rapport montré au public doit utiliser des totaux, pas les lignes."
+
+#: datahub
+msgid "These are all the rows the filters of the page keep:"
+msgstr "Ce sont toutes les lignes retenues par les filtres de la page :"
+
+#: datahub
+msgid "No filter is set: this is the whole table."
+msgstr "Aucun filtre n'est défini : il s'agit du tableau entier."
+
+#: datahub
+msgid "This is deleted with them:"
+msgstr "Ceci est supprimé avec elles :"
+
+#: datahub
+msgid "A deletion cannot be undone. A copy of the deleted rows is kept in the table \"Deletions\", with your name, the date and your reason. Photos and attached files are not kept."
+msgstr "Une suppression est définitive. Une copie des lignes supprimées est conservée dans le tableau « Suppressions », avec votre nom, la date et votre motif. Les photos et les fichiers joints ne sont pas conservés."
+
+#: datahub
+msgid "Reason for this deletion"
+msgstr "Motif de cette suppression"
+
+#: datahub
+#, python-format
+msgid "To confirm, type the number of rows to delete (%(n)s)"
+msgstr "Pour confirmer, saisissez le nombre de lignes à supprimer (%(n)s)"
+
+#: datahub
+msgid "Delete for good"
+msgstr "Supprimer définitivement"
+
+#: datahub
+#, python-format
+msgid "%(n)d row deleted. A copy is kept in the table \"Deletions\"."
+msgid_plural "%(n)d rows deleted. A copy is kept in the table \"Deletions\"."
+msgstr[0] "%(n)d ligne supprimée. Une copie est conservée dans le tableau « Suppressions »."
+msgstr[1] "%(n)d lignes supprimées. Une copie est conservée dans le tableau « Suppressions »."
+
+#: datahub
+#, python-format
+msgid "You are about to delete <strong>%(n)s</strong> row of this table."
+msgid_plural "You are about to delete <strong>%(n)s</strong> rows of this table."
+msgstr[0] "Vous allez supprimer <strong>%(n)s</strong> ligne de ce tableau."
+msgstr[1] "Vous allez supprimer <strong>%(n)s</strong> lignes de ce tableau."
+
+#: datahub
+#, python-format
+msgid "%(n)s row is left alone: a check-in is in progress there. Delete it after the check-out."
+msgid_plural "%(n)s rows are left alone: a check-in is in progress there. Delete them after the check-out."
+msgstr[0] "%(n)s ligne est laissée en place : un pointage y est en cours. Supprimez-la après le pointage de départ."
+msgstr[1] "%(n)s lignes sont laissées en place : un pointage y est en cours. Supprimez-les après le pointage de départ."
+
+#: datahub
+msgid "Nothing to delete."
+msgstr "Rien à supprimer."

@@ -337,6 +337,8 @@ def test_form_tables_carry_the_site_id_and_the_audit_columns(staff, forms, here,
 
 def test_every_table_has_the_merge_keys(staff, forms, here):
     for table in all_tables():
+        if table.slug == "deletions":  # one row per deletion, not per site
+            continue
         header, _rows = read_csv(web(staff), table.slug)
         assert {"ID de la ligne", "ID du site", "ID du sous-projet"} <= set(header), table.slug
         assert len(header) == len(set(header)), table.slug

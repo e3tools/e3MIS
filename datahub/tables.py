@@ -19,7 +19,7 @@ from trackableobjects.models import FollowUpEvent, FollowUpEventResponse, Tracka
 from utils.submission_table import build_submission_table
 
 from . import scope
-from .models import AnswerEdit
+from .models import AnswerEdit, DeletionLog
 from .places import PLACE_COLUMNS, Places
 
 
@@ -468,15 +468,60 @@ class EditTable(Table):
         return result
 
 
+class DeletionTable(Table):
+    """Rows deleted by an administrator: who, when, why, and a copy to download."""
+
+    slug = "deletions"
+    group = "audit"
+    date_field = "deleted_at"
+    icon = "fa-trash-alt"
+
+    @property
+    def title(self):
+        return _("Deletions")
+
+    def base(self):
+        return DeletionLog.objects.select_related("deleted_by").defer("copy")
+
+    def in_scope(self, queryset, ids):
+        # A deletion is not tied to one unit: only users who see everything read this trace.
+        return queryset if ids is None else queryset.none()
+
+    def columns(self):
+        return [
+            _("Row ID"), _("Table"), _("Rows deleted"), _("Deleted with them"), _("Filters"), _("Reason"),
+            _("User ID"), _("User"), _("Role"), _("Deleted at"),
+        ]
+
+    def rows(self, objects, as_text=False):
+        tz = ProgrammeConfig.get().tz
+        result = []
+        for log in objects:
+            person = _person(log.deleted_by) if log.deleted_by else ["", log.deleted_by_name, ""]
+            cells = [
+                log.pk, log.table_title, log.row_count,
+                "; ".join(f"{label}: {number}" for label, number in log.also_deleted.items()),
+                "; ".join(f"{key}={value}" for key, value in log.filters.items()),
+                log.reason, *person, _stamp(log.deleted_at, tz),
+            ]
+            result.append({"cells": cells, "url": reverse("datahub:deletion_copy", kwargs={"pk": log.pk})})
+        return result
+
+
+def fixed_tables():
+    return [CheckInTable(), ValidationTable(), PositionTable(), EditTable(), DeletionTable()]
+
+
 def all_tables():
-    """Every table, in menu order: forms (records, then follow-ups), field monitoring, corrections."""
+    """Every table, in menu order: forms (records, then follow-ups), field monitoring, corrections
+    and deletions."""
     tables = [RecordTable(t) for t in TrackableObject.objects.order_by("name")]
     tables += [ResponseTable(e) for e in FollowUpEvent.objects.order_by("order", "name")]
-    return tables + [CheckInTable(), ValidationTable(), PositionTable(), EditTable()]
+    return tables + fixed_tables()
 
 
 def get_table(slug):
-    fixed = {t.slug: t for t in (CheckInTable(), ValidationTable(), PositionTable(), EditTable())}
+    fixed = {t.slug: t for t in fixed_tables()}
     if slug in fixed:
         return fixed[slug]
     kind, _sep, pk = slug.partition("-")

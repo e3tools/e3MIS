@@ -35,6 +35,20 @@
                 <a class="btn btn-sm btn-outline-secondary mr-1" href="{% url 'datahub:table_export' table.slug 'csv' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download mr-1"></i>CSV</a>
                 <a class="btn btn-sm btn-outline-success" href="{% url 'datahub:table_export' table.slug 'xlsx' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download mr-1"></i>Excel</a>
             </form>
+            {% if can_delete %}
+                {# Administrators only. Nothing is deleted here: the next page shows what would go and asks for a reason. #}
+                <form method="post" id="delete-form" class="form-inline mt-2" action="{% url 'datahub:table_delete' table.slug %}{% if query %}?{{ query }}{% endif %}">
+                    {% csrf_token %}
+                    <button type="submit" name="which" value="selected" class="btn btn-sm btn-outline-danger mr-2" id="delete-selected" disabled>
+                        <i class="fas fa-trash-alt mr-1"></i>{% translate 'Delete the ticked rows' %}
+                    </button>
+                    {% if page.paginator.count %}
+                        <button type="submit" name="which" value="all" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash-alt mr-1"></i>{% blocktranslate with n=page.paginator.count %}Delete all {{ n }} rows of this list{% endblocktranslate %}
+                        </button>
+                    {% endif %}
+                </form>
+            {% endif %}
         </div>
         {# The table scrolls inside this box, sized to the window: the column names, the first column and both scroll bars stay on screen (Brice, 22 Dec 2026). #}
         <div class="card-body p-0 data-table-box" id="data-table-box">
@@ -44,7 +58,7 @@
                 </thead>
                 <tbody>
                 {% for row in rows %}
-                    <tr>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>
+                    <tr>{% for cell in row.cells %}<td>{% if forloop.first and can_delete %}<input type="checkbox" name="ids" value="{{ row.pk }}" form="delete-form" class="mr-2 row-tick" aria-label="{% translate 'Tick this row' %}">{% endif %}{{ cell }}</td>{% endfor %}</tr>
                 {% empty %}
                     <tr><td colspan="{{ columns|length }}" class="text-muted">{% translate 'No row for these filters.' %}</td></tr>
                 {% endfor %}
@@ -68,6 +82,20 @@
     {% if table.group == 'forms' %}
         <p class="text-muted small">{% translate 'Open a row to correct an answer. Every correction is kept in the table "Corrections".' %}</p>
     {% endif %}
+    <details class="text-muted small mb-3">
+        <summary>{% translate 'Read this table from Power BI or another reporting tool' %}</summary>
+        <p class="mt-2 mb-1">{% translate 'Address of this table (CSV, with the filters as on this page: date_from, date_to, unit):' %}</p>
+        <pre class="mb-2">{{ api_url }}</pre>
+        <p class="mb-1">{% translate 'It needs an API token, sent as "Authorization: Bearer" followed by the token. An administrator creates the token in the Django admin (API tokens) for one user account: the tool then reads the rows that account sees. In Power BI: Get data, Blank query, Advanced editor:' %}</p>
+        <pre class="mb-2">let
+    Source = Csv.Document(
+        Web.Contents("{{ api_url }}", [Headers = [Authorization = "Bearer MIS-xxxxxxxx.xxxxxxxx"]]),
+        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+    Rows = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+in
+    Rows</pre>
+        <p class="mb-0">{% translate 'These rows hold names of agents, phone identifiers and GPS positions. A report shown to the public should use totals, not the rows.' %}</p>
+    </details>
 {% endblock %}
 
 {% block extrajs %}
@@ -82,6 +110,15 @@
             }
             fit();
             window.addEventListener('resize', fit);
+            var button = document.getElementById('delete-selected');
+            if (button) {
+                var ticks = document.querySelectorAll('.row-tick');
+                var refresh = function () {
+                    button.disabled = !Array.prototype.some.call(ticks, function (tick) { return tick.checked; });
+                };
+                Array.prototype.forEach.call(ticks, function (tick) { tick.addEventListener('change', refresh); });
+                refresh();
+            }
         })();
     </script>
 {% endblock %}

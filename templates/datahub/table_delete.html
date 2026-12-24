@@ -1,0 +1,72 @@
+{% extends 'layout/base.html' %}
+{% load i18n %}
+
+{% block custom_title %}
+    <div class="col-sm-12 d-flex align-items-center">
+        <a href="{{ back }}" class="btn btn-default mr-3"><i class="fas fa-arrow-left"></i></a>
+        <div class="m-0 main-title" style="color: #707070 !important;"><h2>{{ title }}: {{ table.title }}</h2></div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <div class="card card-outline card-danger">
+        <div class="card-body">
+            {% for error in errors %}
+                <div class="alert alert-danger">{{ error }}</div>
+            {% endfor %}
+            <p class="lead mb-2">
+                {% blocktranslate count n=plan.count %}You are about to delete <strong>{{ n }}</strong> row of this table.{% plural %}You are about to delete <strong>{{ n }}</strong> rows of this table.{% endblocktranslate %}
+            </p>
+            {% if everything %}
+                <p class="mb-2">
+                    {% if has_filters %}
+                        {% translate 'These are all the rows the filters of the page keep:' %}
+                        {% if filters.date_from %}{% translate 'From' %} {{ filters.date_from|date:'Y-m-d' }}. {% endif %}
+                        {% if filters.date_to %}{% translate 'To' %} {{ filters.date_to|date:'Y-m-d' }}. {% endif %}
+                        {% for step in unit_steps %}{% for id, name in step.options %}{% if id == step.selected %}{{ name }}{% if not forloop.parentloop.last %} › {% endif %}{% endif %}{% endfor %}{% endfor %}
+                    {% else %}
+                        <strong>{% translate 'No filter is set: this is the whole table.' %}</strong>
+                    {% endif %}
+                </p>
+            {% endif %}
+            {% if plan.counts %}
+                <p class="mb-1">{% translate 'This is deleted with them:' %}</p>
+                <ul>
+                    {% for label, number in plan.counts %}<li>{{ label }}: <strong>{{ number }}</strong></li>{% endfor %}
+                </ul>
+            {% endif %}
+            {% if plan.kept %}
+                <ul>
+                    {% for label, number in plan.kept %}<li>{{ label }}: <strong>{{ number }}</strong></li>{% endfor %}
+                </ul>
+            {% endif %}
+            {% if plan.skipped %}
+                <div class="callout callout-info">
+                    {% blocktranslate count n=plan.skipped %}{{ n }} row is left alone: a check-in is in progress there. Delete it after the check-out.{% plural %}{{ n }} rows are left alone: a check-in is in progress there. Delete them after the check-out.{% endblocktranslate %}
+                </div>
+            {% endif %}
+            <div class="callout callout-danger">
+                {% translate 'A deletion cannot be undone. A copy of the deleted rows is kept in the table "Deletions", with your name, the date and your reason. Photos and attached files are not kept.' %}
+            </div>
+            <form method="post" action="{% url 'datahub:table_delete' table.slug %}{% if query %}?{{ query }}{% endif %}">
+                {% csrf_token %}
+                <input type="hidden" name="confirmed" value="1">
+                <input type="hidden" name="expected" value="{{ plan.count }}">
+                <input type="hidden" name="which" value="{% if everything %}all{% else %}selected{% endif %}">
+                {% for id in ids %}<input type="hidden" name="ids" value="{{ id }}">{% endfor %}
+                <div class="form-group">
+                    <label for="reason">{% translate 'Reason for this deletion' %}</label>
+                    <textarea id="reason" name="reason" class="form-control" rows="2" required>{{ reason }}</textarea>
+                </div>
+                {% if everything %}
+                    <div class="form-group">
+                        <label for="typed_count">{% blocktranslate with n=plan.count %}To confirm, type the number of rows to delete ({{ n }}){% endblocktranslate %}</label>
+                        <input type="text" inputmode="numeric" id="typed_count" name="typed_count" class="form-control" style="max-width: 12rem;" autocomplete="off" required>
+                    </div>
+                {% endif %}
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash-alt mr-1"></i>{% translate 'Delete for good' %}</button>
+                <a href="{{ back }}" class="btn btn-default ml-2">{% translate 'Cancel' %}</a>
+            </form>
+        </div>
+    </div>
+{% endblock %}

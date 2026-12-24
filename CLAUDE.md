@@ -152,7 +152,7 @@ Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `
 (`/data/`), `table_list` (`/data/tables/`), `table` (`/data/tables/<slug>/`), `table_export`
 (`…/export/csv|xlsx/`). Slugs: `record-<TrackableObject id>`, `response-<FollowUpEvent id>`,
 `check-ins`, `validations` (supervisor decisions, from `VisitEvent`), `positions`
-(`ProvisionalCoordinate`), `edits` (corrections).
+(`ProvisionalCoordinate`), `edits` (corrections), `deletions`.
 
 - `datahub/tables.py`: one class per table; `columns()` and `rows()` feed both the page and the
   download, so they always match. Every table has the row ID, the **site ID** (worksite uuid) and
@@ -177,6 +177,23 @@ Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `
   transaction as the save: one `AnswerEdit` per changed answer (who, when, field, old, new, the
   reason typed in `edit_reason`). Shown on the detail page and in the `edits` table. Never updated
   or deleted. Edits made by the agent from the phone (push) are not traced here.
+- **Deleting rows** (`datahub/deletion.py`, Brice 24 Dec 2026, to clear test data): on the form
+  tables and the check-ins only, for administrators (`deletion.can_delete` = the rule of
+  `IsAdminMemberMixin`: superuser or group `Admin`, desktop), inside their scope and the page's
+  filters. Two POST steps on `tables/<slug>/delete/`: the first shows `plan()` (a sub-project takes
+  its follow-up forms, its site, the check-ins there and their photos; a follow-up form or a
+  check-in goes alone), the second needs a reason, and the typed number of rows when deleting the
+  whole list. `execute()` writes a `DeletionLog` in the same transaction with a copy of every
+  deleted row (table `deletions`, read by unlimited users; `deletions/<id>/copy/` = Excel, one sheet
+  per table). Photos and files are not kept. A check-in in progress is never deleted, nor a row
+  that would take it away. Not a state change: nothing becomes `missed`. Never add a delete to
+  validations, positions, corrections or deletions (they are traces).
+- **API for Power BI** (`datahub/api.py`): `/<lang>/api/v1/data/tables/` (list),
+  `…/<slug>/` (JSON, one object per row) and `…/<slug>/csv/`. Read-only, `CanReadData` =
+  `can_manage_data`; with an API token (`MIS-…`, Django admin → API tokens) the rows are the
+  token's user's scope. Same columns and filters as the page (`date_from`, `date_to`, `unit`);
+  column names follow the language in the URL. Each table page shows its address and a Power BI
+  query.
 - `datahub/stats.py`: one function per dashboard block (sub-projects by stage and sector, forms
   received, check-ins week/month, waiting for validation by commune with the SC's name and the
   oldest wait, agents, sites). Information only: no action on that page (non-negotiable 5).
