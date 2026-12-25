@@ -299,6 +299,798 @@ msgstr "Pas encore de SC dans cette commune : ses pointages à revoir vont au Rd
 msgid "Choose the commune to see the supervisor."
 msgstr "Choisissez la commune pour voir le superviseur."
 
+#: authorization/infrastructure/forms/create_field_agent_form.py
+msgid "Add at least one unit in a département (the département or a unit inside it)."
+msgstr "Ajoutez au moins une unité dans un département (le département ou une unité qu’il contient)."
+
+#: authorization/infrastructure/forms/create_field_agent_form.py
+msgid ""
+"Add at least one unit in a commune (the commune, an arrondissement or a village), so their commune "
+"and supervisor can be found."
+msgstr ""
+"Ajoutez au moins une unité dans une commune (la commune, un arrondissement ou un village), pour "
+"trouver sa commune et son superviseur."
+
+#: templates/auth/field_agent_list.html
+msgid ""
+"Add their villages, or arrondissements. Several are allowed, also in different communes; the "
+"commune with most of them gives the supervisor."
+msgstr ""
+"Ajoutez ses villages, ou ses arrondissements. Plusieurs sont possibles, même dans des communes "
+"différentes ; la commune qui en compte le plus donne le superviseur."
+
+#: templates/auth/field_agent_list.html
+msgid "Add their commune. Add a second one for an interim; the first one stays their commune."
+msgstr "Ajoutez sa commune. Ajoutez-en une seconde pour un intérim ; la première reste sa commune."
+
+#: templates/auth/field_agent_list.html
+#, python-format
+msgid "Add their %(level)s."
+msgstr "Ajoutez son %(level)s."
+
+#: templates/auth/field_agent_list.html
+msgid "Add their units to see the supervisor."
+msgstr "Ajoutez ses unités pour voir le superviseur."
+
+# --- Field agent import (Nov 2026) ---
+#: authorization/agent_import/importer.py
+#, python-format
+msgid "\"%(name)s\" is not a known %(level)s."
+msgstr "« %(name)s » n’est pas un(e) %(level)s connu(e)."
+
+#: authorization/agent_import/importer.py
+#, python-format
+msgid "\"%(name)s\" is not a %(level)s of %(parent)s."
+msgstr "« %(name)s » n’est pas un(e) %(level)s de %(parent)s."
+
+#: authorization/agent_import/importer.py
+msgid "An account with this email already exists."
+msgstr "Un compte existe déjà avec cet e-mail."
+
+#: authorization/agent_import/importer.py
+#, python-format
+msgid "\"%(value)s\" is not a role from the list."
+msgstr "« %(value)s » n’est pas un rôle de la liste."
+
+#: authorization/agent_import/importer.py
+#, python-format
+msgid "\"%(value)s\" is not an existing group."
+msgstr "« %(value)s » n’est pas un groupe existant."
+
+#: authorization/agent_import/importer.py
+#, python-format
+msgid "\"%(value)s\" is not an SC."
+msgstr "« %(value)s » n’est pas un SC."
+
+#: authorization/agent_import/reader.py
+#, python-format
+msgid ""
+"The column \"%(found)s\" should be \"%(expected)s\". Do not rename or move "
+"the columns; download a new template if the levels have changed."
+msgstr ""
+"La colonne « %(found)s » devrait être « %(expected)s ». Ne renommez ni ne "
+"déplacez les colonnes ; téléchargez un nouveau modèle si les niveaux ont "
+"changé."
+
+#: authorization/agent_import/reader.py
+msgid ""
+"This file cannot be read. Upload the .xlsx template, saved from Excel or "
+"LibreOffice."
+msgstr ""
+"Ce fichier ne peut pas être lu. Envoyez le modèle .xlsx, enregistré depuis "
+"Excel ou LibreOffice."
+
+#: authorization/agent_import/reader.py
+#, python-format
+msgid "The sheet \"%(name)s\" is missing: use the template from this page."
+msgstr ""
+"La feuille « %(name)s » est absente : utilisez le modèle de cette page."
+
+#: authorization/agent_import/reader.py
+msgid "Required."
+msgstr "Obligatoire."
+
+#: authorization/agent_import/reader.py
+msgid "No agent: fill in at least one row."
+msgstr "Aucun agent : remplissez au moins une ligne."
+
+#: authorization/agent_import/reader.py
+#, python-format
+msgid ""
+"%(count)s agents: a file holds at most %(max)s. Split it into several files."
+msgstr ""
+"%(count)s agents : un fichier en contient au plus %(max)s. Répartissez-les "
+"dans plusieurs fichiers."
+
+#: authorization/agent_import/reader.py
+msgid ""
+"Empty, while a level to its right is filled: pick the units from left to "
+"right."
+msgstr ""
+"Vide, alors qu’un niveau à sa droite est rempli : choisissez les unités de "
+"gauche à droite."
+
+#: authorization/agent_import/sheets.py
+msgid "Agents"
+msgstr "Agents"
+
+#: authorization/agent_import/sheets.py
+msgid "Assignments"
+msgstr "Affectations"
+
+#: authorization/agent_import/sheets.py
+msgid "Instructions"
+msgstr "Instructions"
+
+#: authorization/agent_import/sheets.py
+msgid "First name"
+msgstr "Prénom"
+
+#: authorization/agent_import/sheets.py
+msgid "Last name"
+msgstr "Nom"
+
+#: authorization/agent_import/sheets.py
+msgid "Phone number"
+msgstr "Téléphone"
+
+#: authorization/agent_import/sheets.py
+msgid "Group"
+msgstr "Groupe"
+
+#: authorization/agent_import/template.py
+msgid "Value not in the list"
+msgstr "Valeur hors de la liste"
+
+#: authorization/agent_import/template.py
+msgid "Pick a value from the drop-down list."
+msgstr "Choisissez une valeur dans la liste déroulante."
+
+#: authorization/agent_import/template.py
+msgid "Only when the commune has several SCs."
+msgstr "Seulement quand la commune a plusieurs SC."
+
+#: authorization/agent_import/template.py
+msgid "Create field agents from this file"
+msgstr "Créer des agents de terrain à partir de ce fichier"
+
+#: authorization/agent_import/template.py
+#, python-format
+msgid ""
+"Generated on %(date)s from the current data (groups, units, supervisors). "
+"Download a new one if they changed."
+msgstr ""
+"Généré le %(date)s à partir des données actuelles (groupes, unités, "
+"superviseurs). Téléchargez-en un nouveau si elles ont changé."
+
+#: authorization/agent_import/template.py
+msgid ""
+"Fill it in with Microsoft Excel or LibreOffice Calc only: Google Sheets and "
+"Numbers do not keep the drop-down lists."
+msgstr ""
+"Remplissez-le uniquement avec Microsoft Excel ou LibreOffice Calc : Google "
+"Sheets et Numbers ne conservent pas les listes déroulantes."
+
+#: authorization/agent_import/template.py
+msgid "Do not rename the sheets or the columns, and do not add columns."
+msgstr ""
+"Ne renommez pas les feuilles ni les colonnes, et n’ajoutez pas de colonnes."
+
+#: authorization/agent_import/template.py
+msgid ""
+"First name, last name and email are required (orange columns). The email is "
+"the sign-in name and must not belong to an existing account."
+msgstr ""
+"Le prénom, le nom et l’e-mail sont obligatoires (colonnes orange). L’e-mail "
+"sert d’identifiant de connexion et ne doit pas appartenir à un compte "
+"existant."
+
+#: authorization/agent_import/template.py
+msgid ""
+"Role: pick it from the list. It can stay empty when the group has a default "
+"role."
+msgstr ""
+"Rôle : choisissez-le dans la liste. Il peut rester vide si le groupe a un "
+"rôle par défaut."
+
+#: authorization/agent_import/template.py
+msgid "Group: one group per agent; it decides which forms the agent sees."
+msgstr ""
+"Groupe : un groupe par agent ; il décide des formulaires que l’agent voit."
+
+#: authorization/agent_import/template.py
+msgid ""
+"Supervisor: leave it empty. The SC of the agent's commune is found "
+"automatically; pick one only when that commune has several SCs. An SC "
+"created in this file can be typed by their email."
+msgstr ""
+"Superviseur : laissez-le vide. Le SC de la commune de l’agent est trouvé "
+"automatiquement ; choisissez-en un seulement si cette commune a plusieurs "
+"SC. Un SC créé dans ce fichier peut être saisi par son e-mail."
+
+#: authorization/agent_import/template.py
+msgid "- community facilitator: one row per unit of the level %(village)s;"
+msgstr "- facilitateur communautaire : une ligne par unité du niveau %(village)s ;"
+
+#: authorization/agent_import/template.py
+msgid "- technical facilitator and communal supervisor: their unit of the level %(commune)s;"
+msgstr "- facilitateur technique et superviseur communal : leur unité du niveau %(commune)s ;"
+
+#: authorization/agent_import/template.py
+msgid "The unit of the level %(commune)s holding most of an agent's units is their commune, and gives their supervisor."
+msgstr "L’unité du niveau %(commune)s qui contient le plus d’unités de l’agent devient sa commune, et donne son superviseur."
+
+#: authorization/infrastructure/forms/field_agent_import_form.py
+msgid "Completed template (.xlsx)"
+msgstr "Modèle rempli (.xlsx)"
+
+#: authorization/infrastructure/forms/field_agent_import_form.py
+msgid "Upload the .xlsx template, saved from Excel or LibreOffice."
+msgstr "Envoyez le modèle .xlsx, enregistré depuis Excel ou LibreOffice."
+
+#: authorization/infrastructure/forms/field_agent_import_form.py
+msgid "The file is larger than 5 MB."
+msgstr "Le fichier dépasse 5 Mo."
+
+#: authorization/infrastructure/forms/create_field_agent_form.py
+msgid "Password confirmation"
+msgstr "Confirmation du mot de passe"
+
+#: authorization/infrastructure/forms/create_field_agent_form.py
+msgid "The two password fields didn't match."
+msgstr "Les deux mots de passe ne correspondent pas."
+
+#: authorization/infrastructure/views/field_agent_import.py
+msgid "Import field agents"
+msgstr "Importer des agents de terrain"
+
+#: authorization/infrastructure/views/field_agent_import_confirm.py
+msgid "Upload the file again: the checked file was not found."
+msgstr "Envoyez à nouveau le fichier : le fichier vérifié est introuvable."
+
+#: authorization/infrastructure/views/field_agent_import_confirm.py
+#, python-format
+msgid "%(count)s field agent created."
+msgid_plural "%(count)s field agents created."
+msgstr[0] "%(count)s agent de terrain créé."
+msgstr[1] "%(count)s agents de terrain créés."
+
+#: authorization/infrastructure/views/field_agent_import_confirm.py
+#, python-format
+msgid ""
+"%(count)s facilitator has no supervisor yet: their commune has no SC. The SC "
+"created later on this page takes them over."
+msgid_plural ""
+"%(count)s facilitators have no supervisor yet: their commune has no SC. The "
+"SC created later on this page takes them over."
+msgstr[0] ""
+"%(count)s facilitateur n’a pas encore de superviseur : sa commune n’a pas de "
+"SC. Le SC créé plus tard sur cette page le reprendra."
+msgstr[1] ""
+"%(count)s facilitateurs n’ont pas encore de superviseur : leur commune n’a "
+"pas de SC. Le SC créé plus tard sur cette page les reprendra."
+
+#: templates/auth/field_agent_import.html
+msgid "Field agents"
+msgstr "Agents de terrain"
+
+#: templates/auth/field_agent_import.html
+msgid "The import stays closed until then."
+msgstr "L’import reste fermé d’ici là."
+
+#: templates/auth/field_agent_import.html
+#, python-format
+msgid "%(counter)s error: nothing was created"
+msgid_plural "%(counter)s errors: nothing was created"
+msgstr[0] "%(counter)s erreur : rien n’a été créé"
+msgstr[1] "%(counter)s erreurs : rien n’a été créé"
+
+#: templates/auth/field_agent_import.html
+msgid ""
+"The data changed between the check and the creation (a group, a unit or an "
+"account). Correct the file and upload it again."
+msgstr ""
+"Les données ont changé entre la vérification et la création (un groupe, une "
+"unité ou un compte). Corrigez le fichier et envoyez-le à nouveau."
+
+#: templates/auth/field_agent_import.html
+msgid "Correct these cells in your file, then upload it again."
+msgstr "Corrigez ces cellules dans votre fichier, puis envoyez-le à nouveau."
+
+#: templates/auth/field_agent_import.html
+msgid "Sheet"
+msgstr "Feuille"
+
+#: templates/auth/field_agent_import.html
+msgid "Row"
+msgstr "Ligne"
+
+#: templates/auth/field_agent_import.html
+msgid "Column"
+msgstr "Colonne"
+
+#: templates/auth/field_agent_import.html
+msgid "Error"
+msgstr "Erreur"
+
+#: templates/auth/field_agent_import.html
+#, python-format
+msgid "%(counter)s agent ready to be created"
+msgid_plural "%(counter)s agents ready to be created"
+msgstr[0] "%(counter)s agent prêt à être créé"
+msgstr[1] "%(counter)s agents prêts à être créés"
+
+#: templates/auth/field_agent_import.html
+msgid ""
+"The file is correct. Check the commune and supervisor worked out for each "
+"agent, then choose the password."
+msgstr ""
+"Le fichier est correct. Vérifiez la commune et le superviseur trouvés pour "
+"chaque agent, puis choisissez le mot de passe."
+
+#: templates/auth/field_agent_import.html
+msgid "Units"
+msgstr "Unités"
+
+#: templates/auth/field_agent_import.html
+msgid "None yet (no SC in the commune)"
+msgstr "Aucun pour l’instant (pas de SC dans la commune)"
+
+#: templates/auth/field_agent_import.html
+msgid "Every account created signs in with this password."
+msgstr "Tous les comptes créés se connecteront avec ce mot de passe."
+
+#: templates/auth/field_agent_import.html
+#, python-format
+msgid "Create %(counter)s agent"
+msgid_plural "Create %(counter)s agents"
+msgstr[0] "Créer %(counter)s agent"
+msgstr[1] "Créer %(counter)s agents"
+
+#: templates/auth/field_agent_import.html
+msgid "Cancel"
+msgstr "Annuler"
+
+#: templates/auth/field_agent_import.html
+msgid "1. Download the template"
+msgstr "1. Télécharger le modèle"
+
+#: templates/auth/field_agent_import.html
+#, python-format
+msgid ""
+"It is built from the current groups, administrative units and supervisors, "
+"with drop-down lists. Fill it in with Excel or LibreOffice (not Google "
+"Sheets): at most %(max_agents)s agents per file. The Instructions sheet "
+"explains each column."
+msgstr ""
+"Il est construit à partir des groupes, unités administratives et "
+"superviseurs actuels, avec des listes déroulantes. Remplissez-le avec Excel "
+"ou LibreOffice (pas Google Sheets) : au plus %(max_agents)s agents par "
+"fichier. La feuille Instructions explique chaque colonne."
+
+#: templates/auth/field_agent_import.html
+msgid "Download the template"
+msgstr "Télécharger le modèle"
+
+#: templates/auth/field_agent_import.html
+msgid "2. Upload the completed file"
+msgstr "2. Envoyer le fichier rempli"
+
+#: templates/auth/field_agent_import.html
+msgid ""
+"Every row is checked; nothing is created until the whole file is correct and "
+"you have chosen the password."
+msgstr ""
+"Chaque ligne est vérifiée ; rien n’est créé tant que tout le fichier n’est "
+"pas correct et que vous n’avez pas choisi le mot de passe."
+
+#: templates/auth/field_agent_import.html
+msgid "Check the file"
+msgstr "Vérifier le fichier"
+
+#: templates/auth/field_agent_list.html
+msgid "Import from Excel"
+msgstr "Importer depuis Excel"
+
+# --- Administrative unit import (Nov 2026) ---
+
+msgid "Zone"
+msgstr "Zone"
+
+msgid "Urban"
+msgstr "Urbaine"
+
+msgid "Rural"
+msgstr "Rurale"
+
+msgid "Add administrative units from this file"
+msgstr "Ajouter des unités administratives à partir de ce fichier"
+
+msgid ""
+"Generated on %(date)s with the current units already filled in. Download a "
+"new one if they changed."
+msgstr ""
+"Généré le %(date)s, avec les unités actuelles déjà remplies. Téléchargez-en "
+"un nouveau si elles ont changé."
+
+msgid ""
+"Units sheet: one column per level (%(levels)s), one row per unit at the "
+"bottom of its branch."
+msgstr ""
+"Feuille Unités : une colonne par niveau (%(levels)s), une ligne par unité "
+"au bout de sa branche."
+
+msgid ""
+"To add units, add rows below and write the full path, from the first level "
+"down to the new unit. Units that already exist are recognised (case and "
+"extra spaces do not count) and kept as they are; only the missing ones are "
+"created."
+msgstr ""
+"Pour ajouter des unités, ajoutez des lignes en dessous et écrivez le chemin "
+"complet, du premier niveau jusqu’à la nouvelle unité. Les unités qui "
+"existent déjà sont reconnues (majuscules et espaces en trop ne comptent pas) "
+"et restent telles quelles ; seules les manquantes sont créées."
+
+msgid ""
+"A row can stop before the last level, for a unit with nothing under it yet. "
+"Fill the columns from left to right, without gaps."
+msgstr ""
+"Une ligne peut s’arrêter avant le dernier niveau, pour une unité qui n’a "
+"encore rien en dessous. Remplissez les colonnes de gauche à droite, sans "
+"trou."
+
+msgid ""
+"The import only adds: it never renames or deletes a unit. Deleting the rows "
+"of existing units changes nothing; rename or delete units on the "
+"administrative units page."
+msgstr ""
+"L’import ne fait qu’ajouter : il ne renomme ni ne supprime jamais une unité. "
+"Supprimer les lignes d’unités existantes ne change rien ; renommez ou "
+"supprimez les unités sur la page des unités administratives."
+
+msgid "Zone column (optional): Urban or Rural, picked from the list."
+msgstr "Colonne Zone (facultative) : Urbaine ou Rurale, à choisir dans la liste."
+
+msgid ""
+"It sets the check-in radius of the worksites in the village (urban: smaller "
+"radius, rural: larger; set in the programme configuration). Only for units "
+"of the %(level)s level, on the row of that unit."
+msgstr ""
+"Elle fixe le rayon de pointage des chantiers du village (urbaine : rayon "
+"plus petit, rurale : plus grand ; réglés dans la configuration du "
+"programme). Uniquement pour les unités du niveau %(level)s, sur la ligne de "
+"cette unité."
+
+msgid ""
+"A zone that differs from the current one replaces it, and the radius of the "
+"village's worksites whose position is not confirmed yet follows. An empty "
+"cell leaves the zone as it is."
+msgstr ""
+"Une zone différente de l’actuelle la remplace, et le rayon des chantiers du "
+"village dont la position n’est pas encore confirmée suit. Une cellule vide "
+"laisse la zone telle quelle."
+
+msgid ""
+"Upload the file on the import page, at most %(max)s rows. Nothing is created "
+"until every row is correct: the page lists the errors with their row and "
+"column, then shows what will be created before you confirm."
+msgstr ""
+"Envoyez le fichier sur la page d’import, au plus %(max)s lignes. Rien n’est "
+"créé tant que chaque ligne n’est pas correcte : la page liste les erreurs "
+"avec leur ligne et leur colonne, puis montre ce qui sera créé avant que vous "
+"ne confirmiez."
+
+msgid "No unit: fill in at least one row."
+msgstr "Aucune unité : remplissez au moins une ligne."
+
+msgid "The column after the levels should be \"%(expected)s\" or nothing."
+msgstr "La colonne après les niveaux doit être « %(expected)s » ou rien."
+
+msgid ""
+"Empty, while a level to its right is filled: write the full path from the "
+"first level."
+msgstr ""
+"Vide, alors qu’un niveau à sa droite est rempli : écrivez le chemin complet "
+"depuis le premier niveau."
+
+msgid "More than %(max)s rows: split the file into several files."
+msgstr "Plus de %(max)s lignes : découpez le fichier en plusieurs fichiers."
+
+msgid "\"%(value)s\" is not a zone: pick %(urban)s or %(rural)s."
+msgstr "« %(value)s » n’est pas une zone : choisissez %(urban)s ou %(rural)s."
+
+msgid ""
+"A zone is only for a unit of the %(level)s level: leave it empty on this row."
+msgstr ""
+"Une zone ne concerne qu’une unité du niveau %(level)s : laissez-la vide sur "
+"cette ligne."
+
+msgid "Another row gives this unit a different zone (row %(row)s)."
+msgstr "Une autre ligne donne une zone différente à cette unité (ligne %(row)s)."
+
+msgid "Too long: at most %(max)s characters."
+msgstr "Trop long : au plus %(max)s caractères."
+
+msgid ""
+"Several units are named \"%(name)s\" here (only case or spaces differ): "
+"merge them on the administrative units page first."
+msgstr ""
+"Plusieurs unités s’appellent « %(name)s » ici (seules les majuscules ou les "
+"espaces diffèrent) : fusionnez-les d’abord sur la page des unités "
+"administratives."
+
+msgid "Import administrative units"
+msgstr "Importer des unités administratives"
+
+msgid "%(count)s administrative unit created."
+msgid_plural "%(count)s administrative units created."
+msgstr[0] "%(count)s unité administrative créée."
+msgstr[1] "%(count)s unités administratives créées."
+
+msgid "Zone set for %(count)s village."
+msgid_plural "Zone set for %(count)s villages."
+msgstr[0] "Zone enregistrée pour %(count)s village."
+msgstr[1] "Zone enregistrée pour %(count)s villages."
+
+msgid "The radius of %(count)s worksite follows its new zone."
+msgid_plural "The radius of %(count)s worksites follows their new zone."
+msgstr[0] "Le rayon de %(count)s chantier suit sa nouvelle zone."
+msgstr[1] "Le rayon de %(count)s chantiers suit leur nouvelle zone."
+
+msgid "Root Administrative Units"
+msgstr "Unités administratives racines"
+
+msgid "Create the administrative levels first, on the levels page."
+msgstr "Créez d’abord les niveaux administratifs, sur la page des niveaux."
+
+msgid ""
+"The units changed between the check and the creation. Correct the file and "
+"upload it again."
+msgstr ""
+"Les unités ont changé entre la vérification et la création. Corrigez le "
+"fichier et envoyez-le à nouveau."
+
+msgid ""
+"The file is correct. Existing units are kept as they are; check the new ones "
+"before confirming."
+msgstr ""
+"Le fichier est correct. Les unités existantes restent telles quelles ; "
+"vérifiez les nouvelles avant de confirmer."
+
+msgid "Level"
+msgstr "Niveau"
+
+msgid "New"
+msgstr "Nouvelles"
+
+msgid "Already there"
+msgstr "Déjà présentes"
+
+msgid "New units"
+msgstr "Nouvelles unités"
+
+msgid "Confirm the import"
+msgstr "Confirmer l’import"
+
+msgid ""
+"Every row is checked; nothing is created until the whole file is correct and "
+"you have confirmed. Existing units are never renamed or deleted."
+msgstr ""
+"Chaque ligne est vérifiée ; rien n’est créé tant que tout le fichier n’est "
+"pas correct et que vous n’avez pas confirmé. Les unités existantes ne sont "
+"jamais renommées ni supprimées."
+
+msgid "%(counter)s unit to create"
+msgid_plural "%(counter)s units to create"
+msgstr[0] "%(counter)s unité à créer"
+msgstr[1] "%(counter)s unités à créer"
+
+msgid "Zone set or changed for %(counter)s village."
+msgid_plural "Zone set or changed for %(counter)s villages."
+msgstr[0] "Zone enregistrée ou modifiée pour %(counter)s village."
+msgstr[1] "Zone enregistrée ou modifiée pour %(counter)s villages."
+
+msgid "The radius of %(counter)s worksite without a confirmed position follows."
+msgid_plural ""
+"The radius of %(counter)s worksites without a confirmed position follows."
+msgstr[0] "Le rayon de %(counter)s chantier sans position confirmée suit."
+msgstr[1] "Le rayon de %(counter)s chantiers sans position confirmée suit."
+
+msgid "… and %(counter)s more."
+msgid_plural "… and %(counter)s more."
+msgstr[0] "… et %(counter)s autre."
+msgstr[1] "… et %(counter)s autres."
+
+msgid ""
+"It holds the current units, one row per unit at the bottom of its branch. "
+"Add the new units as rows below, with Excel or LibreOffice (not Google "
+"Sheets): at most %(max_rows)s rows per file. The Instructions sheet explains "
+"each column, including the optional zone."
+msgstr ""
+"Il contient les unités actuelles, une ligne par unité au bout de sa branche. "
+"Ajoutez les nouvelles unités en lignes en dessous, avec Excel ou LibreOffice "
+"(pas Google Sheets) : au plus %(max_rows)s lignes par fichier. La feuille "
+"Instructions explique chaque colonne, y compris la zone facultative."
+
+# --- Events: attendance lists (Nov 2026) ---
+
+msgid "Title"
+msgstr "Intitulé"
+
+msgid "First day"
+msgstr "Premier jour"
+
+msgid "Last day"
+msgstr "Dernier jour"
+
+msgid "Draft"
+msgstr "Brouillon"
+
+msgid "Open"
+msgstr "Ouverte"
+
+msgid "Closed"
+msgstr "Close"
+
+msgid "Sign in the box."
+msgstr "Signez dans le cadre."
+
+msgid "The signature could not be read: sign again."
+msgstr "La signature n’a pas pu être lue : signez à nouveau."
+
+msgid "No."
+msgstr "N°"
+
+msgid "Full name"
+msgstr "Nom et prénom"
+
+msgid "Organisation represented"
+msgstr "Structure représentée"
+
+msgid "Position / title"
+msgstr "Fonction / qualité"
+
+msgid "Origin (city, country)"
+msgstr "Provenance (ville, pays)"
+
+msgid "Phone"
+msgstr "Téléphone"
+
+msgid "Signature"
+msgstr "Signature"
+
+msgid "Attendance list"
+msgstr "Liste de présence"
+
+msgid "Day"
+msgstr "Jour"
+
+msgid "Country of origin"
+msgstr "Pays de provenance"
+
+msgid "City of origin"
+msgstr "Ville de provenance"
+
+msgid "Signed at"
+msgstr "Heure"
+
+msgid "Nobody has signed yet."
+msgstr "Personne n’a encore émargé."
+
+msgid "Date:"
+msgstr "Date :"
+
+msgid "Logo band (image at the top of the poster)"
+msgstr "Bande de logos (image en haut de l’affiche)"
+
+msgid "Remove the logo band"
+msgstr "Retirer la bande de logos"
+
+msgid "Background colour"
+msgstr "Couleur de fond"
+
+msgid "The last day cannot be before the first day."
+msgstr "Le dernier jour ne peut pas précéder le premier."
+
+msgid "The image is larger than 2 MB."
+msgstr "L’image dépasse 2 Mo."
+
+msgid "Upload a PNG or JPEG image."
+msgstr "Envoyez une image PNG ou JPEG."
+
+msgid "Pick a colour."
+msgstr "Choisissez une couleur."
+
+msgid "Enter a valid phone number."
+msgstr "Saisissez un numéro de téléphone valide."
+
+msgid "Give an email or a phone number (at least one)."
+msgstr "Indiquez un e-mail ou un numéro de téléphone (au moins un)."
+
+msgid "Event saved."
+msgstr "Évènement enregistré."
+
+msgid "The attendance list is open."
+msgstr "La liste de présence est ouverte."
+
+msgid "The event that was open before is now closed."
+msgstr "L’évènement qui était ouvert est maintenant clos."
+
+msgid ""
+"The attendance list is closed: the public page no longer accepts signatures."
+msgstr ""
+"La liste de présence est close : la page publique n’accepte plus de "
+"signatures."
+
+msgid "Poster saved."
+msgstr "Affiche enregistrée."
+
+msgid "Events"
+msgstr "Évènements"
+
+msgid "Event created. Open it when the attendance list should be available."
+msgstr ""
+"Évènement créé. Ouvrez-le quand la liste de présence doit être disponible."
+
+msgid "The attendance list of this event is closed."
+msgstr "La liste de présence de cet évènement est close."
+
+msgid ""
+"The attendance list can be signed on the days of the event only (from "
+"%(start)s to %(end)s)."
+msgstr ""
+"La liste de présence ne peut être signée que les jours de l’évènement (du "
+"%(start)s au %(end)s)."
+
+msgid "Close the list"
+msgstr "Clore la liste"
+
+msgid "Open the list"
+msgstr "Ouvrir la liste"
+
+msgid "Open, but signatures are only accepted on the days of the event."
+msgstr ""
+"Ouverte, mais les signatures ne sont acceptées que les jours de l’évènement."
+
+msgid "Public page (behind the QR code)"
+msgstr "Page publique (derrière le code QR)"
+
+msgid ""
+"Anyone with this address can sign while the list is open and see the "
+"attendees (number, shortened name, organisation). Nothing can be downloaded "
+"from it."
+msgstr ""
+"Toute personne qui a cette adresse peut émarger tant que la liste est "
+"ouverte et voir les participants (numéro, nom abrégé, structure). Rien ne "
+"peut y être téléchargé."
+
+msgid "QR code (PNG)"
+msgstr "Code QR (PNG)"
+
+msgid "Poster to print"
+msgstr "Affiche à imprimer"
+
+msgid "Signatures"
+msgstr "Signatures"
+
+msgid "Signed list (PDF, with signatures)"
+msgstr "Liste signée (PDF, avec signatures)"
+
+msgid "Data (Excel, without signatures)"
+msgstr "Données (Excel, sans signatures)"
+
+msgid "Blank list to print (PDF)"
+msgstr "Liste vierge à imprimer (PDF)"
+
+msgid "Attendees"
+msgstr "Participants"
+
+msgid "Organisation"
+msgstr "Structure"
+
+msgid "Origin"
+msgstr "Provenance"
+
 # CDD cycle (cdd/)
 msgid "name"
 msgstr "nom"
@@ -356,9 +1148,6 @@ msgstr "Actif"
 
 msgid "Suspended"
 msgstr "Suspendu"
-
-msgid "Closed"
-msgstr "Clôturé"
 
 msgid "community"
 msgstr "communauté"
@@ -539,6 +1328,877 @@ msgstr "une activité"
 msgid "Edit"
 msgstr "Modifier"
 
+msgid "Poster"
+msgstr "Affiche"
+
+msgid "\"%(other)s\" will be closed: one list is open at a time."
+msgstr "« %(other)s » sera clos : une seule liste est ouverte à la fois."
+
+msgid "Dates"
+msgstr "Dates"
+
+msgid "No event yet."
+msgstr "Aucun évènement pour l’instant."
+
+msgid "New event"
+msgstr "Nouvel évènement"
+
+msgid "Print or save as PDF"
+msgstr "Imprimer ou enregistrer en PDF"
+
+msgid "%(day)s: %(counter)s attendee"
+msgid_plural "%(day)s: %(counter)s attendees"
+msgstr[0] "%(day)s : %(counter)s participant"
+msgstr[1] "%(day)s : %(counter)s participants"
+
+msgid "Sign"
+msgstr "Émarger"
+
+msgid "Have I signed?"
+msgstr "Ai-je émargé ?"
+
+msgid "The email or phone number you gave when signing"
+msgstr "L’e-mail ou le numéro de téléphone donné en émargeant"
+
+msgid "Check"
+msgstr "Vérifier"
+
+msgid "Yes, you have signed:"
+msgstr "Oui, vous avez émargé :"
+
+msgid "No signature found for this email or phone."
+msgstr "Aucune signature trouvée pour cet e-mail ou ce téléphone."
+
+msgid "No. %(number)s"
+msgstr "N° %(number)s"
+
+msgid ""
+"Too many signatures from this phone. Try again later or ask the organisers."
+msgstr ""
+"Trop de signatures depuis ce téléphone. Réessayez plus tard ou adressez-vous "
+"aux organisateurs."
+
+msgid ""
+"Fill in the form and sign with your finger. One signature per person and per "
+"day."
+msgstr ""
+"Remplissez le formulaire et signez avec le doigt. Une signature par personne "
+"et par jour."
+
+msgid ""
+"Email or phone: at least one. It lets you check later that you have signed."
+msgstr ""
+"E-mail ou téléphone : au moins un. Il permet de vérifier ensuite que vous "
+"avez émargé."
+
+msgid "Sign with your finger in the box."
+msgstr "Signez avec le doigt dans le cadre."
+
+msgid "Clear"
+msgstr "Effacer"
+
+msgid ""
+"Your information is used only for the attendance list of this event. The "
+"list shown to the public gives only the number, a shortened name and the "
+"organisation."
+msgstr ""
+"Vos informations servent uniquement à la liste de présence de cet "
+"évènement. La liste visible par le public n’affiche que le numéro, un nom "
+"abrégé et la structure."
+
+msgid "Sign the list"
+msgstr "Émarger"
+
+msgid "Thank you, you have signed."
+msgstr "Merci, vous avez émargé."
+
+msgid "You had already signed today."
+msgstr "Vous aviez déjà émargé aujourd’hui."
+
+msgid "See the attendees"
+msgstr "Voir les participants"
+
+msgid "Gender"
+msgstr "Genre"
+
+msgid "Female"
+msgstr "Femme"
+
+msgid "Male"
+msgstr "Homme"
+
+msgid "Prefer not to say"
+msgstr "Ne souhaite pas répondre"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Women"
+msgstr "Femmes"
+
+msgid "Men"
+msgstr "Hommes"
+
+msgid "Not specified"
+msgstr "Non précisé"
+
+#, python-format
+msgid "%(n)d participant"
+msgid_plural "%(n)d participants"
+msgstr[0] "%(n)d participant"
+msgstr[1] "%(n)d participants"
+
+#, python-format
+msgid "Women: %(n)d"
+msgstr "Femmes : %(n)d"
+
+#, python-format
+msgid "Men: %(n)d"
+msgstr "Hommes : %(n)d"
+
+#, python-format
+msgid "not specified: %(n)d"
+msgstr "non précisé : %(n)d"
+
+msgid "Gender: F = female, M = male, – = prefer not to say"
+msgstr "Genre : F = femme, H = homme, – = ne souhaite pas répondre"
+
+msgctxt "gender letter"
+msgid "F"
+msgstr "F"
+
+msgctxt "gender letter"
+msgid "M"
+msgstr "H"
+
+#: authorization/agent_import/reader.py
+msgid "This is the former template, with a separate Assignments sheet. Download the new template from this page: each agent and their units now go on the Agents sheet."
+msgstr "C’est l’ancien modèle, avec une feuille Affectations à part. Téléchargez le nouveau modèle depuis cette page : chaque agent et ses unités vont maintenant sur la feuille Agents."
+
+#: authorization/agent_import/reader.py
+msgid "No agent above this row: fill in the agent's first name, last name and email on their first row."
+msgstr "Aucun agent au-dessus de cette ligne : renseignez le prénom, le nom et l’e-mail de l’agent sur sa première ligne."
+
+#: authorization/agent_import/reader.py
+#, python-format
+msgid "The row above is empty, so this row cannot be given to the agent of row %(row)s. Remove the empty row, or fill in the agent if it is another one."
+msgstr "La ligne au-dessus est vide : cette ligne ne peut pas être attribuée à l’agent de la ligne %(row)s. Supprimez la ligne vide, ou renseignez l’agent s’il s’agit d’un autre."
+
+#: authorization/agent_import/reader.py
+#, python-format
+msgid "Differs from row %(row)s, the first row of this agent (\"%(value)s\"). On the rows of their other units, leave the agent cells empty or repeat the same values; another agent needs their own email."
+msgstr "Diffère de la ligne %(row)s, la première ligne de cet agent (« %(value)s »). Sur les lignes de ses autres unités, laissez les cellules de l’agent vides ou répétez les mêmes valeurs ; un autre agent a besoin de son propre e-mail."
+
+#: authorization/agent_import/reader.py
+#, python-format
+msgid "Empty on row %(row)s, the first row of this agent: fill in the agent's details on their first row."
+msgstr "Vide à la ligne %(row)s, la première ligne de cet agent : renseignez l’agent sur sa première ligne."
+
+#: authorization/agent_import/reader.py
+msgid "Required. On the rows of an agent's other units, leave all the agent cells empty."
+msgstr "Obligatoire. Sur les lignes des autres unités d’un agent, laissez toutes les cellules de l’agent vides."
+
+#: authorization/agent_import/importer.py
+#, python-format
+msgid "This agent already starts on row %(row)s: put all their units in one block under that row (agent cells left empty), or give this other agent their own email."
+msgstr "Cet agent commence déjà à la ligne %(row)s : mettez toutes ses unités dans un seul bloc sous cette ligne (cellules de l’agent vides), ou donnez à cet autre agent son propre e-mail."
+
+#: authorization/agent_import/importer.py
+#, python-format
+msgid "Same unit as row %(row)s: this agent has it once."
+msgstr "Même unité qu’à la ligne %(row)s : cet agent ne l’a qu’une fois."
+
+#: authorization/agent_import/importer.py
+#, python-format
+msgid "\"%(name)s\" is inside %(other)s, already given on row %(row)s: keep only one of the two rows."
+msgstr "« %(name)s » est dans %(other)s, déjà donné(e) à la ligne %(row)s : gardez une seule des deux lignes."
+
+#: authorization/agent_import/importer.py
+#, python-format
+msgid "\"%(name)s\" contains %(other)s, already given on row %(row)s: keep only one of the two rows."
+msgstr "« %(name)s » contient %(other)s, déjà donné(e) à la ligne %(row)s : gardez une seule des deux lignes."
+
+#: authorization/agent_import/template.py
+#, python-format
+msgid "Agents sheet: one row per agent and administrative unit (at most %(max)s agents)."
+msgstr "Feuille Agents : une ligne par agent et par unité administrative (%(max)s agents au plus)."
+
+#: authorization/agent_import/template.py
+msgid "The agent's details go on their first row only. On the rows of their other units, leave the agent cells (first name to supervisor) empty: they turn grey. A new agent starts at the next row with details. Keep each agent's rows together, without empty rows, and do not sort the sheet."
+msgstr "Les informations de l’agent vont sur sa première ligne seulement. Sur les lignes de ses autres unités, laissez les cellules de l’agent (du prénom au superviseur) vides : elles deviennent grises. Un nouvel agent commence à la ligne suivante qui a des informations. Gardez les lignes d’un agent ensemble, sans ligne vide, et ne triez pas la feuille."
+
+#: authorization/agent_import/template.py
+msgid "To save typing, select the level cells of the row above and press Ctrl+D (copy down), then change only the last level."
+msgstr "Pour gagner du temps, sélectionnez les cellules des niveaux de la ligne du dessus et faites Ctrl+D (recopier vers le bas), puis changez seulement le dernier niveau."
+
+#: authorization/agent_import/template.py
+#, python-format
+msgid "Units: pick them from left to right (%(levels)s); each list only shows the units inside the one on its left. Stop at the level you need:"
+msgstr "Unités : choisissez-les de gauche à droite (%(levels)s) ; chaque liste ne montre que les unités contenues dans celle de gauche. Arrêtez-vous au niveau voulu :"
+
+#: authorization/agent_import/template.py
+msgid "- regional specialist: their unit of the level %(region)s; national specialist: no unit."
+msgstr "- spécialiste régional : son unité du niveau %(region)s ; spécialiste national : aucune unité."
+
+#: authorization/agent_import/template.py
+msgid "Upload the file on the import page. Nothing is created until every row is correct: the page lists the errors with their row and column. Then it asks for one password, used by all the new accounts."
+msgstr "Envoyez le fichier sur la page d’import. Rien n’est créé tant que toutes les lignes ne sont pas correctes : la page liste les erreurs avec leur ligne et leur colonne. Elle demande ensuite un mot de passe, utilisé par tous les nouveaux comptes."
+
+#: authorization/agent_import/template.py
+msgid "Example"
+msgstr "Exemple"
+
+#: authorization/agent_import/template.py
+msgid "Comment"
+msgstr "Commentaire"
+
+#: authorization/agent_import/template.py
+msgid "First row of the agent: their details and their first unit."
+msgstr "Première ligne de l’agent : ses informations et sa première unité."
+
+#: authorization/agent_import/template.py
+msgid "Another unit of the same agent: leave the agent cells empty."
+msgstr "Une autre unité du même agent : laissez les cellules de l’agent vides."
+
+#: authorization/agent_import/template.py
+msgid "Another unit elsewhere: pick its levels again from the left."
+msgstr "Une unité ailleurs : choisissez à nouveau ses niveaux depuis la gauche."
+
+#: authorization/agent_import/template.py
+msgid "A new agent starts at the next row with details. A communal supervisor stops at the level %(commune)s."
+msgstr "Un nouvel agent commence à la ligne suivante qui a des informations. Un superviseur communal s’arrête au niveau %(commune)s."
+
+#: authorization/agent_import/template.py
+msgid "A national specialist has no unit: one row, levels empty."
+msgstr "Un spécialiste national n’a pas d’unité : une ligne, niveaux vides."
+
+#: datahub
+msgid "Yes"
+msgstr "Oui"
+
+#: datahub
+msgid "No"
+msgstr "Non"
+
+#: datahub
+msgid "Row ID"
+msgstr "ID de la ligne"
+
+#: datahub
+msgid "Site ID"
+msgstr "ID du site"
+
+#: datahub
+msgid "Sub-project ID"
+msgstr "ID du sous-projet"
+
+#: datahub
+msgid "Site"
+msgstr "Site"
+
+#: datahub
+msgid "User ID"
+msgstr "ID de l'utilisateur"
+
+#: datahub
+msgid "User"
+msgstr "Utilisateur"
+
+#: datahub
+msgid "Visit ID"
+msgstr "ID de la visite"
+
+#: datahub
+msgid "Form start (check-in)"
+msgstr "Début du formulaire (pointage d'arrivée)"
+
+#: datahub
+msgid "Form end (check-out)"
+msgstr "Fin du formulaire (pointage de départ)"
+
+#: datahub
+msgid "Accuracy (m)"
+msgstr "Précision (m)"
+
+#: datahub
+msgid "Received by the server"
+msgstr "Reçu par le serveur"
+
+#: datahub
+msgid "Updated"
+msgstr "Mis à jour"
+
+#: datahub
+msgid "Version"
+msgstr "Version"
+
+#: datahub
+msgid "Stage"
+msgstr "Étape"
+
+#: datahub
+msgid "Check-ins"
+msgstr "Pointages"
+
+#: datahub
+msgid "Device ID"
+msgstr "ID de l'appareil"
+
+#: datahub
+msgid "State"
+msgstr "État"
+
+#: datahub
+msgid "Reason not verified"
+msgstr "Motif de non-vérification"
+
+#: datahub
+msgid "Check-in"
+msgstr "Pointage d'arrivée"
+
+#: datahub
+msgid "Check-out"
+msgstr "Pointage de départ"
+
+#: datahub
+msgid "Time on site (s)"
+msgstr "Temps sur le site (s)"
+
+#: datahub
+msgid "Check-in time source"
+msgstr "Source de l'heure d'arrivée"
+
+#: datahub
+msgid "Distance to the site (m)"
+msgstr "Distance au site (m)"
+
+#: datahub
+msgid "Check-out latitude"
+msgstr "Latitude au départ"
+
+#: datahub
+msgid "Check-out longitude"
+msgstr "Longitude au départ"
+
+#: datahub
+msgid "Simulated position"
+msgstr "Position simulée"
+
+#: datahub
+msgid "Site photo"
+msgstr "Photo du site"
+
+#: datahub
+msgid "Selfie"
+msgstr "Selfie"
+
+#: datahub
+msgid "Closed automatically"
+msgstr "Clôturé automatiquement"
+
+#: datahub
+msgid "Forms saved"
+msgstr "Formulaires enregistrés"
+
+#: datahub
+msgid "Agent's reason"
+msgstr "Motif de l'agent"
+
+#: datahub
+msgid "Agent's note"
+msgstr "Note de l'agent"
+
+#: datahub
+msgid "Cancelled at"
+msgstr "Annulé le"
+
+#: datahub
+msgid "Reason for cancelling"
+msgstr "Motif de l'annulation"
+
+#: datahub
+msgid "Decided by"
+msgstr "Décidé par"
+
+#: datahub
+msgid "Decided at"
+msgstr "Décidé le"
+
+#: datahub
+msgid "Decision note"
+msgstr "Note de décision"
+
+#: datahub
+msgid "Supervisor validations"
+msgstr "Validations du superviseur"
+
+#: datahub
+msgid "Check-in ID"
+msgstr "ID du pointage"
+
+#: datahub
+msgid "Decision"
+msgstr "Décision"
+
+#: datahub
+msgid "Decided by (ID)"
+msgstr "Décidé par (ID)"
+
+#: datahub
+msgid "Role of the decider"
+msgstr "Rôle du décideur"
+
+#: datahub
+msgid "Position confirmations"
+msgstr "Confirmations de position"
+
+#: datahub
+msgid "Captured at"
+msgstr "Relevé le"
+
+#: datahub
+msgid "Corrections"
+msgstr "Corrections"
+
+#: datahub
+#: datahub
+msgid "Corrected row"
+msgstr "Ligne corrigée"
+
+#: datahub
+msgid "Field"
+msgstr "Champ"
+
+#: datahub
+msgid "Question"
+msgstr "Question"
+
+#: datahub
+msgid "Old value"
+msgstr "Ancienne valeur"
+
+#: datahub
+msgid "New value"
+msgstr "Nouvelle valeur"
+
+#: datahub
+#: datahub
+msgid "Corrected at"
+msgstr "Corrigé le"
+
+#: datahub
+msgid "Dashboard"
+msgstr "Tableau de bord"
+
+#: datahub
+msgid "Data"
+msgstr "Données"
+
+#: datahub
+msgid "Forms"
+msgstr "Formulaires"
+
+#: datahub
+msgid "Field monitoring"
+msgstr "Suivi terrain"
+
+#: datahub
+msgid "Data cleaning"
+msgstr "Nettoyage des données"
+
+#: datahub
+msgid ": all"
+msgstr " : tous"
+
+#: datahub
+msgid "From"
+msgstr "Du"
+
+#: datahub
+msgid "To"
+msgstr "Au"
+
+#: datahub
+msgid "Filter"
+msgstr "Filtrer"
+
+#: datahub
+msgid "rows"
+msgstr "lignes"
+
+#: datahub
+msgid "No row for these filters."
+msgstr "Aucune ligne pour ces filtres."
+
+#: datahub
+msgid "Page"
+msgstr "Page"
+
+#: datahub
+msgid "Previous"
+msgstr "Précédent"
+
+#: datahub
+msgid "Next"
+msgstr "Suivant"
+
+#: datahub
+msgid "Open a row to correct an answer. Every correction is kept in the table \"Corrections\"."
+msgstr "Ouvrez une ligne pour corriger une réponse. Chaque correction est conservée dans la table « Corrections »."
+
+#: datahub
+msgid "Data tables"
+msgstr "Tables de données"
+
+#: datahub
+msgid "You see the data of your administrative units only."
+msgstr "Vous voyez uniquement les données de vos unités administratives."
+
+#: datahub
+msgid "Active sites"
+msgstr "Sites actifs"
+
+#: datahub
+msgid "without a confirmed position"
+msgstr "sans position confirmée"
+
+#: datahub
+msgid "Check-ins this week"
+msgstr "Pointages cette semaine"
+
+#: datahub
+msgid "verified"
+msgstr "vérifiés"
+
+#: datahub
+msgid "Check-ins to review"
+msgstr "Pointages à examiner"
+
+#: datahub
+msgid "this month"
+msgstr "ce mois-ci"
+
+#: datahub
+msgid "active in the last 30 days"
+msgstr "actifs sur les 30 derniers jours"
+
+#: datahub
+msgid "This week"
+msgstr "Cette semaine"
+
+#: datahub
+msgid "This month"
+msgstr "Ce mois-ci"
+
+#: datahub
+msgid "Verified"
+msgstr "Vérifiés"
+
+#: datahub
+msgid "Not verified, waiting for review"
+msgstr "Non vérifiés, en attente d'examen"
+
+#: datahub
+msgid "Not counted (decided by a supervisor)"
+msgstr "Non comptés (décision du superviseur)"
+
+#: datahub
+msgid "In progress"
+msgstr "En cours"
+
+#: datahub
+msgid "Cancelled by the agent (not check-ins)"
+msgstr "Annulés par l'agent (hors pointages)"
+
+#: datahub
+msgid "Forms received"
+msgstr "Formulaires reçus"
+
+#: datahub
+msgid "No form yet."
+msgstr "Aucun formulaire pour l'instant."
+
+#: datahub
+msgid "Waiting for validation, by commune"
+msgstr "En attente de validation, par commune"
+
+#: datahub
+msgid "Positions to confirm"
+msgstr "Positions à confirmer"
+
+#: datahub
+msgid "Oldest (days)"
+msgstr "Plus ancien (jours)"
+
+#: datahub
+msgid "No supervisor"
+msgstr "Aucun superviseur"
+
+#: datahub
+msgid "Nothing is waiting."
+msgstr "Rien n'est en attente."
+
+#: datahub
+msgid "Number"
+msgstr "Nombre"
+
+#: datahub
+msgid "Sector"
+msgstr "Secteur"
+
+#: datahub
+msgid "Table"
+msgstr "Table"
+
+#: datahub
+msgid "Rows"
+msgstr "Lignes"
+
+#: datahub
+msgid "Download"
+msgstr "Télécharger"
+
+#: datahub
+msgid "No table yet."
+msgstr "Aucune table pour l'instant."
+
+#: datahub
+msgid "Every table has the same identifiers (row, site, sub-project), so tables can be merged for analysis. Times are in the programme time zone."
+msgstr "Chaque table porte les mêmes identifiants (ligne, site, sous-projet) : les tables peuvent être fusionnées pour l'analyse. Les heures sont dans le fuseau horaire du programme."
+
+#: datahub
+msgid "Reason for the correction"
+msgstr "Motif de la correction"
+
+#: datahub
+msgid "For example: input error confirmed with the agent"
+msgstr "Par exemple : erreur de saisie confirmée avec l'agent"
+
+#: datahub
+msgid "Every correction is kept: who, when, the old and the new value."
+msgstr "Chaque correction est conservée : qui, quand, l'ancienne et la nouvelle valeur."
+
+#: datahub
+msgid "Date"
+msgstr "Date"
+
+#: datahub
+msgid "By"
+msgstr "Par"
+
+# --- Population by sex in the unit import (Dec 2026) ---
+
+# Unit page: the button also edits the zone and the population (Brice could not find it, 22 Dec 2026)
+msgid "Edit name, zone, population"
+msgstr "Modifier le nom, la zone, la population"
+
+msgid "Edit the unit"
+msgstr "Modifier l’unité"
+
+msgid "Male population"
+msgstr "Population hommes"
+
+msgid "Female population"
+msgstr "Population femmes"
+
+msgid "After the levels, only the columns %(expected)s are read, in this order."
+msgstr "Après les niveaux, seules les colonnes %(expected)s sont lues, dans cet ordre."
+
+msgid "\"%(value)s\" is not a number of people: write a whole number, or leave the cell empty."
+msgstr "« %(value)s » n’est pas un nombre de personnes : écrivez un nombre entier, ou laissez la cellule vide."
+
+msgid "A population is only for a unit of the %(level)s level: leave it empty on this row."
+msgstr "Une population ne concerne qu’une unité du niveau %(level)s : laissez-la vide sur cette ligne."
+
+msgid "Another row gives this unit a different population (row %(row)s)."
+msgstr "Une autre ligne donne une population différente à cette unité (ligne %(row)s)."
+
+msgid "Not a number of people"
+msgstr "Ce n’est pas un nombre de personnes"
+
+msgid "Write a whole number, or leave the cell empty."
+msgstr "Écrivez un nombre entier, ou laissez la cellule vide."
+
+msgid "Male population and Female population columns (optional): the number of men and of women living in the village, as whole numbers."
+msgstr "Colonnes Population hommes et Population femmes (facultatives) : le nombre d’hommes et de femmes qui vivent dans le village, en nombres entiers."
+
+msgid "Form 2 of the site monitoring uses them for the beneficiaries of a sub-project. Only for units of the %(level)s level, on the row of that unit."
+msgstr "Le formulaire 2 du suivi de chantier les utilise pour les bénéficiaires d’un sous-projet. Uniquement pour les unités du niveau %(level)s, sur la ligne de cette unité."
+
+msgid "A number that differs from the current one replaces it. An empty cell leaves the population as it is: the import never erases one."
+msgstr "Un nombre différent de l’actuel le remplace. Une cellule vide laisse la population telle quelle : l’import n’en efface jamais."
+
+msgid "Population set for %(count)s village."
+msgid_plural "Population set for %(count)s villages."
+msgstr[0] "Population enregistrée pour %(count)s village."
+msgstr[1] "Population enregistrée pour %(count)s villages."
+
+msgid "Population set or changed for %(counter)s village."
+msgid_plural "Population set or changed for %(counter)s villages."
+msgstr[0] "Population enregistrée ou modifiée pour %(counter)s village."
+msgstr[1] "Population enregistrée ou modifiée pour %(counter)s villages."
+
+msgid "To enter the population of the villages, fill in the columns \"Male population\" and \"Female population\" on the rows of the villages and upload the file: units that already exist are not created again."
+msgstr "Pour saisir la population des villages, remplissez les colonnes « Population hommes » et « Population femmes » sur les lignes des villages et téléversez le fichier : les unités qui existent déjà ne sont pas créées de nouveau."
+
+msgid "\"%(name)s\""
+msgstr "« %(name)s »"
+
+#: datahub
+msgid "Deletions"
+msgstr "Suppressions"
+
+#: datahub
+msgid "Rows deleted"
+msgstr "Lignes supprimées"
+
+#: datahub
+msgid "Deleted with them"
+msgstr "Supprimé avec elles"
+
+#: datahub
+msgid "Filters"
+msgstr "Filtres"
+
+#: datahub
+msgid "Deleted at"
+msgstr "Supprimé le"
+
+#: datahub
+msgid "Follow-up forms of these records"
+msgstr "Formulaires de suivi de ces fiches"
+
+#: datahub
+msgid "Check-ins at these sites"
+msgstr "Pointages sur ces sites"
+
+#: datahub
+msgid "Photos of these check-ins"
+msgstr "Photos de ces pointages"
+
+#: datahub
+msgid "Positions captured for these sites"
+msgstr "Positions relevées pour ces sites"
+
+#: datahub
+msgid "Attached files"
+msgstr "Fichiers joints"
+
+#: datahub
+msgid "Corrections made on these rows"
+msgstr "Corrections faites sur ces lignes"
+
+#: datahub
+msgid "Forms filled in during these check-ins (kept, without their check-in)"
+msgstr "Formulaires remplis pendant ces pointages (conservés, sans leur pointage)"
+
+#: datahub
+msgid "Tick the rows to delete first."
+msgstr "Cochez d'abord les lignes à supprimer."
+
+#: datahub
+msgid "Nothing to delete: a check-in in progress protects these rows."
+msgstr "Rien à supprimer : un pointage en cours protège ces lignes."
+
+#: datahub
+msgid "Give the reason for this deletion."
+msgstr "Indiquez le motif de cette suppression."
+
+#: datahub
+msgid "Type the number of rows to delete to confirm."
+msgstr "Saisissez le nombre de lignes à supprimer pour confirmer."
+
+#: datahub
+msgid "The rows changed since this page was shown. Check the numbers again."
+msgstr "Les lignes ont changé depuis l'affichage de cette page. Vérifiez à nouveau les nombres."
+
+#: datahub
+msgid "Delete rows"
+msgstr "Supprimer des lignes"
+
+#: datahub
+msgid "Delete the ticked rows"
+msgstr "Supprimer les lignes cochées"
+
+#: datahub
+#, python-format
+msgid "Delete all %(n)s rows of this list"
+msgstr "Supprimer les %(n)s lignes de cette liste"
+
+#: datahub
+msgid "Tick this row"
+msgstr "Cocher cette ligne"
+
+#: datahub
+msgid "Read this table from Power BI or another reporting tool"
+msgstr "Lire ce tableau depuis Power BI ou un autre outil de rapports"
+
+#: datahub
+msgid "Address of this table (CSV, with the filters as on this page: date_from, date_to, unit):"
+msgstr "Adresse de ce tableau (CSV, avec les mêmes filtres que cette page : date_from, date_to, unit) :"
+
+#: datahub
+msgid "It needs an API token, sent as \"Authorization: Bearer\" followed by the token. An administrator creates the token in the Django admin (API tokens) for one user account: the tool then reads the rows that account sees. In Power BI: Get data, Blank query, Advanced editor:"
+msgstr "Il faut un jeton d'API, envoyé sous la forme « Authorization: Bearer » suivi du jeton. Un administrateur crée le jeton dans l'administration Django (API tokens) pour un compte utilisateur : l'outil lit alors les lignes que ce compte voit. Dans Power BI : Obtenir des données, Requête vide, Éditeur avancé :"
+
+#: datahub
+msgid "These rows hold names of agents, phone identifiers and GPS positions. A report shown to the public should use totals, not the rows."
+msgstr "Ces lignes contiennent des noms d'agents, des identifiants de téléphone et des positions GPS. Un rapport montré au public doit utiliser des totaux, pas les lignes."
+
+#: datahub
+msgid "These are all the rows the filters of the page keep:"
+msgstr "Ce sont toutes les lignes retenues par les filtres de la page :"
+
+#: datahub
+msgid "No filter is set: this is the whole table."
+msgstr "Aucun filtre n'est défini : il s'agit du tableau entier."
+
+#: datahub
+msgid "This is deleted with them:"
+msgstr "Ceci est supprimé avec elles :"
+
+#: datahub
+msgid "A deletion cannot be undone. A copy of the deleted rows is kept in the table \"Deletions\", with your name, the date and your reason. Photos and attached files are not kept."
+msgstr "Une suppression est définitive. Une copie des lignes supprimées est conservée dans le tableau « Suppressions », avec votre nom, la date et votre motif. Les photos et les fichiers joints ne sont pas conservés."
+
+#: datahub
+msgid "Reason for this deletion"
+msgstr "Motif de cette suppression"
+
+#: datahub
+#, python-format
+msgid "To confirm, type the number of rows to delete (%(n)s)"
+msgstr "Pour confirmer, saisissez le nombre de lignes à supprimer (%(n)s)"
+
+#: datahub
+msgid "Delete for good"
+msgstr "Supprimer définitivement"
+
+#: datahub
+#, python-format
+msgid "%(n)d row deleted. A copy is kept in the table \"Deletions\"."
+msgid_plural "%(n)d rows deleted. A copy is kept in the table \"Deletions\"."
+msgstr[0] "%(n)d ligne supprimée. Une copie est conservée dans le tableau « Suppressions »."
+msgstr[1] "%(n)d lignes supprimées. Une copie est conservée dans le tableau « Suppressions »."
+
+#: datahub
+#, python-format
+msgid "You are about to delete <strong>%(n)s</strong> row of this table."
+msgid_plural "You are about to delete <strong>%(n)s</strong> rows of this table."
+msgstr[0] "Vous allez supprimer <strong>%(n)s</strong> ligne de ce tableau."
+msgstr[1] "Vous allez supprimer <strong>%(n)s</strong> lignes de ce tableau."
+
+#: datahub
+#, python-format
+msgid "%(n)s row is left alone: a check-in is in progress there. Delete it after the check-out."
+msgid_plural "%(n)s rows are left alone: a check-in is in progress there. Delete them after the check-out."
+msgstr[0] "%(n)s ligne est laissée en place : un pointage y est en cours. Supprimez-la après le pointage de départ."
+msgstr[1] "%(n)s lignes sont laissées en place : un pointage y est en cours. Supprimez-les après le pointage de départ."
+
+#: datahub
+msgid "Nothing to delete."
+msgstr "Rien à supprimer."
+
 msgid "Add"
 msgstr "Ajouter"
 
@@ -565,12 +2225,6 @@ msgstr "Conception du cycle CDD"
 
 msgid "To do"
 msgstr "À faire"
-
-msgid "In progress"
-msgstr "En cours"
-
-msgid "Cancel"
-msgstr "Annuler"
 
 msgid "Delete"
 msgstr "Supprimer"
@@ -636,9 +2290,6 @@ msgstr "Tous les statuts"
 msgid "All cycles"
 msgstr "Tous les cycles"
 
-msgid "Filter"
-msgstr "Filtrer"
-
 msgid "Community"
 msgstr "Communauté"
 
@@ -701,9 +2352,6 @@ msgstr "Enregistrez pour obtenir une nouvelle ligne vide."
 
 msgid "Add phase"
 msgstr "Ajouter une phase"
-
-msgid "Version"
-msgstr "Version"
 
 msgid "Inactive"
 msgstr "Inactif"
@@ -770,3 +2418,7 @@ msgstr "Cycle CDD"
 
 msgid "Cycle designer"
 msgstr "Conception du cycle"
+
+msgctxt "cdd cycle"
+msgid "Closed"
+msgstr "Clôturé"

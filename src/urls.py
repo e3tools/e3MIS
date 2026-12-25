@@ -42,6 +42,8 @@ urlpatterns += i18n_patterns(
     path('administrative-levels/', include('administrativelevels.urls')),
     path('subprojects/', include('subprojects.urls')),
     path('trackable-objects/', include('trackableobjects.urls')),
+    path('', include('events.urls')),
+    path('data/', include('datahub.urls')),
     path('cdd/', include('cdd.urls')),
 
 )

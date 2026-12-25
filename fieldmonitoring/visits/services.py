@@ -72,7 +72,8 @@ def upload_photo(user, token_id, file) -> Photo:
         raise VisitError("invalid_capture_token")
     if token.photo_id:
         raise VisitError("capture_token_used")
-    visit = Visit.objects.filter(capture_token=token).first()
+    visit = Visit.objects.filter(Q(capture_token=token) | Q(selfie_token=token)).first()
+    is_selfie = visit is not None and visit.selfie_token_id == token.pk
     # A token claimed by a check-in stays valid for its queued photo; otherwise it expires.
     if visit is None and clock.now() > token.expires_at:
         raise VisitError("capture_token_expired")
@@ -96,9 +97,17 @@ def upload_photo(user, token_id, file) -> Photo:
     )
     token.photo = photo
     token.save(update_fields=["photo"])
-    if visit is not None:
+    if visit is not None and is_selfie:
+        _attach_selfie(visit, photo)
+    elif visit is not None:
         _attach_photo(visit, photo)
     return photo
+
+
+def _attach_selfie(visit: Visit, photo: Photo):
+    """The agent's photo of themselves on the site: evidence only, no state change, no flags."""
+    visit.selfie = photo
+    visit.save(update_fields=["selfie"])
 
 
 def _attach_photo(visit: Visit, photo: Photo):
@@ -153,7 +162,11 @@ class CheckIn:
     capture_token: object
     is_mock_location: bool
     idempotency_key: str
+    # Token of the agent's selfie on the site, from builds that take one.
+    selfie_capture_token: object = None
     client_captured_at: datetime | None = None
+    # Identifier of the phone (app install) the arrival was recorded on; builds from 25.
+    device_id: str | None = None
     # Trusted-clock evidence from a phone that recorded the arrival offline (core/trusted_clock.py).
     clock: dict | None = None
 
@@ -178,8 +191,18 @@ def _check_in(user, data: CheckIn) -> Visit:
         token = CaptureToken.objects.select_for_update().get(token=data.capture_token, user=user)
     except (CaptureToken.DoesNotExist, ValidationError, ValueError):
         raise VisitError("invalid_capture_token")
-    if Visit.objects.filter(capture_token=token).exists():
+    if _token_claimed(token):
         raise VisitError("capture_token_used")
+    selfie_token = None
+    if data.selfie_capture_token and str(data.selfie_capture_token) != str(token.pk):
+        try:
+            selfie_token = CaptureToken.objects.select_for_update().get(
+                token=data.selfie_capture_token, user=user
+            )
+        except (CaptureToken.DoesNotExist, ValidationError, ValueError):
+            raise VisitError("invalid_capture_token")
+        if _token_claimed(selfie_token):
+            raise VisitError("capture_token_used")
 
     point = make_point(data.lat, data.lng)
     distance = distance_m(point, worksite.location) if point and worksite.location else None
@@ -211,15 +234,21 @@ def _check_in(user, data: CheckIn) -> Visit:
         is_mock_location=data.is_mock_location,
         capture_token=token,
         photo=token.photo,
+        selfie_token=selfie_token,
+        selfie=selfie_token.photo if selfie_token else None,
         checkin_idempotency_key=data.idempotency_key,
         client_captured_at=data.client_captured_at,
+        device_id=(data.device_id or "").strip(),
     )
     if reason:
         apply(visit, Event.CHECK_IN_FAILED, reason=UnverifiedReason(reason))
     else:
         apply(visit, Event.CHECK_IN_PASSED)
 
-    if reason == UnverifiedReason.NO_COORDINATE and point is not None:
+    if reason == UnverifiedReason.NO_COORDINATE and _awaits_form_position(worksite):
+        # The supervisor confirms form 1's position; this visit's photo is the evidence shown with it.
+        worksite.provisional_coordinates.filter(status="pending", visit__isnull=True).update(visit=visit)
+    elif reason == UnverifiedReason.NO_COORDINATE and point is not None:
         # BR-9: captured provisionally; an admin must confirm before it becomes the geofence.
         ProvisionalCoordinate.objects.create(
             worksite=worksite,
@@ -240,9 +269,62 @@ def _check_in(user, data: CheckIn) -> Visit:
     link_waiting_forms(visit)
     _check_impossible_travel(visit, config)
     _check_rotation(visit, config)
+    _check_device(visit)
     if visit.photo_id:
         _raise_photo_flags(visit, visit.photo)
     return visit
+
+
+DEVICE_SHARED_WINDOW = timedelta(days=30)
+
+
+def _check_device(visit: Visit):
+    """Phone identifier (training feedback, Dec 2026): information for the reviewer, never a state
+    change. A phone can be replaced, lent or shared for good reasons; the flags only say so."""
+    if not visit.device_id:
+        return
+    previous = (
+        Visit.objects.filter(user=visit.user)
+        .exclude(pk=visit.pk)
+        .exclude(device_id="")
+        .filter(checked_in_at__lte=visit.checked_in_at)
+        .order_by("-checked_in_at")
+        .first()
+    )
+    if previous is not None and previous.device_id != visit.device_id:
+        VisitFlag.objects.create(
+            visit=visit,
+            kind=FlagKind.DEVICE_CHANGED,
+            detail={"previous_visit_id": str(previous.id), "previous_visit_at": previous.checked_in_at.isoformat()},
+        )
+    others = (
+        Visit.objects.filter(device_id=visit.device_id, checked_in_at__gte=visit.checked_in_at - DEVICE_SHARED_WINDOW)
+        .exclude(user=visit.user)
+        .order_by("-checked_in_at")
+        .values_list("user__full_name", "checked_in_at")
+    )
+    seen = {}
+    for name, at in others:
+        seen.setdefault(name, at)
+    if seen:
+        VisitFlag.objects.create(
+            visit=visit,
+            kind=FlagKind.DEVICE_SHARED,
+            detail={"users": [{"full_name": name, "last_visit_at": at.isoformat()} for name, at in seen.items()]},
+        )
+
+
+def _token_claimed(token) -> bool:
+    return Visit.objects.filter(Q(capture_token=token) | Q(selfie_token=token)).exists()
+
+
+def _awaits_form_position(worksite) -> bool:
+    """A sub-project site whose position from form 1 is waiting for confirmation: that is the one
+    the supervisor confirms, so a check-in adds no second one (field test, 10 Nov)."""
+    return bool(
+        worksite.trackable_object_instance_id
+        and worksite.provisional_coordinates.filter(status="pending").exists()
+    )
 
 
 def _check_impossible_travel(visit: Visit, config: ProgrammeConfig):
@@ -355,6 +437,31 @@ def check_out(
         visit.field_reason = form_missing_note.strip() or None
         visit.field_reason_at = clock_module.now()
     return apply(visit, Event.CHECK_OUT, time_unproven=unproven, form_missing=form_missing)
+
+
+@transaction.atomic
+def cancel_visit(visit: Visit, *, note: str) -> Visit:
+    """The agent started the visit at the wrong site (Brice, 5 Nov 2026). Allowed before check-out and
+    before any review decision; the reason is required. The visit is kept, shown to supervisors, and
+    a position captured at this check-in is withdrawn so nobody confirms the wrong place."""
+    visit = Visit.objects.select_for_update().get(pk=visit.pk)
+    if visit.state == VisitState.CANCELLED:
+        return visit  # a retry from the queue
+    if visit.checked_out_at is not None or visit.auto_closed or visit.resolved_by_id is not None:
+        raise VisitError("visit_closed")
+    if visit.state not in (VisitState.IN_PROGRESS, VisitState.UNVERIFIED):
+        raise VisitError("visit_closed")
+    note = (note or "").strip()
+    if not note:
+        raise VisitError("reason_required")
+    visit.cancelled_at = clock.now()
+    visit.cancel_note = note
+    captured = ProvisionalCoordinate.objects.filter(visit=visit, status="pending")
+    if visit.worksite.trackable_object_instance_id:
+        captured.update(visit=None)  # the position comes from form 1, not from this check-in: it stays
+    else:
+        captured.update(status="rejected")
+    return apply(visit, Event.CANCEL, actor=visit.user, note=note)
 
 
 def submit_reason(visit: Visit, *, code: str, note: str | None) -> Visit:

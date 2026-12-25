@@ -15,6 +15,9 @@ class VisitState(models.TextChoices):
     VERIFIED = "verified", "Verified"
     UNVERIFIED = "unverified", "Unverified"
     MISSED = "missed", "Missed"
+    # Started at the wrong site and cancelled by the agent before check-out, with a reason (Brice,
+    # 5 Nov 2026). Kept and shown to supervisors; not counted as a visit and not sent to review.
+    CANCELLED = "cancelled", "Cancelled by the agent"
 
 
 class UnverifiedReason(models.TextChoices):
@@ -93,6 +96,13 @@ class Visit(UUIDModel):
         CaptureToken, null=True, blank=True, on_delete=models.SET_NULL, related_name="visit"
     )
     photo = models.ForeignKey(Photo, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    # A second arrival photo, taken with the front camera: the agent on the site (training feedback,
+    # Dec 2026). Evidence for the reviewer only: it never changes the visit's state, and builds
+    # that do not send it keep working.
+    selfie_token = models.OneToOneField(
+        CaptureToken, null=True, blank=True, on_delete=models.SET_NULL, related_name="selfie_visit"
+    )
+    selfie = models.ForeignKey(Photo, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     auto_closed = models.BooleanField(default=False)
     field_reason_code = models.CharField(
         max_length=32, choices=FieldReasonCode.choices, null=True, blank=True
@@ -104,6 +114,14 @@ class Visit(UUIDModel):
     )
     resolved_at = models.DateTimeField(null=True, blank=True)
     resolution_note = models.TextField(null=True, blank=True)
+    # Set when the agent cancels a visit started by mistake (server time, the agent's reason).
+    cancelled_at = models.DateTimeField(null=True, blank=True)
+    cancel_note = models.TextField(null=True, blank=True)
+    # The phone the arrival was recorded on (an identifier of this app's install on that phone;
+    # training feedback, Dec 2026). Evidence only: a change of phone or a phone used by two
+    # accounts raises a flag for the reviewer and never changes the visit's state. Empty for
+    # builds that do not send it.
+    device_id = models.CharField(max_length=64, blank=True, default="", db_index=True)
     # Metadata from a queued submission (Story 2.7). Never used for any rule.
     client_captured_at = models.DateTimeField(null=True, blank=True)
     checkin_idempotency_key = models.CharField(max_length=64)
@@ -164,6 +182,10 @@ class FlagKind(models.TextChoices):
     IMPOSSIBLE_TRAVEL = "impossible_travel", "Impossible travel"
     PHOTO_REUSE = "photo_reuse", "Photo reuse"
     ROTATION_REPEAT = "rotation_repeat", "Rotation repeat"
+    # Information about the phone (never a state change): the agent's previous visit came from
+    # another phone; another account recorded a visit from this phone recently.
+    DEVICE_CHANGED = "device_changed", "Phone changed"
+    DEVICE_SHARED = "device_shared", "Phone shared between accounts"
 
 
 class VisitFlag(UUIDModel):

@@ -1,0 +1,69 @@
+.git
+.gitignore
+Dockerfile*
+docker-compose*
+README.md
+LICENSE
+.vscode
+venv*/
+.env
+local_settings.py
+
+.git
+.idea
+# virtual environments
+venv*/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+*__init__
+
+# C 
+*.so
+
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+*.log
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# dotenv
+.env
+
+# virtualenv
+.venv
+venv/
+ENV/
+
+*.pyc
+*.pyo
+*.db
+collected_static/
+
+db.sqlite3
+
+# local-only files that must never end up in the production image
+media/
+deploy/
+*.sqlite3
+mail-recommandations.txt
+pro-env.txt
+.env.*
+!.env.example
+guide_evenements.pdf
+DEPLOY_SERVER.md
+TODO_*.md
+# local Excel files (agent lists, filled templates): none is part of the code
+*.xlsx
+*.sqlite

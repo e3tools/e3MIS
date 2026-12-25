@@ -151,3 +151,25 @@ def test_worksite_list_shows_my_last_visit_and_todays_count(ft, worksite, check_
     assert row["my_visits_today"] == 1
     with time_machine.travel(utc(2026, 9, 29, 9, 0), tick=False):
         assert client_for(ft).get("/api/v1/me/worksites/").json()[0]["my_visits_today"] == 0
+
+
+def test_worksite_carries_the_arrondissement_between_village_and_commune(ft, levels, commune, worksite, client_for):
+    """Brice, 4 Dec 2026: the village and its arrondissement tell apart sites with the same name."""
+    client = client_for(ft)
+    # Demo tree: the village sits directly under the commune, so there is nothing to show.
+    assert client.get("/api/v1/me/worksites/").json()[0]["arrondissement"] is None
+
+    from administrativelevels.models import AdministrativeLevel
+
+    levels["village"].order = 4
+    levels["village"].save()
+    level = AdministrativeLevel.objects.create(name="Arrondissement", order=3)
+    arrondissement = AdministrativeUnit.objects.create(name="Lopou", level=level, parent=commune)
+    village = AdministrativeUnit.objects.create(name="Akradio", level=levels["village"], parent=arrondissement)
+    from fieldmonitoring.registry.models import WorksiteAssignment
+
+    twin = Worksite.objects.create(name="Forage F-07", village=village, location=None)
+    WorksiteAssignment.objects.create(user=ft, worksite=twin, assigned_on="2026-01-01")
+
+    sites = {s["village"]["name"]: s for s in client.get("/api/v1/me/worksites/").json()}
+    assert sites["Akradio"]["arrondissement"] == "Lopou" and sites["Akradio"]["commune"] == "Dabou"

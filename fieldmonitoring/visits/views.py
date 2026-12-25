@@ -17,6 +17,7 @@ from fieldmonitoring.core import clock
 from . import services
 from .models import Photo, Visit, VisitState
 from .serializers import (
+    CancelSerializer,
     CheckInSerializer,
     CheckOutSerializer,
     ReasonSerializer,
@@ -25,7 +26,7 @@ from .serializers import (
     VisitStatusSerializer,
 )
 
-VISIT_RELATED = ("user", "worksite__village", "status", "resolved_by")
+VISIT_RELATED = ("user__commune", "user__supervisor", "worksite__village", "status", "resolved_by")
 
 
 def error(exc: services.VisitError, code=status.HTTP_409_CONFLICT):
@@ -90,15 +91,19 @@ def _confirms_capture_of(user, visit) -> bool:
 class PhotoView(APIView):
     """Photos are served through an authorised endpoint, never as public media."""
 
+    # Which of the visit's two arrival photos this endpoint serves.
+    field = "photo"
+
     @extend_schema(responses={(200, "image/jpeg"): bytes})
     def get(self, request, visit_id):
-        visit = get_object_or_404(Visit.objects.select_related("user", "photo"), pk=visit_id)
+        visit = get_object_or_404(Visit.objects.select_related("user", self.field), pk=visit_id)
         if not can_view_visit(request.user, visit) and not _confirms_capture_of(request.user, visit):
             raise PermissionDenied()
-        if not visit.photo:
+        photo = getattr(visit, self.field)
+        if not photo:
             raise Http404
         try:
-            handle = visit.photo.file.open("rb")
+            handle = photo.file.open("rb")
         except (FileNotFoundError, OSError):
             # The record exists but the file is gone (e.g. stored on an instance's
             # disk before object storage was configured).
@@ -109,6 +114,20 @@ class PhotoView(APIView):
         return response
 
 
+class SelfieView(PhotoView):
+    """The agent's selfie on the site, under the same access rules as the site photo."""
+
+    field = "selfie"
+
+
+def _record_waiting(user, record_uuid) -> bool:
+    """The agent's form 1 is not on the server yet, or is there but has not made its site yet."""
+    from trackableobjects.models import TrackableObjectInstance
+
+    instance = TrackableObjectInstance.objects.filter(client_uuid=record_uuid).first()
+    return instance is None or (instance.created_by_id == user.id and not instance.worksites.exists())
+
+
 class CheckInView(APIView):
     permission_classes = [RecordsVisits]
 
@@ -117,7 +136,17 @@ class CheckInView(APIView):
         data = CheckInSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         v = data.validated_data
-        worksite = get_object_or_404(worksite_scope(request.user), pk=v.pop("worksite_id"))
+        worksite_id, record_uuid = v.pop("worksite_id", None), v.pop("record_client_uuid", None)
+        if worksite_id:
+            worksite = get_object_or_404(worksite_scope(request.user), pk=worksite_id)
+        else:
+            worksite = worksite_scope(request.user).filter(trackable_object_instance__client_uuid=record_uuid).first()
+            if worksite is None:
+                # Form 1 has not reached the server yet (it travels separately): the phone keeps the
+                # check-in in its queue and sends it again after the form.
+                if _record_waiting(request.user, record_uuid):
+                    return Response({"code": "site_not_ready"}, status=status.HTTP_409_CONFLICT)
+                raise Http404
         try:
             visit, created = services.check_in(
                 request.user, services.CheckIn(worksite=worksite, **v)
@@ -155,6 +184,24 @@ class CheckOutView(APIView):
         data.is_valid(raise_exception=True)
         try:
             visit = services.check_out(visit, **data.validated_data)
+        except services.VisitError as exc:
+            return error(exc)
+        visit = Visit.objects.select_related(*VISIT_RELATED).get(pk=visit.pk)
+        return Response(VisitSerializer(visit).data)
+
+
+class CancelView(APIView):
+    """The agent cancels a visit started at the wrong site, before check-out, with a reason."""
+
+    permission_classes = [RecordsVisits]
+
+    @extend_schema(request=CancelSerializer, responses=VisitSerializer)
+    def post(self, request, visit_id):
+        visit = own_visit(request, visit_id)
+        data = CancelSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        try:
+            visit = services.cancel_visit(visit, note=data.validated_data["note"])
         except services.VisitError as exc:
             return error(exc)
         visit = Visit.objects.select_related(*VISIT_RELATED).get(pk=visit.pk)

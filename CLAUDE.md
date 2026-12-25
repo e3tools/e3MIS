@@ -44,12 +44,24 @@ Non-negotiables (from the spec; they govern visits, not MIS forms):
 5. The tool warns, it does not enforce: no acknowledgement, escalation or action tracking.
 6. Paused people are excluded from evaluation but always counted and shown.
 
+Who sees what in supervision (`fieldmonitoring/accounts/permissions.py`, Dec 2026):
+`supervised_users(viewer)` is the one rule: an SC sees their team, a regional specialist (the
+**departmental level**) the FT/FC/SC whose commune lies in their région, national specialist / RdP /
+admin everyone. `SeesSupervision` opens team presence, profiles, the review queue and the weekly
+warning to all of them. **BR-10 amended:** the regional specialist may also resolve unverified
+visits and confirm positions in their région (a take-over when the SC is absent: no timer, nothing
+reassigned); the national level reads only. Pauses stay with SC / RdP / admin.
+**Phone identifier:** check-in accepts `device_id`; `visits/services._check_device` raises the
+flags `device_changed` / `device_shared` (30 days). Information only: they never change a state.
+
 How it maps onto the MIS:
 - **Users:** `CustomUser.role` (ft, fc, sc, regional/national specialist, rdp, admin), `supervisor`,
   `commune`, `region`. Roles drive visit rules; groups still decide which forms a user sees. Saving
   a user with a visiting role sets `is_field_agent`. `authorization.models.User` is an alias.
-  On the MIS field-agents page a user gets a role and **one administrative unit** (cascade that
-  stops at the role's level); `authorization/hierarchy.py` derives commune/region and the
+  On the MIS field-agents page a user gets a role and **administrative units of any level, as many
+  as needed** (3 Nov 2026: an FT/FC has ~10 villages, sometimes in two communes; an SC may add a
+  second commune for an interim). `authorization/hierarchy.py` derives the main commune/region (the
+  one most units lie in; ties: current, else first added) and the
   supervisor (the commune's SC; picked only when there are several; none while the commune has
   no SC, and a new SC takes them over). A group's default role (`GroupRole`) fills an empty role.
   `manage.py backfill_user_scope [--apply]` aligns older users.
@@ -94,6 +106,19 @@ records become a visits worksite (village = first administrative-level answer, G
 seed_suivi_chantier` creates the COSO sub-project forms (F1 identification, F2 inspection, F3
 provisional handover, F4 post-handover). Village zone (`AdministrativeUnit.zone`, `manage.py
 import_village_zones`) sets the radius: `ProgrammeConfig.urban_tolerance_m` / `rural_tolerance_m`.
+Population by sex (`AdministrativeUnit.population_male` / `population_female`, editable on the MIS
+unit page, `manage.py import_unit_population`, sent to the app in forms sync) feeds F2's
+beneficiary questions 2.3.7/2.3.8.
+
+Field-app form engine extensions (COSO workbook of 4 Dec 2026; documented at the top of
+`field_api/validation.py`, mirrored in the app's `src/lib/forms/schema.ts` + `context.ts`):
+conditions and `min_field` may name `previous:<field>` (latest earlier answer among the record's
+follow-ups, `trackableobjects/form_context.py`), `unit:<attr>` (the record's village) or
+`record:<field>`; operators `is_empty` / `not_empty` / `is_not`; `ref` compares with another answer;
+`options.auto` (server sets the answer), `options.choices_by` (choices filtered by an earlier
+answer), `options.warnings` (app only), validators `exclusive` and `total_with`/`total_min`.
+**Forms using them need app build ≥ 25**: older builds hide those questions and the server then
+rejects the answers as incomplete. Reseed production only after build 25 is on the phones.
 
 Visit forms (`trackableobjects/visit_forms.py`): records and responses carry `visit_key` (the
 check-in idempotency key) and a `visit` link set by whichever of form or check-in reaches the
@@ -121,7 +146,60 @@ Sub-project sites and positions (field tests, Oct 2026):
 - Nearby list: sites without a confirmed position are listed when in a nearby village, when their
   pending capture is within the radius, or when assigned to the agent.
 
-## CDD cycle (`cdd/`, branch `feature/cdd`)
+## Data management and MIS dashboard (`datahub/`)
+
+Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `dashboard`
+(`/data/`), `table_list` (`/data/tables/`), `table` (`/data/tables/<slug>/`), `table_export`
+(`…/export/csv|xlsx/`). Slugs: `record-<TrackableObject id>`, `response-<FollowUpEvent id>`,
+`check-ins`, `validations` (supervisor decisions, from `VisitEvent`), `positions`
+(`ProvisionalCoordinate`), `edits` (corrections), `deletions`.
+
+- `datahub/tables.py`: one class per table; `columns()` and `rows()` feed both the page and the
+  download, so they always match. Every table has the row ID, the **site ID** (worksite uuid) and
+  the sub-project ID (`TO-…`) to merge tables, then who (id, name, role), where (village,
+  arrondissement, commune, département: `datahub/places.py`) and when. A form's start/end and GPS
+  are the check-in/check-out of the visit it was filled in (blank without a visit); never a phone
+  clock. Column names are unique (a question named like a fixed column shows its field name).
+- **Scope** (`datahub/scope.py`, the single source): `scope_unit_ids(user)` = the user's
+  `administrative_units` + `region` and everything below, `None` when attached to nothing (sees
+  all; superusers too). `records_in`, `responses_in`, `worksites_in`, `edits_in` filter querysets;
+  `narrowed(user, unit_id)` adds the page's unit filter and can only narrow.
+  The unit filter is a cascade (`scope.unit_cascade`, `templates/datahub/_unit_filter.html`,
+  `units/<id>/children/`): one list per level from the top of the user's scope; the form still
+  sends one `unit`. The table scrolls inside a box sized to the window (header and first column
+  frozen), so the column names and both scroll bars stay on screen (Brice, 22 Dec 2026).
+- **Access**: `scope.CanManageDataMixin` (`can_manage_data`): desktop staff, plus the roles
+  regional/national specialist, RdP and admin even when they are field agents. FT, FC and SC are
+  refused. The record and response detail pages use it too, limited to the scope. Those roles land
+  on the dashboard after sign-in (`mobile_views/index.py`) and the sidebar hides the form-design and
+  user menus from them (`datahub_tags`: `can_manage_data`, `is_desktop_staff`).
+- **Corrections**: `EditableSubmissionMixin` calls `datahub.audit.record_edits` in the same
+  transaction as the save: one `AnswerEdit` per changed answer (who, when, field, old, new, the
+  reason typed in `edit_reason`). Shown on the detail page and in the `edits` table. Never updated
+  or deleted. Edits made by the agent from the phone (push) are not traced here.
+- **Deleting rows** (`datahub/deletion.py`, Brice 24 Dec 2026, to clear test data): on the form
+  tables and the check-ins only, for administrators (`deletion.can_delete` = the rule of
+  `IsAdminMemberMixin`: superuser or group `Admin`, desktop), inside their scope and the page's
+  filters. Two POST steps on `tables/<slug>/delete/`: the first shows `plan()` (a sub-project takes
+  its follow-up forms, its site, the check-ins there and their photos; a follow-up form or a
+  check-in goes alone), the second needs a reason, and the typed number of rows when deleting the
+  whole list. `execute()` writes a `DeletionLog` in the same transaction with a copy of every
+  deleted row (table `deletions`, read by unlimited users; `deletions/<id>/copy/` = Excel, one sheet
+  per table). Photos and files are not kept. A check-in in progress is never deleted, nor a row
+  that would take it away. Not a state change: nothing becomes `missed`. Never add a delete to
+  validations, positions, corrections or deletions (they are traces).
+- **API for Power BI** (`datahub/api.py`): `/<lang>/api/v1/data/tables/` (list),
+  `…/<slug>/` (JSON, one object per row) and `…/<slug>/csv/`. Read-only, `CanReadData` =
+  `can_manage_data`; with an API token (`MIS-…`, Django admin → API tokens) the rows are the
+  token's user's scope. Same columns and filters as the page (`date_from`, `date_to`, `unit`);
+  column names follow the language in the URL. Each table page shows its address and a Power BI
+  query.
+- `datahub/stats.py`: one function per dashboard block (sub-projects by stage and sector, forms
+  received, check-ins week/month, waiting for validation by commune with the SC's name and the
+  oldest wait, agents, sites). Information only: no action on that page (non-negotiable 5).
+  "Sector" reads the answer named `secteur` (or `sector`).
+
+## CDD cycle (`cdd/`)
 
 Optional module (concept and build plan: `../CDD_MODULE_CONCEPT.md`, `../CDD_BUILD_PLAN.md`): a
 community goes through a cycle of phases → activities → tasks, and MIS forms are the evidence of
@@ -199,19 +277,29 @@ Every `jsonForm` / `config_schema` **template** has this shape (a dict, not a li
   nested `…:mobile:` and `…:api:`. All URLs are inside `i18n_patterns` (paths start `/fr/` or `/en/`).
 - Templates in the root `templates/` by area, with `mobile/` and `partials/` subfolders.
 - Permission mixins in `src/permissions.py`: `IsStaffMemberMixin`, `IsFieldAgentUserMixin`
-  (optional `groups_required`). Put one on every new view.
+  (optional `groups_required`); data pages use `datahub.scope.CanManageDataMixin`. Put one on every new view.
 - Strings go through `gettext`; translations in `locale/fr/LC_MESSAGES/django.po`.
 - Pre-commit: black + isort + flake8, line length 120; commitizen commit messages.
 
 ## Running locally
 
+Docker (the image has GDAL; code mounted, `runserver` reloads):
+
 ```bash
-uv venv -p 3.12 .venv && uv pip install -p .venv -r requirements-dev.txt   # numpy 2.0 has no 3.13 wheels
-cp .env.example .env                  # SECRET_KEY and DEBUG=True are required locally
-docker compose up -d db               # PostGIS on localhost:5434 (5433 is the old field monitoring DB)
-.venv/bin/python manage.py migrate
-.venv/bin/python manage.py createsuperuser          # asks for email
-.venv/bin/python manage.py runserver
+docker compose up -d                  # PostGIS on localhost:5434 (5433 is the old field monitoring DB) + web on :8000
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py createsuperuser   # asks for email
+```
+
+Or a venv (the local one is `venv/`, Python 3.12; numpy 2.0 has no 3.13 wheels). GeoDjango loads the
+system GDAL library at start-up, so without `sudo apt install gdal-bin libgdal-dev` every
+`manage.py` command fails with "Could not find the GDAL library" (pip cannot provide it):
+
+```bash
+python3.12 -m venv venv && venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env                  # SECRET_KEY, DEBUG=True and DATABASE_URL; no edit to settings.py needed
+docker compose up -d db
+source venv/bin/activate && ./manage.py migrate && ./manage.py runserver
 ```
 
 Settings come from the environment (`SECRET_KEY`, `DEBUG`, `DATABASE_URL`, `ALLOWED_HOSTS`,
@@ -221,6 +309,8 @@ code serves production (government server) and the internal demo (Vercel + Neon)
 Setup data: create `AdministrativeLevel`s first (`order` is required), then load units with
 `manage.py sync_administrative_levels <excel>`. `create_administrative_levels_users` creates one
 agent per unit and **prints passwords** — do not run it where output is logged.
+`manage.py seed_test_setup [--sc-password …]` gives a local database the Benin levels, the agent
+groups with their role and the level mapping (sample units only if the tree is empty).
 
 APIs: field monitoring at `/api/v1/` (JWT from `/api/v1/auth/token/`, docs `/api/docs/`); MIS
 read-only at `/fr/api/v1/` (JWT from `/fr/api/login/` or `MIS-…` API tokens, docs `/fr/api/v1/swagger/`).
@@ -229,7 +319,9 @@ read-only at `/fr/api/v1/` (JWT from `/fr/api/login/` or `MIS-…` API tokens, d
 
 ## Deployments
 
-- **Production:** government server (`mis.coso.gouv.bj`), Docker image from Florentin's `prod_config`.
+- **Production:** government server (`mis.coso.gouv.bj`), deployed by Florentin from
+  `mis-monitoring-prod` with `Dockerfile` + `deploy/` (Benin's stack: an example for another country,
+  see `DEPLOYMENT.md`). Since 23 Dec 2026 `develop` holds everything that branch has.
 - **Internal demo:** https://e3mis-demo.vercel.app — Vercel project `e3mis-demo`, container runtime
   (`Dockerfile.vercel`, `vercel.json`), Neon (PostGIS) and a private Vercel Blob store, Vercel Cron.
   Deploy with `vercel deploy --prod`. Migrate Neon right after a schema change, from this Mac:
@@ -242,9 +334,16 @@ read-only at `/fr/api/v1/` (JWT from `/fr/api/login/` or `MIS-…` API tokens, d
 ## Testing
 
 ```bash
-.venv/bin/pytest                      # tests/ — needs the db container
-.venv/bin/python manage.py makemigrations --check --dry-run
+docker compose run --rm web eval pytest -q       # or `pytest` from the venv; needs the db container
+docker compose run --rm web django makemigrations --check --dry-run
 ```
+
+The image's entrypoint is `run.sh` (`django …` = `manage.py …`, `eval …` = any command); `docker
+compose exec web …` (container already up) bypasses it.
+
+Files Django writes from the container (`makemigrations`, `compilemessages`) belong to root: `chown`
+them back. The image has no `msgfmt`; compile translations on the host with
+`msgfmt -o locale/fr/LC_MESSAGES/django.mo locale/fr/LC_MESSAGES/django.po`.
 
 `tests/conftest.py` has the fixtures (desktop user, field agent in a group with a unit, a form, a
 record, a follow-up). Tests cover every page for both roles, the field agent flows, the API and the
@@ -260,6 +359,52 @@ under a non-interactive shell): write that migration by hand with `preserve_defa
 - `/api/v1/` is read-only for signed-in desktop users or API tokens (`MIS-…`); field agents are
   refused. DRF accepts API token, JWT and session (the MIS pages call their JSON endpoints with the
   session cookie). Never take the user's identity from a request parameter or header.
+- `IsDjangoAdminMixin`: users who can open the Django admin (`is_staff`), for bulk operations.
+
+## Field agent import (`authorization/agent_import/`)
+
+"Import from Excel" on the field-agents page (`is_staff` only, Nov 2026; Florentin's, in `develop` since 23 Dec 2026).
+`template.py` builds the .xlsx on each download: Instructions (with a worked example from the real
+tree), Agents (one row per agent and unit: role/group/SC lists, then one column per level) and a
+hidden Lists sheet. The agent's details go on their first row; rows below with the agent cells empty
+add units to them (greyed by conditional formatting); a row with details starts a new agent unless it
+repeats the agent above (same email, or no email and equal values; a differing value is an error).
+The two-sheet template of early Nov 2026 is refused. The level lists cascade with OFFSET/VLOOKUP on
+the parent's path (names joined by `|`): Excel and LibreOffice, not Google Sheets. `reader.py` reads
+it back (headers in any language of `settings.LANGUAGES`, merged cells spread over their rows) and checks the grouping (unit rows
+need their agent right above, no empty row in between); `importer.py` also refuses a unit given twice
+to an agent or inside another of their units, and an agent split into two blocks. It runs every agent
+through `CreateFieldAgentForm` inside one transaction, SCs first, so rules stay the page's: the
+check is the same run rolled back. One group per agent, creation only, at most 200 agents
+(~12 s), all or none. The shared password is asked after the check and hashed once for the file.
+The Instructions sheet names the levels from `ProgrammeConfig` (`template.role_levels`), never
+"village" or "commune": keep it so for other countries (test
+`test_another_country_with_three_levels_uses_its_own_level_names`).
+Do not add msgids already used by a non-lazy `verbose_name` (e.g. "Administrative units"): the
+translated value lands in the model state and `makemigrations` sees a change.
+
+## Unit import (`administrativelevels/unit_import/`)
+
+"Import from Excel" on the administrative units page (`is_staff` only, Nov 2026), same flow as the
+agent import. The template holds the current tree, one row per unit at the bottom of its branch
+(the layout of `sync_administrative_levels` files, which are accepted too), plus an optional Zone
+column. Add only: names are matched under their parent ignoring case and extra spaces; nothing is
+renamed or deleted. A changed village zone also resets the radius of its worksites that have no
+confirmed position. Two more optional columns, Male population and Female population (Dec 2026,
+for F2's beneficiaries): whole numbers on village rows; a different number replaces the current one,
+an empty cell keeps it; files without these columns are still read. `utils/xlsx_layout.py` sets row heights for wrapped text (Excel does not resize
+rows written by openpyxl).
+
+## Event attendance lists (`events/`)
+
+Added Nov 2026 for the refugee symposium (10-11 Nov). Django admin users (`is_staff`) create an
+event under Events, open or close its list (one open at a time), download the QR code, print a poster
+(logo band, background colour) and export the list: PDF with the signatures (fpdf2; DejaVu font from `PDF_FONT_DIR`, package `fonts-dejavu-core` in both Dockerfiles; without
+it only Latin-1 is written),
+Excel without, and a blank PDF for paper signing. The public pages `/<lang>/e/<token>/` need no
+sign-in: sign (finger signature as a PNG, stored in the database), "have I signed?" by email or phone,
+and the attendees (number, shortened name, organisation only). One signature per email or phone per
+day; the day is the programme's date (`ProgrammeConfig.tz`), not the phone's.
 
 ## Offline sync fields
 
@@ -275,7 +420,7 @@ version when filled). Trackable objects and follow-up events have `schema_versio
 - No view sets `TrackableObjectInstance.administrative_units` (admin only).
 - `/api/v1/` sits inside `i18n_patterns`, so paths are `/fr/api/v1/…`.
 - Several packages lack `__init__.py` (work as namespace packages). `identifier.sqlite` is a stray file.
-- The production Docker image (`prod_config`) needs GDAL/GEOS installed for PostGIS.
+- GDAL/GEOS must be on the machine running Django (the `Dockerfile` installs them; a venv does not).
 
 ## Working rules
 

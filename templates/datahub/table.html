@@ -1,0 +1,124 @@
+{% extends 'layout/base.html' %}
+{% load i18n %}
+
+{% block custom_title %}
+    <div class="col-sm-12 d-flex align-items-center">
+        <a href="{% url 'datahub:table_list' %}" class="btn btn-default mr-3"><i class="fas fa-arrow-left"></i></a>
+        <div class="m-0 main-title" style="color: #707070 !important;"><h2>{{ title }}</h2></div>
+    </div>
+{% endblock %}
+
+{% block extracss %}
+    <style>
+        .data-table-box { overflow: scroll; max-height: 70vh; }
+        .data-table-box table { border-collapse: separate; border-spacing: 0; }
+        .data-table-box thead th { position: sticky; top: 0; z-index: 2; background: #f4f6f9; border-top: 0; box-shadow: inset 0 -2px 0 #dee2e6; }
+        .data-table-box tbody td:first-child, .data-table-box thead th:first-child { position: sticky; left: 0; box-shadow: inset -1px 0 0 #dee2e6; }
+        .data-table-box thead th:first-child { z-index: 3; }
+        .data-table-box tbody td:first-child { z-index: 1; background: #fff; }
+        .data-table-box tbody tr:nth-of-type(odd) td:first-child { background: #f2f2f2; }
+    </style>
+{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <div class="card-header">
+            <form method="get" class="form-inline">
+                <label class="mr-2 small text-muted" for="date_from">{% translate 'From' %}</label>
+                <input type="date" id="date_from" name="date_from" class="form-control form-control-sm mr-3" value="{{ filters.date_from|date:'Y-m-d' }}">
+                <label class="mr-2 small text-muted" for="date_to">{% translate 'To' %}</label>
+                <input type="date" id="date_to" name="date_to" class="form-control form-control-sm mr-3" value="{{ filters.date_to|date:'Y-m-d' }}">
+                <span class="mr-3">{% include 'datahub/_unit_filter.html' with selected=filters.unit_id %}</span>
+                <button type="submit" class="btn btn-sm btn-primary mr-2"><i class="fas fa-filter mr-1"></i>{% translate 'Filter' %}</button>
+                <a href="{% url 'datahub:table' table.slug %}" class="btn btn-sm btn-default mr-auto">{% translate 'Clear' %}</a>
+                <span class="text-muted small mr-3">{{ page.paginator.count }} {% translate 'rows' %}</span>
+                <a class="btn btn-sm btn-outline-secondary mr-1" href="{% url 'datahub:table_export' table.slug 'csv' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download mr-1"></i>CSV</a>
+                <a class="btn btn-sm btn-outline-success" href="{% url 'datahub:table_export' table.slug 'xlsx' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download mr-1"></i>Excel</a>
+            </form>
+            {% if can_delete %}
+                {# Administrators only. Nothing is deleted here: the next page shows what would go and asks for a reason. #}
+                <form method="post" id="delete-form" class="form-inline mt-2" action="{% url 'datahub:table_delete' table.slug %}{% if query %}?{{ query }}{% endif %}">
+                    {% csrf_token %}
+                    <button type="submit" name="which" value="selected" class="btn btn-sm btn-outline-danger mr-2" id="delete-selected" disabled>
+                        <i class="fas fa-trash-alt mr-1"></i>{% translate 'Delete the ticked rows' %}
+                    </button>
+                    {% if page.paginator.count %}
+                        <button type="submit" name="which" value="all" class="btn btn-sm btn-outline-danger">
+                            <i class="fas fa-trash-alt mr-1"></i>{% blocktranslate with n=page.paginator.count %}Delete all {{ n }} rows of this list{% endblocktranslate %}
+                        </button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        </div>
+        {# The table scrolls inside this box, sized to the window: the column names, the first column and both scroll bars stay on screen (Brice, 22 Dec 2026). #}
+        <div class="card-body p-0 data-table-box" id="data-table-box">
+            <table class="table table-striped table-sm text-nowrap mb-0" style="font-size: .85rem;">
+                <thead>
+                <tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr>
+                </thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>{% for cell in row.cells %}<td>{% if forloop.first and can_delete %}<input type="checkbox" name="ids" value="{{ row.pk }}" form="delete-form" class="mr-2 row-tick" aria-label="{% translate 'Tick this row' %}">{% endif %}{{ cell }}</td>{% endfor %}</tr>
+                {% empty %}
+                    <tr><td colspan="{{ columns|length }}" class="text-muted">{% translate 'No row for these filters.' %}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if page.paginator.num_pages > 1 %}
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <span class="text-muted small">{% translate 'Page' %} {{ page.number }} / {{ page.paginator.num_pages }}</span>
+                <div>
+                    {% if page.has_previous %}
+                        <a class="btn btn-sm btn-default" href="?{% if query %}{{ query }}&{% endif %}page={{ page.previous_page_number }}">‹ {% translate 'Previous' %}</a>
+                    {% endif %}
+                    {% if page.has_next %}
+                        <a class="btn btn-sm btn-default" href="?{% if query %}{{ query }}&{% endif %}page={{ page.next_page_number }}">{% translate 'Next' %} ›</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    {% if table.group == 'forms' %}
+        <p class="text-muted small">{% translate 'Open a row to correct an answer. Every correction is kept in the table "Corrections".' %}</p>
+    {% endif %}
+    <details class="text-muted small mb-3">
+        <summary>{% translate 'Read this table from Power BI or another reporting tool' %}</summary>
+        <p class="mt-2 mb-1">{% translate 'Address of this table (CSV, with the filters as on this page: date_from, date_to, unit):' %}</p>
+        <pre class="mb-2">{{ api_url }}</pre>
+        <p class="mb-1">{% translate 'It needs an API token, sent as "Authorization: Bearer" followed by the token. An administrator creates the token in the Django admin (API tokens) for one user account: the tool then reads the rows that account sees. In Power BI: Get data, Blank query, Advanced editor:' %}</p>
+        <pre class="mb-2">let
+    Source = Csv.Document(
+        Web.Contents("{{ api_url }}", [Headers = [Authorization = "Bearer MIS-xxxxxxxx.xxxxxxxx"]]),
+        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+    Rows = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+in
+    Rows</pre>
+        <p class="mb-0">{% translate 'These rows hold names of agents, phone identifiers and GPS positions. A report shown to the public should use totals, not the rows.' %}</p>
+    </details>
+{% endblock %}
+
+{% block extrajs %}
+    <script>
+        (function () {
+            var box = document.getElementById('data-table-box');
+            function fit() {
+                var card = box.closest('.card');
+                var below = card.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
+                var room = window.innerHeight - box.getBoundingClientRect().top - below - 24;
+                box.style.maxHeight = Math.max(room, 240) + 'px';
+            }
+            fit();
+            window.addEventListener('resize', fit);
+            var button = document.getElementById('delete-selected');
+            if (button) {
+                var ticks = document.querySelectorAll('.row-tick');
+                var refresh = function () {
+                    button.disabled = !Array.prototype.some.call(ticks, function (tick) { return tick.checked; });
+                };
+                Array.prototype.forEach.call(ticks, function (tick) { tick.addEventListener('change', refresh); });
+                refresh();
+            }
+        })();
+    </script>
+{% endblock %}

@@ -35,10 +35,14 @@ class UserSerializer(serializers.ModelSerializer):
 
 class UserSummarySerializer(serializers.ModelSerializer):
     id = serializers.CharField(read_only=True)
+    # Where they work and who supervises them: shown on visits waiting for validation when the
+    # departmental or national level reads the queue.
+    commune = serializers.CharField(source="commune.name", default=None, read_only=True)
+    supervisor = serializers.CharField(source="supervisor.full_name", default=None, read_only=True)
 
     class Meta:
         model = User
-        fields = ("id", "full_name", "role", "device_class")
+        fields = ("id", "full_name", "role", "device_class", "commune", "supervisor")
 
 
 class EmailOrUsernameTokenSerializer(TokenObtainPairSerializer):

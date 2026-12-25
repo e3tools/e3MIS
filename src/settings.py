@@ -35,8 +35,20 @@ env.read_env()
 
 # Everything environment-specific comes from the environment (or .env, see .env.example).
 # The same code runs the production server and the Vercel demo.
+#
+# Production (VM): the real values live in the .env next to docker-compose.yaml on the VM and reach
+# the container through `env_file`. Nothing secret is ever written in this file.
+# Local: `docker compose up` (docker-compose.yml) already sets dev values, see DEPLOYMENT.md.
+# From a venv: `cp .env.example .env` (and install GDAL, see DEPLOYMENT.md).
+
+# SECURITY WARNING: keep the secret key used in production secret! Changing it in production
+# invalidates every issued MIS API token (see API_KEY_CONFIG).
 SECRET_KEY = env('SECRET_KEY')
+
+# SECURITY WARNING: don't run with debug turned on in production! Defaults to False when unset.
 DEBUG = env('DEBUG')
+
+# Comma-separated lists in the environment, e.g. ALLOWED_HOSTS=mis.example.org,192.0.2.10
 ALLOWED_HOSTS = env('ALLOWED_HOSTS')
 CSRF_TRUSTED_ORIGINS = env('CSRF_TRUSTED_ORIGINS')
 
@@ -70,6 +82,9 @@ INSTALLED_APPS = [
     'fieldmonitoring.review',
     'fieldmonitoring.compliance',
     'fieldmonitoring.warning',
+    'events',
+    # Data tables, corrections trace and the MIS dashboard.
+    'datahub',
     # CDD cycle (phases → activities → tasks, forms as evidence); off unless ProgrammeConfig.cdd_enabled.
     'cdd',
 ]
@@ -98,6 +113,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'fieldmonitoring.core.middleware.ApiNoStoreMiddleware',
 ]
 
 ROOT_URLCONF = 'src.urls'
@@ -153,6 +169,10 @@ SPECTACULAR_SETTINGS = {
 }
 
 CORS_ALLOWED_ORIGINS = env('CORS_ALLOWED_ORIGINS')
+# The apps ask proxies not to answer from a cache (Cache-Control / Pragma request headers).
+from corsheaders.defaults import default_headers  # noqa: E402
+
+CORS_ALLOW_HEADERS = (*default_headers, 'cache-control', 'pragma')
 
 API_KEY_CONFIG = {
     # Changing SECRET_KEY invalidates every issued API token.
@@ -166,6 +186,11 @@ API_KEY_CONFIG = {
 
 # Postgres with PostGIS everywhere (field visits need geographic queries). Local default is the
 # docker-compose database. A plain postgres:// URL (e.g. Neon) is switched to the PostGIS engine.
+#
+# Production: DATABASE_URL comes from the VM's .env (postgres://...@db:5432/smp).
+# Local: without DATABASE_URL, the default below points at the docker-compose PostGIS on port 5434.
+# SQLite is no longer an option: the field monitoring models need a spatial database, and the
+# engine is forced to PostGIS right below.
 DATABASES = {
     'default': env.db('DATABASE_URL', default='postgis://mis:mis@localhost:5434/mis'),
 }
@@ -227,8 +252,12 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.2/howto/static-files/
 
 STATIC_URL = '/static/'
+# collectstatic writes here; in production this folder is the `static-content` volume that nginx
+# serves under /static/ (run.sh serve runs collectstatic on every start).
 STATIC_ROOT = BASE_DIR / 'collected_static'
 MEDIA_URL = '/media/'
+# In production MEDIA_ROOT must sit on a persistent volume shared with nginx, otherwise uploads are
+# lost each time the container is recreated (see deploy/docker-compose.yaml).
 MEDIA_ROOT = env('MEDIA_ROOT', default=str(BASE_DIR / 'media'))
 
 # Uploaded files (visit photos, form attachments): local disk by default (government server);
@@ -252,6 +281,7 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
@@ -263,9 +293,14 @@ AUTH_USER_MODEL = 'authorization.CustomUser'
 
 LOGIN_URL = '/'
 
+# Fonts of the PDF exports (event attendance lists).
+PDF_FONT_DIR = env('PDF_FONT_DIR', default='/usr/share/fonts/truetype/dejavu')
+
 # Mapbox
 MAPBOX_ACCESS_TOKEN = env('MAPBOX_ACCESS_TOKEN', default='')
 
+# Production: HTTPS ends at the agency's proxy in front of the VM; nginx on the VM receives plain HTTP
+# and forwards X-Forwarded-Proto so Django knows the browser used HTTPS (see deploy/nginx/nginx.conf).
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True

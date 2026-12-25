@@ -24,16 +24,28 @@ class CheckInSerializer(serializers.Serializer):
     """No timestamp field: checked_in_at is set by the server (non-negotiable 2).
     Unknown fields, including any client-supplied checked_in_at, are ignored."""
 
-    worksite_id = serializers.UUIDField()
+    worksite_id = serializers.UUIDField(required=False, allow_null=True)
+    # A site the phone has just identified with form 1 and may have recorded offline (Brice, 5 Nov
+    # 2026): the record's client uuid stands for the worksite the server creates from it.
+    record_client_uuid = serializers.UUIDField(required=False, allow_null=True)
     lat = serializers.FloatField(required=False, allow_null=True, min_value=-90, max_value=90)
     lng = serializers.FloatField(required=False, allow_null=True, min_value=-180, max_value=180)
     accuracy_m = serializers.FloatField(required=False, allow_null=True, min_value=0)
     capture_token = serializers.UUIDField()
+    # The agent's selfie on the site (second arrival photo); older builds do not send it.
+    selfie_capture_token = serializers.UUIDField(required=False, allow_null=True)
     is_mock_location = serializers.BooleanField(default=False)
     idempotency_key = serializers.CharField(max_length=64)
+    # The phone's identifier for this app (builds from 25); information for the reviewer only.
+    device_id = serializers.CharField(required=False, allow_blank=True, allow_null=True, max_length=64)
     # Metadata only (Story 2.7): when the client captured a queued submission.
     client_captured_at = serializers.DateTimeField(required=False, allow_null=True)
     clock = ClockEvidenceSerializer(required=False, allow_null=True)
+
+    def validate(self, attrs):
+        if not attrs.get("worksite_id") and not attrs.get("record_client_uuid"):
+            raise serializers.ValidationError({"worksite_id": "This field is required."})
+        return attrs
 
 
 class CheckOutSerializer(serializers.Serializer):
@@ -69,6 +81,10 @@ class VisitStatusSerializer(serializers.ModelSerializer):
         description = (attrs.get("issue_description") or "").strip()
         attrs["issue_description"] = description if attrs["issue_reported"] and description else None
         return attrs
+
+
+class CancelSerializer(serializers.Serializer):
+    note = serializers.CharField(max_length=2000)
 
 
 class ReasonSerializer(serializers.Serializer):
@@ -119,6 +135,7 @@ class VisitSerializer(serializers.ModelSerializer):
     checkin = serializers.SerializerMethodField()
     checkout = serializers.SerializerMethodField()
     has_photo = serializers.SerializerMethodField()
+    has_selfie = serializers.SerializerMethodField()
     awaiting_review = serializers.BooleanField(read_only=True)
     needs_reason = serializers.SerializerMethodField()
     resolved_by = serializers.CharField(source="resolved_by.full_name", default=None)
@@ -131,11 +148,11 @@ class VisitSerializer(serializers.ModelSerializer):
         fields = (
             "id", "user", "worksite", "state", "unverified_reason", "checked_in_at",
             "checked_out_at", "time_on_site_s", "checkin", "checkout", "is_mock_location",
-            "has_photo", "auto_closed", "status", "flags", "field_reason_code", "field_reason",
+            "has_photo", "has_selfie", "auto_closed", "status", "flags", "field_reason_code", "field_reason",
             "field_reason_at", "awaiting_review", "needs_reason", "resolved_by", "resolved_at",
             "resolution_note", "client_captured_at", "queued_submission", "short_visit",
             "checkin_received_at", "checkout_received_at", "checkin_time_source", "checkout_time_source",
-            "forms",
+            "forms", "cancelled_at", "cancel_note", "device_id",
         )
 
     def get_checkin(self, obj) -> dict:
@@ -150,6 +167,9 @@ class VisitSerializer(serializers.ModelSerializer):
 
     def get_has_photo(self, obj) -> bool:
         return obj.photo_id is not None
+
+    def get_has_selfie(self, obj) -> bool:
+        return obj.selfie_id is not None
 
     def get_needs_reason(self, obj) -> bool:
         return obj.awaiting_review and obj.field_reason_code is None

@@ -1,4 +1,4 @@
-{% load static i18n cdd_tags %}
+{% load static i18n datahub_tags cdd_tags %}
 
 
 <!-- Main Sidebar Container -->
@@ -67,6 +67,24 @@
 {#                        <p>{% translate "Contractors" %}</p>#}
 {#                    </a>#}
 {#                </li>#}
+                {% if user|can_manage_data %}
+                <li class="nav-item">
+                    <a href="{% url 'datahub:dashboard' %}"
+                       class="nav-link {% if url_name == 'dashboard' %}active{% endif %}">
+                        <i class="nav-icon fas fa-chart-bar"></i>
+                        <p>{% translate "Dashboard" %}</p>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'datahub:table_list' %}"
+                       class="nav-link {% if url_name == 'table_list' or url_name == 'table' %}active{% endif %}">
+                        <i class="nav-icon fas fa-table"></i>
+                        <p>{% translate "Data" %}</p>
+                    </a>
+                </li>
+                {% endif %}
+                {# Form design and the user pages are for the MIS desktop staff; data roles from the field see the data only. #}
+                {% if user|is_desktop_staff %}
                 <li class="nav-item">
                     <a href="{% url 'trackableobjects:trackable_object_list' %}"
                        class="nav-link {% if url_name == 'trackable_object_list' %}active{% endif %}">
@@ -116,7 +134,8 @@
                         </ul>
                     </li>
                 {% endif %}
-                {% if user.is_staff %}
+                {% endif %}
+                {% if user.is_staff and user|is_desktop_staff %}
                     <li class="nav-item {% if url_name == 'field_agent_list' or url_name == 'group_list' %}menu-open{% endif %}">
                         <a href="#" class="nav-link">
                             <i class="nav-icon fas fa-users-cog"></i>
@@ -167,6 +186,15 @@
                             </li>
                         </ul>
                     </li>
+                    {% if request.user.is_staff %}
+                    <li class="nav-item">
+                        <a href="{% url 'events:list' %}"
+                           class="nav-link {% if request.resolver_match.app_name == 'events' %}active{% endif %}">
+                            <i class="nav-icon fas fa-calendar-check"></i>
+                            <p>{% translate "Events" %}</p>
+                        </a>
+                    </li>
+                    {% endif %}
                     <li class="nav-item">
                         <a href="{% url 'authorization:app_settings' %}"
                            class="nav-link {% if url_name == 'app_settings' %}active{% endif %}">

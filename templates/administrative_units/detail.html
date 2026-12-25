@@ -16,7 +16,7 @@
                             <button type="button" class="btn btn-sm btn-primary edit-unit-modal-show"
                                     data-id="{{ administrative_unit.id }}"
                                     data-name="{{ administrative_unit.name }}">
-                                <i class="fas fa-pencil-alt"></i> {% translate 'Edit Name' %}
+                                <i class="fas fa-pencil-alt"></i> {% translate 'Edit name, zone, population' %}
                             </button>
                             <button type="button" class="btn btn-sm btn-danger delete-unit-btn"
                                     data-id="{{ administrative_unit.id }}"
@@ -47,6 +47,17 @@
                             <dt class="col-sm-3">{% translate 'Hierarchy' %}</dt>
                             <dd class="col-sm-9">{{ administrative_unit.hierarchy_name }}</dd>
 
+                            {% if administrative_unit.zone %}
+                                <dt class="col-sm-3">{% translate 'Zone' %}</dt>
+                                <dd class="col-sm-9">{{ administrative_unit.get_zone_display }}</dd>
+                            {% endif %}
+
+                            <dt class="col-sm-3">{% translate 'Male population' %}</dt>
+                            <dd class="col-sm-9">{{ administrative_unit.population_male|default_if_none:"—" }}</dd>
+
+                            <dt class="col-sm-3">{% translate 'Female population' %}</dt>
+                            <dd class="col-sm-9">{{ administrative_unit.population_female|default_if_none:"—" }}</dd>
+
                             <dt class="col-sm-3">{% translate 'Children Count' %}</dt>
                             <dd class="col-sm-9">
                                 <span class="badge badge-info">{{ children|length }}</span>
@@ -75,6 +86,10 @@
                             <button type="button" class="btn btn-sm btn-success add-root-modal-show">
                                 <i class="fas fa-plus"></i> {% translate 'Add Root Unit' %}
                             </button>
+                            {% if request.user.is_staff %}
+                                <a class="btn btn-sm btn-outline-primary ml-1" href="{% url 'administrativelevels:administrative_unit_import' %}"
+                                ><i class="fas fa-file-excel"></i> {% translate 'Import from Excel' %}</a>
+                            {% endif %}
                         {% elif not is_root_view %}
                             <span class="text-muted">
                                 <i class="fas fa-info-circle"></i> {% translate 'No child levels available' %}
@@ -167,7 +182,7 @@
             <div class="modal-content">
                 <form action="{% url 'administrativelevels:administrative_unit_detail' administrative_unit.id %}" method="post" id="editUnitForm">
                     <div class="modal-header">
-                        <h5 class="modal-title">{% translate 'Edit Unit Name' %}</h5>
+                        <h5 class="modal-title">{% translate 'Edit the unit' %}</h5>
                         <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
                             <span aria-hidden="true">&times;</span>
                         </button>
@@ -179,6 +194,8 @@
                         <div class="form-group">
                             {% bootstrap_field edit_form.name %}
                             {% bootstrap_field edit_form.zone %}
+                            {% bootstrap_field edit_form.population_male %}
+                            {% bootstrap_field edit_form.population_female %}
                         </div>
                     </div>
                     <div class="modal-footer">
