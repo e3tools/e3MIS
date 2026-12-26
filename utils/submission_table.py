@@ -113,8 +113,8 @@ def format_cell(field, value, admin_lookup, object_lookup, submission, as_text=F
         attachment = _find_attachment(submission, field['name'])
         if attachment and attachment.file:
             if as_text:
-                return attachment.file.url
-            return format_html('<a href="{}" target="_blank">{}</a>', attachment.file.url, _('View'))
+                return attachment.view_url
+            return format_html('<a href="{}" target="_blank">{}</a>', attachment.view_url, _('View'))
         return empty
 
     if value is None or value == '':

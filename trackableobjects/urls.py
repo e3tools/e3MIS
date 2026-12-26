@@ -20,6 +20,7 @@ from trackableobjects.infrastructure.views.relationship_object_detail_partial_vi
     RelationshipObjectDetailPartialView
 from trackableobjects.infrastructure.views.relationship_event_detail_partial_view import \
     RelationshipEventDetailPartialView
+from trackableobjects.infrastructure.views.attachment_view import AttachmentFileView
 from trackableobjects.infrastructure.views.submission_export_views import (
     TrackableObjectInstancesExportView,
     FollowUpEventResponsesExportView,
@@ -52,6 +53,7 @@ urlpatterns = [
     path('<int:pk>/edit/', TrackableObjectEditView.as_view(), name='trackable_object_edit'),
     path('<int:pk>/delete/', TrackableObjectDeleteView.as_view(), name='trackable_object_delete'),
     path('response/<int:pk>/', TrackableObjectInstanceDetailView.as_view(), name='trackable_object_instance_detail'),
+    path('attachments/<int:pk>/', AttachmentFileView.as_view(), name='attachment_file'),
     path('response/<int:pk>/reopen/', TrackableObjectInstanceReopenView.as_view(),
          name='trackable_object_instance_reopen'),
     path('<int:pk>/instances/export/<str:fmt>/', TrackableObjectInstancesExportView.as_view(),

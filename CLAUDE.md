@@ -194,6 +194,10 @@ Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `
   token's user's scope. Same columns and filters as the page (`date_from`, `date_to`, `unit`);
   column names follow the language in the URL. Each table page shows its address and a Power BI
   query.
+- **File answers** (photos, documents): link them with `Attachment.view_url`
+  (`trackableobjects:attachment_file`, same access and scope as the data pages), never with
+  `attachment.file.url`: the demo's private blob store has no public address and the page answers
+  500 (Brice, 26 Dec 2026).
 - `datahub/stats.py`: one function per dashboard block (sub-projects by stage and sector, forms
   received, check-ins week/month, waiting for validation by commune with the SC's name and the
   oldest wait, agents, sites). Information only: no action on that page (non-negotiable 5).
