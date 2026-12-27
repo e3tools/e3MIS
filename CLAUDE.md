@@ -180,7 +180,8 @@ Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `
 - **Deleting rows** (`datahub/deletion.py`, Brice 24 Dec 2026, to clear test data): on the form
   tables and the check-ins only, for administrators (`deletion.can_delete` = the rule of
   `IsAdminMemberMixin`: superuser or group `Admin`, desktop), inside their scope and the page's
-  filters. Two POST steps on `tables/<slug>/delete/`: the first shows `plan()` (a sub-project takes
+  filters. One button, "Delete the ticked rows", and a select-all box in the header (Brice, 27 Dec
+  2026); with several pages, a link then extends the choice to the whole list (`which=all`). Two POST steps on `tables/<slug>/delete/`: the first shows `plan()` (a sub-project takes
   its follow-up forms, its site, the check-ins there and their photos; a follow-up form or a
   check-in goes alone), the second needs a reason, and the typed number of rows when deleting the
   whole list. `execute()` writes a `DeletionLog` in the same transaction with a copy of every

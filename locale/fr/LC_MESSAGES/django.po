@@ -1902,9 +1902,26 @@ msgid "Delete the ticked rows"
 msgstr "Supprimer les lignes cochées"
 
 #: datahub
+msgid "Select all"
+msgstr "Tout sélectionner"
+
+#: datahub
+msgid "rows ticked"
+msgstr "ligne(s) cochée(s)"
+
+#: datahub
 #, python-format
-msgid "Delete all %(n)s rows of this list"
-msgstr "Supprimer les %(n)s lignes de cette liste"
+msgid "Select all %(n)s rows of this list"
+msgstr "Sélectionner les %(n)s lignes de cette liste"
+
+#: datahub
+#, python-format
+msgid "All %(n)s rows of this list are selected."
+msgstr "Les %(n)s lignes de cette liste sont sélectionnées."
+
+#: datahub
+msgid "Keep only the rows of this page"
+msgstr "Garder seulement les lignes de cette page"
 
 #: datahub
 msgid "Tick this row"
