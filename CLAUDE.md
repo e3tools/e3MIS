@@ -204,6 +204,15 @@ Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `
   oldest wait, agents, sites). Information only: no action on that page (non-negotiable 5).
   "Sector" reads the answer named `secteur` (or `sector`).
 
+## Planned: Material Design migration (not started)
+
+`docs/MATERIAL_DESIGN_PLAN.html` is the plan to move the field app, the supervision dashboard and
+the MIS to Material 3 Expressive (written 28 Dec 2026; five phases: foundations, app, dashboard,
+MIS, CDD screens + materials). **Future work: not started and not scheduled.** Until the lead
+developer starts it, keep the MIS on AdminLTE 3 / Bootstrap 4 and do not restyle templates during
+other work. For the MIS it replaces the earlier idea of moving to AdminLTE 4 (do not do both).
+Look only: no flow, rule, API or model change.
+
 ## Domain model
 
 | App | Models |

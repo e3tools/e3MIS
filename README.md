@@ -21,3 +21,6 @@ GeoDjango loads it at start-up, pip cannot provide it), `cp .env.example .env`, 
 Demo data: `manage.py seed_demo`, `seed_demo_forms`, `seed_suivi_chantier` (COSO sub-project forms).
 Read `CLAUDE.md` before changing code (architecture, rules, deployments, gotchas); the workspace
 `../PROGRESS.md` has the current state and `../MERGE_PLAN.md` the merge decisions.
+
+Planned, not started: `docs/MATERIAL_DESIGN_PLAN.html`, the plan to move the app, the dashboard and the
+MIS to Material Design (future work, not scheduled).
