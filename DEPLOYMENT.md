@@ -60,8 +60,8 @@ SQLite n'est plus possible (depuis le passage à PostGIS, 30 sept. 2026).
 ### 1.4 Construire et publier l'image
 
 ```bash
-docker build -t cosobenin/smp-app:v2.3.6 .
-docker push cosobenin/smp-app:v2.3.6
+docker build -t cosobenin/smp-app:v2.3.7 .
+docker push cosobenin/smp-app:v2.3.7
 # image de la base (Postgres 17 bookworm + PostGIS), seulement si deploy/db/Dockerfile a changé
 docker build -t cosobenin/smp-db:17-postgis3 deploy/db
 docker push cosobenin/smp-db:17-postgis3
