@@ -8,7 +8,8 @@ class CustomUserAdmin(UserAdmin):
     model = CustomUser
     list_display = ('email', 'full_name', 'role', 'commune', 'supervisor', 'is_active', 'is_field_agent')
     list_filter = ('role', 'is_staff', 'is_superuser', 'is_field_agent')
-    autocomplete_fields = ('supervisor',)
+    # Searched, not listed: a select with every unit made this page time out in production.
+    autocomplete_fields = ('supervisor', 'commune', 'region', 'administrative_units')
     fieldsets = (
         (None, {'fields': ('email', 'password', 'full_name', 'first_name', 'last_name', 'phone_number')}),
         ('Field monitoring',
