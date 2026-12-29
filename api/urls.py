@@ -8,6 +8,8 @@ from drf_yasg import openapi
 from trackableobjects.api.routers import router as trackable_object_router
 from authorization.api.routers import router as authorization_router
 
+from datahub.api import DataTableCsvView, DataTableListView, DataTableView
+
 from .views import TokenViewSet
 
 router = routers.SimpleRouter()
@@ -46,4 +48,8 @@ urlpatterns = [
     path('swagger<format>/', schema_view.without_ui(cache_timeout=0), name='schema-json'),
     path('swagger/', schema_view.with_ui('swagger', cache_timeout=0), name='schema-swagger-ui'),
     path('redoc/', schema_view.with_ui('redoc', cache_timeout=0), name='schema-redoc'),
+    # The data tables for reporting tools (Power BI): see datahub/api.py.
+    path('data/tables/', DataTableListView.as_view(), name='api_data_tables'),
+    path('data/tables/<slug:slug>/', DataTableView.as_view(), name='api_data_table'),
+    path('data/tables/<slug:slug>/csv/', DataTableCsvView.as_view(), name='api_data_table_csv'),
 ] + trackable_object_router.urls + authorization_router.urls

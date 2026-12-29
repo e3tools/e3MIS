@@ -35,16 +35,34 @@
                 <a class="btn btn-sm btn-outline-secondary mr-1" href="{% url 'datahub:table_export' table.slug 'csv' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download mr-1"></i>CSV</a>
                 <a class="btn btn-sm btn-outline-success" href="{% url 'datahub:table_export' table.slug 'xlsx' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download mr-1"></i>Excel</a>
             </form>
+            {% if can_delete %}
+                {# Administrators only. Nothing is deleted here: the next page shows what would go and asks for a reason. #}
+                <form method="post" id="delete-form" class="form-inline mt-2" action="{% url 'datahub:table_delete' table.slug %}{% if query %}?{{ query }}{% endif %}">
+                    {% csrf_token %}
+                    {# One button (Brice, 27 Dec 2026). "which" becomes "all" only when the user chose every row of the list below. #}
+                    <input type="hidden" name="which" value="selected" id="delete-which">
+                    <button type="submit" class="btn btn-sm btn-outline-danger mr-3" id="delete-selected" disabled>
+                        <i class="fas fa-trash-alt mr-1"></i>{% translate 'Delete the ticked rows' %}
+                    </button>
+                    <span class="small text-muted" id="tick-count" data-total="{{ page.paginator.count }}"
+                          data-some="{% translate 'rows ticked' %}"
+                          data-all="{% blocktranslate with n=page.paginator.count %}All {{ n }} rows of this list are selected.{% endblocktranslate %}"></span>
+                    {% if page.paginator.num_pages > 1 %}
+                        <button type="button" class="btn btn-sm btn-link d-none" id="tick-whole-list">{% blocktranslate with n=page.paginator.count %}Select all {{ n }} rows of this list{% endblocktranslate %}</button>
+                        <button type="button" class="btn btn-sm btn-link d-none" id="tick-page-only">{% translate 'Keep only the rows of this page' %}</button>
+                    {% endif %}
+                </form>
+            {% endif %}
         </div>
         {# The table scrolls inside this box, sized to the window: the column names, the first column and both scroll bars stay on screen (Brice, 22 Dec 2026). #}
         <div class="card-body p-0 data-table-box" id="data-table-box">
             <table class="table table-striped table-sm text-nowrap mb-0" style="font-size: .85rem;">
                 <thead>
-                <tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr>
+                <tr>{% for column in columns %}<th>{% if forloop.first and can_delete and rows %}<input type="checkbox" id="tick-all" class="mr-2" title="{% translate 'Select all' %}" aria-label="{% translate 'Select all' %}">{% endif %}{{ column }}</th>{% endfor %}</tr>
                 </thead>
                 <tbody>
                 {% for row in rows %}
-                    <tr>{% for cell in row.cells %}<td>{{ cell }}</td>{% endfor %}</tr>
+                    <tr>{% for cell in row.cells %}<td>{% if forloop.first and can_delete %}<input type="checkbox" name="ids" value="{{ row.pk }}" form="delete-form" class="mr-2 row-tick" aria-label="{% translate 'Tick this row' %}">{% endif %}{{ cell }}</td>{% endfor %}</tr>
                 {% empty %}
                     <tr><td colspan="{{ columns|length }}" class="text-muted">{% translate 'No row for these filters.' %}</td></tr>
                 {% endfor %}
@@ -68,6 +86,20 @@
     {% if table.group == 'forms' %}
         <p class="text-muted small">{% translate 'Open a row to correct an answer. Every correction is kept in the table "Corrections".' %}</p>
     {% endif %}
+    <details class="text-muted small mb-3">
+        <summary>{% translate 'Read this table from Power BI or another reporting tool' %}</summary>
+        <p class="mt-2 mb-1">{% translate 'Address of this table (CSV, with the filters as on this page: date_from, date_to, unit):' %}</p>
+        <pre class="mb-2">{{ api_url }}</pre>
+        <p class="mb-1">{% translate 'It needs an API token, sent as "Authorization: Bearer" followed by the token. An administrator creates the token in the Django admin (API tokens) for one user account: the tool then reads the rows that account sees. In Power BI: Get data, Blank query, Advanced editor:' %}</p>
+        <pre class="mb-2">let
+    Source = Csv.Document(
+        Web.Contents("{{ api_url }}", [Headers = [Authorization = "Bearer MIS-xxxxxxxx.xxxxxxxx"]]),
+        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+    Rows = Table.PromoteHeaders(Source, [PromoteAllScalars = true])
+in
+    Rows</pre>
+        <p class="mb-0">{% translate 'These rows hold names of agents, phone identifiers and GPS positions. A report shown to the public should use totals, not the rows.' %}</p>
+    </details>
 {% endblock %}
 
 {% block extrajs %}
@@ -82,6 +114,38 @@
             }
             fit();
             window.addEventListener('resize', fit);
+            var button = document.getElementById('delete-selected');
+            if (button) {
+                var ticks = Array.prototype.slice.call(document.querySelectorAll('.row-tick'));
+                var all = document.getElementById('tick-all');
+                var which = document.getElementById('delete-which');
+                var count = document.getElementById('tick-count');
+                var whole = document.getElementById('tick-whole-list');
+                var pageOnly = document.getElementById('tick-page-only');
+                var show = function (element, on) { if (element) { element.classList.toggle('d-none', !on); } };
+                var refresh = function () {
+                    var ticked = ticks.filter(function (tick) { return tick.checked; }).length;
+                    var full = ticks.length > 0 && ticked === ticks.length;
+                    // Any row unticked: back to the ticked rows only.
+                    if (!full) { which.value = 'selected'; }
+                    var everything = which.value === 'all';
+                    button.disabled = ticked === 0;
+                    if (all) { all.checked = full; all.indeterminate = ticked > 0 && !full; }
+                    count.textContent = everything ? count.dataset.all : (ticked ? ticked + ' ' + count.dataset.some : '');
+                    show(whole, full && !everything);
+                    show(pageOnly, everything);
+                };
+                ticks.forEach(function (tick) { tick.addEventListener('change', refresh); });
+                if (all) {
+                    all.addEventListener('change', function () {
+                        ticks.forEach(function (tick) { tick.checked = all.checked; });
+                        refresh();
+                    });
+                }
+                if (whole) { whole.addEventListener('click', function () { which.value = 'all'; refresh(); }); }
+                if (pageOnly) { pageOnly.addEventListener('click', function () { which.value = 'selected'; refresh(); }); }
+                refresh();
+            }
         })();
     </script>
 {% endblock %}

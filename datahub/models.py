@@ -40,3 +40,28 @@ class AnswerEdit(models.Model):
     @property
     def target(self):
         return self.record if self.record_id else self.response
+
+
+class DeletionLog(models.Model):
+    """Rows deleted from a data table by an administrator (Brice, 24 Dec 2026: clear the test data
+    before real data comes in). One row per deletion: who, when, why, which table and filters, how
+    many rows, what went with them, and a copy of everything deleted (``copy``: one block per table,
+    with the columns of that table's page). Photos and attached files are not kept.
+    Never updated or deleted by the application."""
+
+    table_slug = models.CharField(max_length=64)
+    table_title = models.CharField(max_length=255)
+    filters = models.JSONField(default=dict, blank=True)
+    row_count = models.PositiveIntegerField()
+    also_deleted = models.JSONField(default=dict, blank=True)
+    reason = models.TextField()
+    copy = models.JSONField(default=list, blank=True)
+    deleted_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    # Kept as text too: the trace must survive the account.
+    deleted_by_name = models.CharField(max_length=255, blank=True)
+    deleted_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["-deleted_at", "-id"]

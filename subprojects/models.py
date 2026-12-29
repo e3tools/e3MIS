@@ -210,6 +210,14 @@ class Attachment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @property
+    def view_url(self):
+        """Where the MIS shows this file: the checked view, never the storage's own address
+        (a private store has none)."""
+        from django.urls import reverse
+
+        return reverse("trackableobjects:attachment_file", kwargs={"pk": self.pk})
+
 
 class DisplayFieldSetting(models.Model):
     field_name = models.CharField(max_length=100, unique=True)
