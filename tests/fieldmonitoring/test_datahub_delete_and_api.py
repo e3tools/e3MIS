@@ -69,6 +69,9 @@ def test_only_administrators_see_the_delete_buttons_and_may_delete(boss, staff, 
     slug = f"record-{forms[0].pk}"
     page = web(boss).get(reverse("datahub:table", kwargs={"slug": slug})).content.decode()
     assert 'id="delete-form"' in page and 'name="ids"' in page
+    # Brice, 27 Dec 2026: one delete button, and a box that ticks every row.
+    assert page.count('btn-outline-danger') == 1
+    assert 'id="tick-all"' in page and 'value="all"' not in page
     for user in (staff, regional):
         client = web(user)
         assert 'id="delete-form"' not in client.get(reverse("datahub:table", kwargs={"slug": slug})).content.decode()

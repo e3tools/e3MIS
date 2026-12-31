@@ -39,13 +39,17 @@
                 {# Administrators only. Nothing is deleted here: the next page shows what would go and asks for a reason. #}
                 <form method="post" id="delete-form" class="form-inline mt-2" action="{% url 'datahub:table_delete' table.slug %}{% if query %}?{{ query }}{% endif %}">
                     {% csrf_token %}
-                    <button type="submit" name="which" value="selected" class="btn btn-sm btn-outline-danger mr-2" id="delete-selected" disabled>
+                    {# One button (Brice, 27 Dec 2026). "which" becomes "all" only when the user chose every row of the list below. #}
+                    <input type="hidden" name="which" value="selected" id="delete-which">
+                    <button type="submit" class="btn btn-sm btn-outline-danger mr-3" id="delete-selected" disabled>
                         <i class="fas fa-trash-alt mr-1"></i>{% translate 'Delete the ticked rows' %}
                     </button>
-                    {% if page.paginator.count %}
-                        <button type="submit" name="which" value="all" class="btn btn-sm btn-outline-danger">
-                            <i class="fas fa-trash-alt mr-1"></i>{% blocktranslate with n=page.paginator.count %}Delete all {{ n }} rows of this list{% endblocktranslate %}
-                        </button>
+                    <span class="small text-muted" id="tick-count" data-total="{{ page.paginator.count }}"
+                          data-some="{% translate 'rows ticked' %}"
+                          data-all="{% blocktranslate with n=page.paginator.count %}All {{ n }} rows of this list are selected.{% endblocktranslate %}"></span>
+                    {% if page.paginator.num_pages > 1 %}
+                        <button type="button" class="btn btn-sm btn-link d-none" id="tick-whole-list">{% blocktranslate with n=page.paginator.count %}Select all {{ n }} rows of this list{% endblocktranslate %}</button>
+                        <button type="button" class="btn btn-sm btn-link d-none" id="tick-page-only">{% translate 'Keep only the rows of this page' %}</button>
                     {% endif %}
                 </form>
             {% endif %}
@@ -54,7 +58,7 @@
         <div class="card-body p-0 data-table-box" id="data-table-box">
             <table class="table table-striped table-sm text-nowrap mb-0" style="font-size: .85rem;">
                 <thead>
-                <tr>{% for column in columns %}<th>{{ column }}</th>{% endfor %}</tr>
+                <tr>{% for column in columns %}<th>{% if forloop.first and can_delete and rows %}<input type="checkbox" id="tick-all" class="mr-2" title="{% translate 'Select all' %}" aria-label="{% translate 'Select all' %}">{% endif %}{{ column }}</th>{% endfor %}</tr>
                 </thead>
                 <tbody>
                 {% for row in rows %}
@@ -112,11 +116,34 @@ in
             window.addEventListener('resize', fit);
             var button = document.getElementById('delete-selected');
             if (button) {
-                var ticks = document.querySelectorAll('.row-tick');
+                var ticks = Array.prototype.slice.call(document.querySelectorAll('.row-tick'));
+                var all = document.getElementById('tick-all');
+                var which = document.getElementById('delete-which');
+                var count = document.getElementById('tick-count');
+                var whole = document.getElementById('tick-whole-list');
+                var pageOnly = document.getElementById('tick-page-only');
+                var show = function (element, on) { if (element) { element.classList.toggle('d-none', !on); } };
                 var refresh = function () {
-                    button.disabled = !Array.prototype.some.call(ticks, function (tick) { return tick.checked; });
+                    var ticked = ticks.filter(function (tick) { return tick.checked; }).length;
+                    var full = ticks.length > 0 && ticked === ticks.length;
+                    // Any row unticked: back to the ticked rows only.
+                    if (!full) { which.value = 'selected'; }
+                    var everything = which.value === 'all';
+                    button.disabled = ticked === 0;
+                    if (all) { all.checked = full; all.indeterminate = ticked > 0 && !full; }
+                    count.textContent = everything ? count.dataset.all : (ticked ? ticked + ' ' + count.dataset.some : '');
+                    show(whole, full && !everything);
+                    show(pageOnly, everything);
                 };
-                Array.prototype.forEach.call(ticks, function (tick) { tick.addEventListener('change', refresh); });
+                ticks.forEach(function (tick) { tick.addEventListener('change', refresh); });
+                if (all) {
+                    all.addEventListener('change', function () {
+                        ticks.forEach(function (tick) { tick.checked = all.checked; });
+                        refresh();
+                    });
+                }
+                if (whole) { whole.addEventListener('click', function () { which.value = 'all'; refresh(); }); }
+                if (pageOnly) { pageOnly.addEventListener('click', function () { which.value = 'selected'; refresh(); }); }
                 refresh();
             }
         })();

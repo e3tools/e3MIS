@@ -13,12 +13,31 @@ Two kinds of user (`authorization.CustomUser`, logs in by **email**, no username
 
 ## Branches
 
-`develop` is the integration branch (NestorBracho's work lands here). **`feature/field-monitoring`**
-(from `develop`) is where the field monitoring tool is being merged in — plan and decisions in
-`../MERGE_PLAN.md` in the local workspace. Merge `develop` into it regularly. `prod_config` = latest work + deployment
-setup (Dockerfile, `run.sh`, gunicorn, `DATABASE_URL`/`SECRET_KEY`/`ALLOWED_HOSTS` from env); it
-also comments out the `/api/v1/` router registrations, so do not merge it back into `develop`
-blindly. `main` is stale (July 2025).
+Two lines of work run in parallel (lead developer's decision, 31 Dec 2026), so the field launch is
+not disturbed by new development:
+
+| Line | Branch | What goes there | Server |
+|---|---|---|---|
+| **Launch** | `develop` | Bug fixes and improvements for the application in the field. The team's work lands here too. Production is deployed from it by the PIU team (through `mis-monitoring-prod`). | Demo: e3mis-demo. Production: government server |
+| **CDD** | `feature/cdd` | The CDD cycle module (eDCC) and everything that depends on it. | Its own demo server (to be created; never e3mis-demo) |
+
+Rules:
+- A fix for something that exists in the field goes to `develop` first, never straight to
+  `feature/cdd`.
+- After every push to `develop`, merge `develop` into `feature/cdd` (never the other way), run the
+  tests there and push. CDD must always contain every fix of `develop`.
+- `feature/cdd` is **not** merged into `develop` and not deployed to e3mis-demo or production until
+  the lead developer says so.
+- New migrations on both lines can clash: after merging `develop` into `feature/cdd`, run
+  `makemigrations --check`; if two migrations share a number, add a merge migration on `feature/cdd`
+  (never rename one that already ran on a server).
+- The app and the dashboard follow the same pattern when CDD screens start: `main` = launch,
+  `feature/cdd` = CDD, with `main` merged into `feature/cdd` after every push.
+
+`feature/field-monitoring` is the finished merge branch (equal to an older `develop`; not used for
+new work). `mis-monitoring-prod` = production branch (`develop` merged in by the PIU team).
+`prod_config` is the older production setup; do not merge it back into `develop`. `main` is stale
+(July 2025).
 
 ## Field monitoring (`fieldmonitoring/`)
 
@@ -180,7 +199,8 @@ Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `
 - **Deleting rows** (`datahub/deletion.py`, Brice 24 Dec 2026, to clear test data): on the form
   tables and the check-ins only, for administrators (`deletion.can_delete` = the rule of
   `IsAdminMemberMixin`: superuser or group `Admin`, desktop), inside their scope and the page's
-  filters. Two POST steps on `tables/<slug>/delete/`: the first shows `plan()` (a sub-project takes
+  filters. One button, "Delete the ticked rows", and a select-all box in the header (Brice, 27 Dec
+  2026); with several pages, a link then extends the choice to the whole list (`which=all`). Two POST steps on `tables/<slug>/delete/`: the first shows `plan()` (a sub-project takes
   its follow-up forms, its site, the check-ins there and their photos; a follow-up form or a
   check-in goes alone), the second needs a reason, and the typed number of rows when deleting the
   whole list. `execute()` writes a `DeletionLog` in the same transaction with a copy of every
@@ -194,6 +214,10 @@ Brice's request of 20 Nov 2026. Pages under `/fr/data/` (namespace `datahub`): `
   token's user's scope. Same columns and filters as the page (`date_from`, `date_to`, `unit`);
   column names follow the language in the URL. Each table page shows its address and a Power BI
   query.
+- **File answers** (photos, documents): link them with `Attachment.view_url`
+  (`trackableobjects:attachment_file`, same access and scope as the data pages), never with
+  `attachment.file.url`: the demo's private blob store has no public address and the page answers
+  500 (Brice, 26 Dec 2026).
 - `datahub/stats.py`: one function per dashboard block (sub-projects by stage and sector, forms
   received, check-ins week/month, waiting for validation by commune with the SC's name and the
   oldest wait, agents, sites). Information only: no action on that page (non-negotiable 5).
@@ -226,6 +250,15 @@ tables and nullable columns, so production can carry it switched off.
   `tests/fieldmonitoring/test_cdd_designer.py`.
 - `manage.py seed_cdd_cycle [--group …] [--enable]`: example five-phase cycle and its forms (meeting
   minutes, diagnosis, priorities, committee, evaluation; sub-project phase on F1–F3). Idempotent.
+
+## Planned: Material Design migration (not started)
+
+`docs/MATERIAL_DESIGN_PLAN.html` is the plan to move the field app, the supervision dashboard and
+the MIS to Material 3 Expressive (written 28 Dec 2026; five phases: foundations, app, dashboard,
+MIS, CDD screens + materials). **Future work: not started and not scheduled.** Until the lead
+developer starts it, keep the MIS on AdminLTE 3 / Bootstrap 4 and do not restyle templates during
+other work. For the MIS it replaces the earlier idea of moving to AdminLTE 4 (do not do both).
+Look only: no flow, rule, API or model change.
 
 ## Domain model
 
