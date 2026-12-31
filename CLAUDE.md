@@ -13,12 +13,31 @@ Two kinds of user (`authorization.CustomUser`, logs in by **email**, no username
 
 ## Branches
 
-`develop` is the integration branch (NestorBracho's work lands here). **`feature/field-monitoring`**
-(from `develop`) is where the field monitoring tool is being merged in — plan and decisions in
-`../MERGE_PLAN.md` in the local workspace. Merge `develop` into it regularly. `prod_config` = latest work + deployment
-setup (Dockerfile, `run.sh`, gunicorn, `DATABASE_URL`/`SECRET_KEY`/`ALLOWED_HOSTS` from env); it
-also comments out the `/api/v1/` router registrations, so do not merge it back into `develop`
-blindly. `main` is stale (July 2025).
+Two lines of work run in parallel (lead developer's decision, 31 Dec 2026), so the field launch is
+not disturbed by new development:
+
+| Line | Branch | What goes there | Server |
+|---|---|---|---|
+| **Launch** | `develop` | Bug fixes and improvements for the application in the field. The team's work lands here too. Production is deployed from it by the PIU team (through `mis-monitoring-prod`). | Demo: e3mis-demo. Production: government server |
+| **CDD** | `feature/cdd` | The CDD cycle module (eDCC) and everything that depends on it. | Its own demo server (to be created; never e3mis-demo) |
+
+Rules:
+- A fix for something that exists in the field goes to `develop` first, never straight to
+  `feature/cdd`.
+- After every push to `develop`, merge `develop` into `feature/cdd` (never the other way), run the
+  tests there and push. CDD must always contain every fix of `develop`.
+- `feature/cdd` is **not** merged into `develop` and not deployed to e3mis-demo or production until
+  the lead developer says so.
+- New migrations on both lines can clash: after merging `develop` into `feature/cdd`, run
+  `makemigrations --check`; if two migrations share a number, add a merge migration on `feature/cdd`
+  (never rename one that already ran on a server).
+- The app and the dashboard follow the same pattern when CDD screens start: `main` = launch,
+  `feature/cdd` = CDD, with `main` merged into `feature/cdd` after every push.
+
+`feature/field-monitoring` is the finished merge branch (equal to an older `develop`; not used for
+new work). `mis-monitoring-prod` = production branch (`develop` merged in by the PIU team).
+`prod_config` is the older production setup; do not merge it back into `develop`. `main` is stale
+(July 2025).
 
 ## Field monitoring (`fieldmonitoring/`)
 
