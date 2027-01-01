@@ -19,7 +19,7 @@ not disturbed by new development:
 | Line | Branch | What goes there | Server |
 |---|---|---|---|
 | **Launch** | `develop` | Bug fixes and improvements for the application in the field. The team's work lands here too. Production is deployed from it by the PIU team (through `mis-monitoring-prod`). | Demo: e3mis-demo. Production: government server |
-| **CDD** | `feature/cdd` | The CDD cycle module (eDCC) and everything that depends on it. | Its own demo server (to be created; never e3mis-demo) |
+| **CDD** | `feature/cdd` | The CDD cycle module (eDCC) and everything that depends on it. | Its own demo: https://e3mis-cdd-demo.vercel.app (never e3mis-demo) |
 
 Rules:
 - A fix for something that exists in the field goes to `develop` first, never straight to
@@ -33,6 +33,14 @@ Rules:
   (never rename one that already ran on a server).
 - The app and the dashboard follow the same pattern when CDD screens start: `main` = launch,
   `feature/cdd` = CDD, with `main` merged into `feature/cdd` after every push.
+
+**CDD demo server** (created 1 Jan 2027): Vercel project `e3mis-cdd-demo`, its own private Blob store
+(`e3mis-cdd-demo-files`) and its own database `e3mis_cdd` (a second database in the demo's Neon
+project, copied from the demo that day; same users and passwords; CDD module switched on). It is
+deployed from a second working folder, `../e3MIS-cdd` (a git worktree on `feature/cdd`, linked to
+that Vercel project): `vercel deploy --prod` there can only reach the CDD demo, and in `e3MIS/` only
+e3mis-demo. Migrate it like the demo, with that project's `DATABASE_URL_UNPOOLED`. Its data is not
+kept in step with the demo's.
 
 `feature/field-monitoring` is the finished merge branch (equal to an older `develop`; not used for
 new work). `mis-monitoring-prod` = production branch (`develop` merged in by the PIU team).
