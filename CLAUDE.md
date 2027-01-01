@@ -259,14 +259,36 @@ tables and nullable columns, so production can carry it switched off.
 - `manage.py seed_cdd_cycle [--group …] [--enable]`: example five-phase cycle and its forms (meeting
   minutes, diagnosis, priorities, committee, evaluation; sub-project phase on F1–F3). Idempotent.
 
-## Planned: Material Design migration (not started)
+## Material Design on this branch (MIS done, 1 Jan 2027)
 
-`docs/MATERIAL_DESIGN_PLAN.html` is the plan to move the field app, the supervision dashboard and
-the MIS to Material 3 Expressive (written 28 Dec 2026; five phases: foundations, app, dashboard,
-MIS, CDD screens + materials). **Future work: not started and not scheduled.** Until the lead
-developer starts it, keep the MIS on AdminLTE 3 / Bootstrap 4 and do not restyle templates during
-other work. For the MIS it replaces the earlier idea of moving to AdminLTE 4 (do not do both).
-Look only: no flow, rule, API or model change.
+Plan: `docs/MATERIAL_DESIGN_PLAN.html`. On `feature/cdd` the MIS runs on **Bootstrap 5.3 + our own
+Material 3 stylesheet**; `develop` is still AdminLTE 3 / Bootstrap 4 until the lead developer moves
+it. The app and the dashboard are not started. Look only: no flow, rule, API or model change.
+
+- **Tokens:** `docs/design-tokens.json` is the single source (colours, type, shape, sizes).
+  `python tools/material/build_tokens.py` writes `static/css/m3-tokens.css` and checks text contrast
+  (WCAG AA); never edit the CSS by hand.
+- **Look:** `static/css/material.css` draws Bootstrap 5 and the AdminLTE class names the templates
+  still use (`main-sidebar`, `content-wrapper`, `info-box`, `small-box`, `card-tools`, `callout`,
+  `btn-default`, `form-group`, `form-inline`, `input-group-prepend`…). Keep those names: it keeps
+  merges from `develop` small. `static/js/material-shell.js` replaces AdminLTE's script (menu
+  collapse, sub-menus, card collapse). `static/js/bootstrap-jquery-bridge.js` gives
+  `$(…).modal('show')` and friends at once (Bootstrap 5 adds them only after the page has loaded).
+- **Icons:** templates and stored form icons keep their `fa-*` names; `static/css/m3-icons.css`
+  draws the Material Symbols glyph for each name in `tools/material/icons.json` from a small font
+  subset. A new icon: add it to `icons.json` and run `tools/material/build_icons.py <full font>`
+  (needs fontTools + brotli and the font from npm `@material-symbols/font-400`); unmapped names
+  fall back to Font Awesome.
+- **After every merge of `develop`:** run `python tools/material/bs5_migrate.py` (it rewrites
+  Bootstrap 4 markup that came in: `data-toggle`, `ml-*`, `badge-*`, `custom-select`,
+  `{% load bootstrap4 %}`…; safe to run again), then look at the pages the merge touched.
+  `tests/test_material_design.py` fails while old markup is left.
+- Forms: `django-bootstrap5` (`{% load django_bootstrap5 %}`, `wrapper_class=`), not
+  `django-bootstrap4`. Class names built in Python or JS must be Bootstrap 5 too
+  (`badge text-bg-…`, `ms-`/`me-`, `data-bs-…`).
+- Nothing is loaded from a CDN: Bootstrap, DataTables, fonts and htmx are in `static/`. jQuery,
+  Select2 and a few plugins still come from `static/AdminLTE/plugins/` (the AdminLTE CSS and script
+  are no longer loaded).
 
 ## Domain model
 

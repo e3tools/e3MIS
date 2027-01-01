@@ -1,9 +1,9 @@
 {% extends 'layout/base.html' %}
-{% load static i18n bootstrap4 %}
+{% load static i18n django_bootstrap5 %}
 
 {% block custom_title %}
     <div class="col-sm-12 d-flex align-items-center">
-        <a onclick="window.history.back(); return false;" href="#" class="btn btn-default mr-3">
+        <a onclick="window.history.back(); return false;" href="#" class="btn btn-default me-3">
             <i class="fas fa-arrow-left"></i>
         </a>
         <div class="m-0 main-title" style="color: #707070 !important;"><h2>{{ title | safe }}</h2></div>
@@ -82,7 +82,7 @@
                                 {% if can_reopen %}
                                     <form method="post" action="{% url 'trackableobjects:trackable_object_instance_reopen' object.pk %}" class="form-inline mt-2 mt-md-0">
                                         {% csrf_token %}
-                                        <input type="text" name="note" class="form-control form-control-sm mr-2" placeholder="{% translate 'Reason' %}" required>
+                                        <input type="text" name="note" class="form-control form-control-sm me-2" placeholder="{% translate 'Reason' %}" required>
                                         <button type="submit" class="btn btn-sm btn-warning">{% translate 'Reopen' %}: {{ reopen_label }}</button>
                                     </form>
                                 {% endif %}
@@ -104,7 +104,7 @@
                                                                     <a href="{{ attachment.view_url }}" target="_blank">
                                                                         <img src="{{ attachment.view_url }}" alt="{{ field.label }}" class="img-thumbnail" style="width: 100%; height: auto;">
                                                                     </a>
-                                                                    <small class="form-text text-muted text-right">{{ field.help_text }}</small>
+                                                                    <small class="form-text text-muted text-end">{{ field.help_text }}</small>
                                                                 {% endif %}
                                                             {% endfor %}
                                                         {% else %}
@@ -125,10 +125,10 @@
                             </div>
                             <div class="mt-2">
                                 <button type="button" id="edit-btn" class="btn btn-primary {% if editing %}d-none{% endif %}">
-                                    <i class="fas fa-edit mr-1"></i>{% translate 'Edit' %}
+                                    <i class="fas fa-edit me-1"></i>{% translate 'Edit' %}
                                 </button>
                                 <button type="submit" id="save-btn" class="btn btn-success {% if not editing %}d-none{% endif %}">
-                                    <i class="fas fa-save mr-1"></i>{% translate 'Save' %}
+                                    <i class="fas fa-save me-1"></i>{% translate 'Save' %}
                                 </button>
                                 <button type="button" id="cancel-btn" class="btn btn-secondary {% if not editing %}d-none{% endif %}">
                                     {% translate 'Cancel' %}

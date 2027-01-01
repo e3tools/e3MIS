@@ -28,7 +28,7 @@ class ButtonWidget(forms.widgets.Widget):
             '<div class="col-12"><b>Address:</b> <span class="address-label"></span></div>'
             '</div>'
             '<button type="{}" name="{}" value="1" {}>{}'
-            '<i class="fas fa-spinner fa-spin ml-2 d-none" id="btn-spinner"></i>'
+            '<i class="fas fa-spinner fa-spin ms-2 d-none" id="btn-spinner"></i>'
             '</button>',
             self.button_type, name, mark_safe(attrs_str), self.label
         ))
@@ -338,7 +338,7 @@ def parse_custom_jsonschema(schema_json, page_index=0, administrative_level_ids=
             )
 
         elif field_schema.get('type') == 'file':
-            file_attrs = {'type': 'file', 'class': 'custom-file-input'}
+            file_attrs = {'type': 'file', 'class': 'form-control'}
             file_attrs.update(widget_attrs)
             field_instance = forms.FileField(
                 widget=forms.FileInput(attrs=file_attrs),

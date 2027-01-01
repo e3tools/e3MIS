@@ -1,0 +1,420 @@
+/* Generated from tools/material/icons.json by tools/material/build_icons.py. Do not edit. */
+@font-face {
+  font-family: 'Material Symbols Rounded';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('../fonts/material/material-symbols-rounded-subset.woff2') format('woff2');
+}
+
+.fa-angle-down::before,
+.fa-angle-left::before,
+.fa-angle-right::before,
+.fa-angle-up::before,
+.fa-apple-whole::before,
+.fa-arrow-down::before,
+.fa-arrow-left::before,
+.fa-arrow-right::before,
+.fa-arrow-up::before,
+.fa-baby::before,
+.fa-bars::before,
+.fa-bell::before,
+.fa-bolt::before,
+.fa-book-open::before,
+.fa-bridge::before,
+.fa-briefcase::before,
+.fa-bucket::before,
+.fa-building::before,
+.fa-calendar::before,
+.fa-calendar-check::before,
+.fa-campground::before,
+.fa-car::before,
+.fa-carrot::before,
+.fa-chalkboard-user::before,
+.fa-chart-bar::before,
+.fa-chart-line::before,
+.fa-chart-pie::before,
+.fa-check::before,
+.fa-check-circle::before,
+.fa-check-double::before,
+.fa-chevron-circle-down::before,
+.fa-chevron-down::before,
+.fa-chevron-left::before,
+.fa-chevron-right::before,
+.fa-chevron-up::before,
+.fa-child::before,
+.fa-children::before,
+.fa-church::before,
+.fa-circle::before,
+.fa-circle-info::before,
+.fa-city::before,
+.fa-clipboard-list::before,
+.fa-clock::before,
+.fa-cloud-rain::before,
+.fa-code-branch::before,
+.fa-cog::before,
+.fa-cogs::before,
+.fa-compass::before,
+.fa-copy::before,
+.fa-cow::before,
+.fa-crosshairs::before,
+.fa-cube::before,
+.fa-cubes::before,
+.fa-database::before,
+.fa-dna::before,
+.fa-download::before,
+.fa-droplet::before,
+.fa-drumstick-bite::before,
+.fa-earth-americas::before,
+.fa-edit::before,
+.fa-egg::before,
+.fa-exclamation-circle::before,
+.fa-exclamation-triangle::before,
+.fa-eye::before,
+.fa-eye-slash::before,
+.fa-faucet-drip::before,
+.fa-file::before,
+.fa-file-alt::before,
+.fa-file-contract::before,
+.fa-file-csv::before,
+.fa-file-excel::before,
+.fa-file-medical::before,
+.fa-file-pdf::before,
+.fa-file-signature::before,
+.fa-filter::before,
+.fa-fire::before,
+.fa-fish::before,
+.fa-flag::before,
+.fa-folder::before,
+.fa-gear::before,
+.fa-glass-water::before,
+.fa-globe::before,
+.fa-globe-africa::before,
+.fa-graduation-cap::before,
+.fa-grip-vertical::before,
+.fa-hand-holding-heart::before,
+.fa-hand-pointer::before,
+.fa-hands-holding-child::before,
+.fa-handshake::before,
+.fa-hard-hat::before,
+.fa-heart-pulse::before,
+.fa-history::before,
+.fa-home::before,
+.fa-horse::before,
+.fa-hospital::before,
+.fa-hourglass-half::before,
+.fa-house::before,
+.fa-house-chimney::before,
+.fa-icons::before,
+.fa-id-badge::before,
+.fa-industry::before,
+.fa-info::before,
+.fa-info-circle::before,
+.fa-key::before,
+.fa-kit-medical::before,
+.fa-landmark::before,
+.fa-leaf::before,
+.fa-lemon::before,
+.fa-level-down-alt::before,
+.fa-level-up-alt::before,
+.fa-link::before,
+.fa-list-ol::before,
+.fa-location-dot::before,
+.fa-lock::before,
+.fa-lock-open::before,
+.fa-map::before,
+.fa-map-location-dot::before,
+.fa-map-marked-alt::before,
+.fa-map-marker-alt::before,
+.fa-microscope::before,
+.fa-minus::before,
+.fa-mosque::before,
+.fa-mountain-sun::before,
+.fa-notes-medical::before,
+.fa-palette::before,
+.fa-paperclip::before,
+.fa-pen::before,
+.fa-pencil::before,
+.fa-pencil-alt::before,
+.fa-people-group::before,
+.fa-people-roof::before,
+.fa-pepper-hot::before,
+.fa-person::before,
+.fa-person-cane::before,
+.fa-person-walking::before,
+.fa-pills::before,
+.fa-play::before,
+.fa-plug::before,
+.fa-plus::before,
+.fa-print::before,
+.fa-project-diagram::before,
+.fa-qrcode::before,
+.fa-redo::before,
+.fa-reply::before,
+.fa-road::before,
+.fa-route::before,
+.fa-satellite-dish::before,
+.fa-save::before,
+.fa-school::before,
+.fa-search::before,
+.fa-seedling::before,
+.fa-shield::before,
+.fa-shop::before,
+.fa-shower::before,
+.fa-shrimp::before,
+.fa-sign-out::before,
+.fa-sign-out-alt::before,
+.fa-signature::before,
+.fa-sitemap::before,
+.fa-solar-panel::before,
+.fa-spinner::before,
+.fa-square-full::before,
+.fa-star::before,
+.fa-stethoscope::before,
+.fa-store::before,
+.fa-sun::before,
+.fa-sync-alt::before,
+.fa-syringe::before,
+.fa-table::before,
+.fa-tag::before,
+.fa-tags::before,
+.fa-tasks::before,
+.fa-tent::before,
+.fa-times::before,
+.fa-times-circle::before,
+.fa-tint::before,
+.fa-toilet::before,
+.fa-toolbox::before,
+.fa-tower-cell::before,
+.fa-tractor::before,
+.fa-trash::before,
+.fa-trash-alt::before,
+.fa-tree::before,
+.fa-triangle-exclamation::before,
+.fa-truck::before,
+.fa-undo::before,
+.fa-upload::before,
+.fa-user::before,
+.fa-user-doctor::before,
+.fa-user-ninja::before,
+.fa-user-nurse::before,
+.fa-users::before,
+.fa-users-cog::before,
+.fa-virus::before,
+.fa-warehouse::before,
+.fa-water::before,
+.fa-wheat-awn::before,
+.fa-wifi::before,
+.fa-wind::before,
+.fa-wrench::before {
+  font-family: 'Material Symbols Rounded';
+  font-weight: 400;
+  font-style: normal;
+  font-size: 1.25em;
+  line-height: 1;
+  vertical-align: -0.22em;
+  display: inline-block;
+  font-variation-settings: 'FILL' 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fa-angle-down::before { content: "\e5cf"; }
+.fa-angle-left::before { content: "\e5cb"; }
+.fa-angle-right::before { content: "\e5cc"; }
+.fa-angle-up::before { content: "\e5ce"; }
+.fa-apple-whole::before { content: "\e110"; }
+.fa-arrow-down::before { content: "\e5db"; }
+.fa-arrow-left::before { content: "\e5c4"; }
+.fa-arrow-right::before { content: "\e5c8"; }
+.fa-arrow-up::before { content: "\e5d8"; }
+.fa-baby::before { content: "\eb41"; }
+.fa-bars::before { content: "\e5d2"; }
+.fa-bell::before { content: "\e7f5"; }
+.fa-bolt::before { content: "\ea0b"; }
+.fa-book-open::before { content: "\ea19"; }
+.fa-bridge::before { content: "\ea3b"; }
+.fa-briefcase::before { content: "\e943"; }
+.fa-bucket::before { content: "\f8b4"; }
+.fa-building::before { content: "\ea40"; }
+.fa-calendar::before { content: "\ebcc"; }
+.fa-calendar-check::before { content: "\e614"; }
+.fa-campground::before { content: "\f8a2"; }
+.fa-car::before { content: "\eff7"; }
+.fa-carrot::before { content: "\ef97"; }
+.fa-chalkboard-user::before { content: "\eaf0"; }
+.fa-chart-bar::before { content: "\e26b"; }
+.fa-chart-line::before { content: "\e6e1"; }
+.fa-chart-pie::before { content: "\f0da"; }
+.fa-check::before { content: "\e668"; }
+.fa-check-circle::before { content: "\f0be"; }
+.fa-check-double::before { content: "\e877"; }
+.fa-chevron-circle-down::before { content: "\e7cd"; }
+.fa-chevron-down::before { content: "\e5cf"; }
+.fa-chevron-left::before { content: "\e5cb"; }
+.fa-chevron-right::before { content: "\e5cc"; }
+.fa-chevron-up::before { content: "\e5ce"; }
+.fa-child::before { content: "\eb67"; }
+.fa-children::before { content: "\f1a2"; }
+.fa-church::before { content: "\eaae"; }
+.fa-circle::before { content: "\ef4a"; }
+.fa-circle-info::before { content: "\e88e"; }
+.fa-city::before { content: "\e7f1"; }
+.fa-clipboard-list::before { content: "\e85d"; }
+.fa-clock::before { content: "\efd6"; }
+.fa-cloud-rain::before { content: "\f176"; }
+.fa-code-branch::before { content: "\ebac"; }
+.fa-cog::before { content: "\e8b8"; }
+.fa-cogs::before { content: "\f05e"; }
+.fa-compass::before { content: "\e87a"; }
+.fa-copy::before { content: "\e14d"; }
+.fa-cow::before { content: "\e91d"; }
+.fa-crosshairs::before { content: "\e55c"; }
+.fa-cube::before { content: "\f720"; }
+.fa-cubes::before { content: "\f569"; }
+.fa-database::before { content: "\f20e"; }
+.fa-dna::before { content: "\e0f3"; }
+.fa-download::before { content: "\f090"; }
+.fa-droplet::before { content: "\e798"; }
+.fa-drumstick-bite::before { content: "\e842"; }
+.fa-earth-americas::before { content: "\e80b"; }
+.fa-edit::before { content: "\f88d"; }
+.fa-egg::before { content: "\eacc"; }
+.fa-exclamation-circle::before { content: "\f8b6"; }
+.fa-exclamation-triangle::before { content: "\f083"; }
+.fa-eye::before { content: "\e8f4"; }
+.fa-eye-slash::before { content: "\e8f5"; }
+.fa-faucet-drip::before { content: "\e278"; }
+.fa-file::before { content: "\e66d"; }
+.fa-file-alt::before { content: "\e873"; }
+.fa-file-contract::before { content: "\f5a0"; }
+.fa-file-csv::before { content: "\e6cf"; }
+.fa-file-excel::before { content: "\f1be"; }
+.fa-file-medical::before { content: "\ebed"; }
+.fa-file-pdf::before { content: "\e415"; }
+.fa-file-signature::before { content: "\f5a1"; }
+.fa-filter::before { content: "\ef4f"; }
+.fa-fire::before { content: "\ef55"; }
+.fa-fish::before { content: "\f1ea"; }
+.fa-flag::before { content: "\f0c6"; }
+.fa-folder::before { content: "\e2c7"; }
+.fa-gear::before { content: "\e8b8"; }
+.fa-glass-water::before { content: "\f6d6"; }
+.fa-globe::before { content: "\ea07"; }
+.fa-globe-africa::before { content: "\e80b"; }
+.fa-graduation-cap::before { content: "\e80c"; }
+.fa-grip-vertical::before { content: "\e945"; }
+.fa-hand-holding-heart::before { content: "\ea70"; }
+.fa-hand-pointer::before { content: "\e913"; }
+.fa-hands-holding-child::before { content: "\f8d7"; }
+.fa-handshake::before { content: "\ebcb"; }
+.fa-hard-hat::before { content: "\ea3d"; }
+.fa-heart-pulse::before { content: "\eaa2"; }
+.fa-history::before { content: "\e8b3"; }
+.fa-home::before { content: "\e9b2"; }
+.fa-horse::before { content: "\e91d"; }
+.fa-hospital::before { content: "\e548"; }
+.fa-hourglass-half::before { content: "\ea5b"; }
+.fa-house::before { content: "\ea44"; }
+.fa-house-chimney::before { content: "\e587"; }
+.fa-icons::before { content: "\e7c8"; }
+.fa-id-badge::before { content: "\ea67"; }
+.fa-industry::before { content: "\ebbc"; }
+.fa-info::before { content: "\e88e"; }
+.fa-info-circle::before { content: "\e88e"; }
+.fa-key::before { content: "\e73c"; }
+.fa-kit-medical::before { content: "\f109"; }
+.fa-landmark::before { content: "\e84f"; }
+.fa-leaf::before { content: "\ea35"; }
+.fa-lemon::before { content: "\e110"; }
+.fa-level-down-alt::before { content: "\e5da"; }
+.fa-level-up-alt::before { content: "\e5d8"; }
+.fa-link::before { content: "\e250"; }
+.fa-list-ol::before { content: "\e242"; }
+.fa-location-dot::before { content: "\f1db"; }
+.fa-lock::before { content: "\e899"; }
+.fa-lock-open::before { content: "\e898"; }
+.fa-map::before { content: "\e55b"; }
+.fa-map-location-dot::before { content: "\e55e"; }
+.fa-map-marked-alt::before { content: "\e55e"; }
+.fa-map-marker-alt::before { content: "\f1db"; }
+.fa-microscope::before { content: "\ea3a"; }
+.fa-minus::before { content: "\e15b"; }
+.fa-mosque::before { content: "\eab2"; }
+.fa-mountain-sun::before { content: "\e564"; }
+.fa-notes-medical::before { content: "\e09e"; }
+.fa-palette::before { content: "\e40a"; }
+.fa-paperclip::before { content: "\e226"; }
+.fa-pen::before { content: "\f097"; }
+.fa-pencil::before { content: "\f097"; }
+.fa-pencil-alt::before { content: "\f097"; }
+.fa-people-group::before { content: "\f233"; }
+.fa-people-roof::before { content: "\eb26"; }
+.fa-pepper-hot::before { content: "\ef55"; }
+.fa-person::before { content: "\f0d3"; }
+.fa-person-cane::before { content: "\f21a"; }
+.fa-person-walking::before { content: "\e536"; }
+.fa-pills::before { content: "\e11f"; }
+.fa-play::before { content: "\e037"; }
+.fa-plug::before { content: "\e63c"; }
+.fa-plus::before { content: "\e145"; }
+.fa-print::before { content: "\e8ad"; }
+.fa-project-diagram::before { content: "\e9f4"; }
+.fa-qrcode::before { content: "\e00a"; }
+.fa-redo::before { content: "\e15a"; }
+.fa-reply::before { content: "\e15e"; }
+.fa-road::before { content: "\f472"; }
+.fa-route::before { content: "\eacd"; }
+.fa-satellite-dish::before { content: "\eb3a"; }
+.fa-save::before { content: "\e161"; }
+.fa-school::before { content: "\e80c"; }
+.fa-search::before { content: "\ef7a"; }
+.fa-seedling::before { content: "\f8aa"; }
+.fa-shield::before { content: "\e9e0"; }
+.fa-shop::before { content: "\ea12"; }
+.fa-shower::before { content: "\f061"; }
+.fa-shrimp::before { content: "\f1ea"; }
+.fa-sign-out::before { content: "\e9ba"; }
+.fa-sign-out-alt::before { content: "\e9ba"; }
+.fa-signature::before { content: "\f74c"; }
+.fa-sitemap::before { content: "\e97a"; }
+.fa-solar-panel::before { content: "\ec0f"; }
+.fa-spinner::before { content: "\e9d0"; }
+.fa-square-full::before { content: "\eb36"; }
+.fa-star::before { content: "\f09a"; }
+.fa-stethoscope::before { content: "\f805"; }
+.fa-store::before { content: "\e8d1"; }
+.fa-sun::before { content: "\e81a"; }
+.fa-sync-alt::before { content: "\e627"; }
+.fa-syringe::before { content: "\e133"; }
+.fa-table::before { content: "\f191"; }
+.fa-tag::before { content: "\e893"; }
+.fa-tags::before { content: "\f05b"; }
+.fa-tasks::before { content: "\e6b1"; }
+.fa-tent::before { content: "\f8a2"; }
+.fa-times::before { content: "\e5cd"; }
+.fa-times-circle::before { content: "\e888"; }
+.fa-tint::before { content: "\e798"; }
+.fa-toilet::before { content: "\e63d"; }
+.fa-toolbox::before { content: "\f100"; }
+.fa-tower-cell::before { content: "\ebba"; }
+.fa-tractor::before { content: "\ea79"; }
+.fa-trash::before { content: "\e92e"; }
+.fa-trash-alt::before { content: "\e92e"; }
+.fa-tree::before { content: "\ea63"; }
+.fa-triangle-exclamation::before { content: "\f083"; }
+.fa-truck::before { content: "\e558"; }
+.fa-undo::before { content: "\e166"; }
+.fa-upload::before { content: "\f09b"; }
+.fa-user::before { content: "\f0d3"; }
+.fa-user-doctor::before { content: "\f109"; }
+.fa-user-ninja::before { content: "\ea67"; }
+.fa-user-nurse::before { content: "\e1d5"; }
+.fa-users::before { content: "\ea21"; }
+.fa-users-cog::before { content: "\f02e"; }
+.fa-virus::before { content: "\f221"; }
+.fa-warehouse::before { content: "\ebb8"; }
+.fa-water::before { content: "\f084"; }
+.fa-wheat-awn::before { content: "\f205"; }
+.fa-wifi::before { content: "\e63e"; }
+.fa-wind::before { content: "\efd8"; }
+.fa-wrench::before { content: "\f8cd"; }

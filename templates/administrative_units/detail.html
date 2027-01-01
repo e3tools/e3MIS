@@ -1,5 +1,5 @@
 {% extends 'layout/base.html' %}
-{% load static i18n bootstrap4 %}
+{% load static i18n django_bootstrap5 %}
 
 {% block content %}
     <div class="row">
@@ -60,7 +60,7 @@
 
                             <dt class="col-sm-3">{% translate 'Children Count' %}</dt>
                             <dd class="col-sm-9">
-                                <span class="badge badge-info">{{ children|length }}</span>
+                                <span class="badge text-bg-info">{{ children|length }}</span>
                             </dd>
                         </dl>
                     </div>
@@ -87,7 +87,7 @@
                                 <i class="fas fa-plus"></i> {% translate 'Add Root Unit' %}
                             </button>
                             {% if request.user.is_staff %}
-                                <a class="btn btn-sm btn-outline-primary ml-1" href="{% url 'administrativelevels:administrative_unit_import' %}"
+                                <a class="btn btn-sm btn-outline-primary ms-1" href="{% url 'administrativelevels:administrative_unit_import' %}"
                                 ><i class="fas fa-file-excel"></i> {% translate 'Import from Excel' %}</a>
                             {% endif %}
                         {% elif not is_root_view %}
@@ -153,9 +153,7 @@
                 <form action="{% url 'administrativelevels:administrative_unit_root' %}" method="post" id="addRootForm">
                     <div class="modal-header">
                         <h5 class="modal-title">{% translate 'Add Root Unit' %}</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                     </div>
                     <div class="modal-body">
                         {% csrf_token %}
@@ -166,7 +164,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">{% translate 'Cancel' %}</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate 'Cancel' %}</button>
                         <input type="submit" class="btn btn-success" value="{% translate 'Add' %}">
                     </div>
                 </form>
@@ -183,9 +181,7 @@
                 <form action="{% url 'administrativelevels:administrative_unit_detail' administrative_unit.id %}" method="post" id="editUnitForm">
                     <div class="modal-header">
                         <h5 class="modal-title">{% translate 'Edit the unit' %}</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                     </div>
                     <div class="modal-body">
                         {% csrf_token %}
@@ -199,7 +195,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">{% translate 'Cancel' %}</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate 'Cancel' %}</button>
                         <input type="submit" class="btn btn-primary" value="{% translate 'Save' %}">
                     </div>
                 </form>
@@ -216,9 +212,7 @@
                     <form action="{% url 'administrativelevels:administrative_unit_detail' administrative_unit.id %}" method="post" id="addChildForm">
                         <div class="modal-header">
                             <h5 class="modal-title">{% translate 'Add Child Unit' %}</h5>
-                            <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                                <span aria-hidden="true">&times;</span>
-                            </button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                         </div>
                         <div class="modal-body">
                             {% csrf_token %}
@@ -229,7 +223,7 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-dismiss="modal">{% translate 'Cancel' %}</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate 'Cancel' %}</button>
                             <input type="submit" class="btn btn-success" value="{% translate 'Add' %}">
                         </div>
                     </form>
@@ -245,9 +239,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="confirmDeleteLabel">{% translate 'Confirm deletion' %}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
             </div>
             <div class="modal-body">
                 <p>{% translate 'This action cannot be undone. Delete' %} "<strong class="delete-unit-name"></strong>"?</p>
@@ -264,7 +256,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-dismiss="modal">{% translate 'Cancel' %}</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">{% translate 'Cancel' %}</button>
                 <form method="post" id="deleteUnitForm" class="d-inline">
                     {% csrf_token %}
                     <input type="hidden" name="action" id="delete-action" value="">
@@ -322,7 +314,7 @@
                             const indent = '\u00A0\u00A0\u00A0\u00A0'.repeat(item.depth);
                             list.append(
                                 '<li class="list-group-item py-1 px-2">' +
-                                indent + '<i class="fas fa-level-down-alt fa-xs text-muted mr-1"></i> ' +
+                                indent + '<i class="fas fa-level-down-alt fa-xs text-muted me-1"></i> ' +
                                 $('<span>').text(item.name).html() +
                                 ' <small class="text-muted">(' + $('<span>').text(item.level).html() + ')</small>' +
                                 '</li>'

@@ -91,7 +91,7 @@ INSTALLED_APPS = [
 
 
 THIRD_PARTY_APPS = [
-    'bootstrap4',
+    'django_bootstrap5',
     'corsheaders',
     'rest_framework',
     'rest_framework_simplejwt',
@@ -286,6 +286,10 @@ STATICFILES_DIRS = [
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# django-bootstrap5 renders the forms. "form-group" is kept on the field wrapper because the form
+# scripts look for it (static/js/custom/dynamic_form_runtime.js, static/js/dynamicRegionSelector.js).
+BOOTSTRAP5 = {'wrapper_class': 'form-group mb-3'}
 
 LOGIN_REDIRECT_URL = '/trackable-objects/mobile'
 

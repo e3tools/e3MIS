@@ -8,22 +8,19 @@
 <script>
     $.widget.bridge("uibutton", $.ui.button);
 </script>
-<!-- Bootstrap 4 -->
-<script src="{% static 'AdminLTE/plugins/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<!-- Bootstrap 5 (loaded after jQuery, so $(...).modal() and the other jQuery calls keep working) -->
+<script src="{% static 'vendor/bootstrap5/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/bootstrap-jquery-bridge.js' %}"></script>
 <!-- DataTables -->
-<script src="{% static 'AdminLTE/plugins/datatables/jquery.dataTables.min.js' %}"></script>
-<script src="{% static 'AdminLTE/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js' %}"></script>
-<script src="{% static 'AdminLTE/plugins/datatables-responsive/js/dataTables.responsive.min.js' %}"></script>
-<script src="{% static 'AdminLTE/plugins/datatables-responsive/js/responsive.bootstrap4.min.js' %}"></script>
+<script src="{% static 'vendor/datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'vendor/datatables/dataTables.bootstrap5.min.js' %}"></script>
+<script src="{% static 'vendor/datatables/dataTables.responsive.min.js' %}"></script>
+<script src="{% static 'vendor/datatables/responsive.bootstrap5.min.js' %}"></script>
 <!-- daterangepicker -->
 <script src="{% static 'AdminLTE/plugins/moment/moment.min.js' %}"></script>
 <script src="{% static 'AdminLTE/plugins/daterangepicker/daterangepicker.js' %}"></script>
-<!-- Tempusdominus Bootstrap 4 -->
-<script src="{% static 'AdminLTE/plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js' %}"></script>
-<!-- overlayScrollbars -->
-<script src="{% static 'AdminLTE/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js' %}"></script>
-<!-- AdminLTE App -->
-<script src="{% static 'AdminLTE/dist/js/adminlte.js' %}"></script>
+<!-- Page shell: navigation rail, sub-menus, collapsible cards -->
+<script src="{% static 'js/material-shell.js' %}"></script>
 <!-- Select2 -->
 <script src="{% static 'AdminLTE/plugins/select2/js/select2.full.min.js' %}"></script>
 <!-- Django Translation -->
@@ -35,4 +32,4 @@
 <!-- Custom javascript -->
 <script src="{% static 'js/grm.js' %}"></script>
 <script src="{% static 'js/disableOnSubmit.js' %}"></script>
-<script src="https://unpkg.com/htmx.org@1.9.2"></script>
+<script src="{% static 'js/htmx.min.js' %}"></script>

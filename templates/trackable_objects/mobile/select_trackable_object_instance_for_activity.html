@@ -168,9 +168,9 @@
                 </a>
                 <h4 class="card-title mb-0 text-center w-100" style="pointer-events: none;">
                     {{ object.name }}
-                    <span class="badge badge-light ml-1" id="instance-count-badge"></span>
+                    <span class="badge text-bg-light ms-1" id="instance-count-badge"></span>
                 </h4>
-                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-right" style="font-size:1.4rem;">
+                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-end" style="font-size:1.4rem;">
                     <i class="fas fa-home"></i>
                 </a>
             </div>
@@ -352,7 +352,7 @@
                         <div class="instance-meta">${instance.created_at}</div>
                     </div>
                     ${badge}
-                    <i class="fas fa-chevron-right ml-2 text-muted"></i>
+                    <i class="fas fa-chevron-right ms-2 text-muted"></i>
                 </a>`
             );
             card.on('click', function() {

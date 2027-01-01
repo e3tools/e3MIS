@@ -13,8 +13,8 @@
                     <thead>
                     <tr>
                         <th>{% translate 'Table' %}</th>
-                        <th class="text-right">{% translate 'Rows' %}</th>
-                        <th class="text-right">{% translate 'Download' %}</th>
+                        <th class="text-end">{% translate 'Rows' %}</th>
+                        <th class="text-end">{% translate 'Download' %}</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -22,11 +22,11 @@
                         <tr>
                             <td>
                                 <a href="{% url 'datahub:table' item.table.slug %}">
-                                    <i class="fas {{ item.table.icon }} mr-2 text-muted"></i>{{ item.table.title }}
+                                    <i class="fas {{ item.table.icon }} me-2 text-muted"></i>{{ item.table.title }}
                                 </a>
                             </td>
-                            <td class="text-right">{{ item.count }}</td>
-                            <td class="text-right">
+                            <td class="text-end">{{ item.count }}</td>
+                            <td class="text-end">
                                 <a class="btn btn-sm btn-outline-secondary" href="{% url 'datahub:table_export' item.table.slug 'csv' %}">CSV</a>
                                 <a class="btn btn-sm btn-outline-success" href="{% url 'datahub:table_export' item.table.slug 'xlsx' %}">Excel</a>
                             </td>

@@ -27,7 +27,7 @@
                         <td>{{ template.phase_count }}</td>
                         <td>{{ template.version }}</td>
                         <td>{{ template.active_cycles }} / {{ template.cycle_count }}</td>
-                        <td>{% if template.is_active %}<span class="badge badge-success">{% translate 'Active' %}</span>{% else %}<span class="badge badge-secondary">{% translate 'Inactive' %}</span>{% endif %}</td>
+                        <td>{% if template.is_active %}<span class="badge text-bg-success">{% translate 'Active' %}</span>{% else %}<span class="badge text-bg-secondary">{% translate 'Inactive' %}</span>{% endif %}</td>
                         <td>
                             <div class="btn-group">
                                 <a class="btn btn-default btn-flat" href="{% url 'cdd:template_detail' template.pk %}" title="{% translate 'Design' %}"><i class="fas fa-sitemap text-primary"></i></a>

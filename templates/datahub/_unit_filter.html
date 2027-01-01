@@ -3,7 +3,7 @@
 <span class="unit-cascade d-inline-flex flex-wrap align-items-center" data-children-url="{% url 'datahub:unit_children' 0 %}" data-all="{% translate ': all' %}">
     <input type="hidden" name="unit" value="{{ selected|default_if_none:'' }}">
     {% for step in unit_steps %}
-        <select class="form-control form-control-sm mr-1 mb-1" aria-label="{{ step.label }}">
+        <select class="form-control form-control-sm me-1 mb-1" aria-label="{{ step.label }}">
             <option value="">{{ step.label }}{% translate ': all' %}</option>
             {% for pk, name in step.options %}
                 <option value="{{ pk }}" {% if pk == step.selected %}selected{% endif %}>{{ name }}</option>

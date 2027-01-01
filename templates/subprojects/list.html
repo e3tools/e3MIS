@@ -51,8 +51,8 @@
                                             hx-target="#subprojectModalBody"
                                             hx-trigger="click"
                                             hx-swap="innerHTML"
-                                            data-toggle="modal"
-                                            data-target="#subprojectModal">
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#subprojectModal">
                                       <i class="fas fa-pencil-alt text-primary"></i>
                                     </button>
 
@@ -75,8 +75,8 @@
                                             hx-target="#subprojectModalBody"
                                             hx-trigger="click"
                                             hx-swap="innerHTML"
-                                            data-toggle="modal"
-                                            data-target="#subprojectModal">
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#subprojectModal">
                                       <i class="fas fa-tasks text-warning"></i>
                                     </button>
                                   </div>
@@ -116,9 +116,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">{% translate 'Edit Subproject' %}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
             </div>
             <div class="modal-body" id="subprojectModalBody">
                 <!-- form loaded here by HTMX -->

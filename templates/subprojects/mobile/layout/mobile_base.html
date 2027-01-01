@@ -11,11 +11,11 @@
 <div class="wrapper">
     <!-- Mobile top bar -->
     <nav class="navbar navbar-light bg-white shadow-sm px-3 py-2">
-        <span class="navbar-text font-weight-bold">{{ request.user.get_full_name }}</span>
+        <span class="navbar-text fw-bold">{{ request.user.get_full_name }}</span>
         <form method="post" action="{% url 'authorization:logout' %}" class="mb-0">
             {% csrf_token %}
             <button type="submit" class="btn btn-outline-danger btn-sm">
-                <i class="fa fa-sign-out-alt mr-1"></i> {% translate 'Logout' %}
+                <i class="fa fa-sign-out-alt me-1"></i> {% translate 'Logout' %}
             </button>
         </form>
     </nav>
@@ -43,7 +43,7 @@
 <!-- ./wrapper -->
 
 {% include 'layout/foot.html' %}
-<script src="https://unpkg.com/htmx.org@1.9.2"></script>
+<script src="{% static 'js/htmx.min.js' %}"></script>
 <script type="text/javascript">
     $(document).ready(function() {
         $('select').select2();

@@ -129,7 +129,7 @@
                 <h4 class="card-title mb-0 text-center w-100" style="pointer-events: none;">
                     {{ trackable_object_instance.identifier }}
                 </h4>
-                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-right" style="font-size:1.4rem;">
+                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-end" style="font-size:1.4rem;">
                     <i class="fas fa-home"></i>
                 </a>
             </div>
@@ -167,7 +167,7 @@
                         </div>
                         {% if event.is_global %}<span class="global-badge">{% translate 'GLOBAL' %}</span>{% endif %}
                         <span class="new-badge">{% translate 'New' %}</span>
-                        <i class="fas fa-chevron-right ml-2 text-muted"></i>
+                        <i class="fas fa-chevron-right ms-2 text-muted"></i>
                     </a>
                     {% else %}
                     <a href="{% url 'trackableobjects:mobile:follow_up_event_response_update' event.id event.response_id %}"
@@ -180,7 +180,7 @@
                             <div class="event-meta">{% translate 'Completed' %}</div>
                         </div>
                         {% if event.is_global %}<span class="global-badge">{% translate 'GLOBAL' %}</span>{% endif %}
-                        <i class="fas fa-chevron-right ml-2 text-muted"></i>
+                        <i class="fas fa-chevron-right ms-2 text-muted"></i>
                     </a>
                     {% endif %}
                 {% endfor %}
@@ -205,7 +205,7 @@
                         {% if event.response_count %}
                         <span class="response-count-badge">{{ event.response_count }}</span>
                         {% endif %}
-                        <i class="fas fa-chevron-right ml-2 text-muted"></i>
+                        <i class="fas fa-chevron-right ms-2 text-muted"></i>
                     </a>
                 {% endfor %}
                 {% endif %}

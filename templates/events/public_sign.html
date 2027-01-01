@@ -1,5 +1,5 @@
 {% extends 'events/public_base.html' %}
-{% load i18n bootstrap4 %}
+{% load i18n django_bootstrap5 %}
 
 {% block content %}
     {% if not signing_day %}
@@ -18,7 +18,7 @@
                     {% bootstrap_field form.gender %}
                     {% bootstrap_field form.organisation %}
                     {% bootstrap_field form.position %}
-                    <div class="form-row">
+                    <div class="row g-2">
                         <div class="col-sm-6">{% bootstrap_field form.country %}</div>
                         <div class="col-sm-6">{% bootstrap_field form.city %}</div>
                     </div>
@@ -42,7 +42,7 @@
                     </div>
 
                     <p class="small text-muted">{% translate 'Your information is used only for the attendance list of this event. The list shown to the public gives only the number, a shortened name and the organisation.' %}</p>
-                    <button type="submit" class="btn btn-primary btn-lg btn-block" id="sign-submit">{% translate 'Sign the list' %}</button>
+                    <button type="submit" class="btn btn-primary btn-lg w-100" id="sign-submit">{% translate 'Sign the list' %}</button>
                 </form>
             </div>
         </div>

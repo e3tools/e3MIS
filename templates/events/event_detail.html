@@ -1,5 +1,5 @@
 {% extends 'layout/base.html' %}
-{% load i18n bootstrap4 %}
+{% load i18n django_bootstrap5 %}
 
 {% block content %}
     <p><a href="{% url 'events:list' %}"><i class="fas fa-arrow-left"></i> {% translate 'Events' %}</a></p>
@@ -18,7 +18,7 @@
                         {% else %}
                             <input type="hidden" name="action" value="open">
                             <button type="submit" class="btn btn-success"><i class="fas fa-lock-open"></i> {% translate 'Open the list' %}</button>
-                            {% if other_open %}<small class="text-muted ml-2">{% blocktranslate with other=other_open.title %}"{{ other }}" will be closed: one list is open at a time.{% endblocktranslate %}</small>{% endif %}
+                            {% if other_open %}<small class="text-muted ms-2">{% blocktranslate with other=other_open.title %}"{{ other }}" will be closed: one list is open at a time.{% endblocktranslate %}</small>{% endif %}
                         {% endif %}
                     </form>
                     {% if event.status == 'open' and not signing_day %}

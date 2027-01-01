@@ -1,5 +1,5 @@
 {% extends 'layout/base.html' %}
-{% load i18n bootstrap4 cdd_tags custom_tags %}
+{% load i18n django_bootstrap5 cdd_tags custom_tags %}
 
 {% block content %}
     <div class="row">
@@ -15,8 +15,8 @@
                     </p>
                     <div class="progress mb-1"><div class="progress-bar bg-primary" style="width: {% if state.total %}{% widthratio state.completed state.total 100 %}{% else %}0{% endif %}%"></div></div>
                     <p class="small mb-0">{{ state.progress|percent }} ({{ state.completed }}/{{ state.total }})
-                        {% if state.overdue_count %}<span class="badge badge-danger">{% blocktranslate count counter=state.overdue_count %}{{ counter }} overdue task{% plural %}{{ counter }} overdue tasks{% endblocktranslate %}</span>{% endif %}
-                        {% if state.inactive %}<span class="badge badge-warning">{% blocktranslate with days=state.idle_days %}No activity for {{ days }} days{% endblocktranslate %}</span>{% endif %}
+                        {% if state.overdue_count %}<span class="badge text-bg-danger">{% blocktranslate count counter=state.overdue_count %}{{ counter }} overdue task{% plural %}{{ counter }} overdue tasks{% endblocktranslate %}</span>{% endif %}
+                        {% if state.inactive %}<span class="badge text-bg-warning">{% blocktranslate with days=state.idle_days %}No activity for {{ days }} days{% endblocktranslate %}</span>{% endif %}
                     </p>
                 </div>
             </div>
@@ -25,8 +25,8 @@
                 <div class="card card-outline {% if block.phase.id == state.current_phase_id %}card-primary{% else %}card-secondary collapsed-card{% endif %}">
                     <div class="card-header">
                         <h3 class="card-title">{{ block.phase.name }}
-                            <small class="text-muted ml-2">{{ block.phase.progress|percent }} ({{ block.phase.completed }}/{{ block.phase.total }})</small>
-                            {% if block.phase.id == state.current_phase_id %}<span class="badge badge-primary ml-1">{% translate 'Current phase' %}</span>{% endif %}
+                            <small class="text-muted ms-2">{{ block.phase.progress|percent }} ({{ block.phase.completed }}/{{ block.phase.total }})</small>
+                            {% if block.phase.id == state.current_phase_id %}<span class="badge text-bg-primary ms-1">{% translate 'Current phase' %}</span>{% endif %}
                         </h3>
                         <div class="card-tools"><button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas {% if block.phase.id == state.current_phase_id %}fa-minus{% else %}fa-plus{% endif %}"></i></button></div>
                     </div>
@@ -36,7 +36,7 @@
                             {% for item in block.tasks %}
                                 {% with task=item.state decision=item.decision %}
                                     <tr>
-                                        <td>{{ task.name }}{% if not task.required %} <span class="badge badge-light">{% translate 'Optional' %}</span>{% endif %}
+                                        <td>{{ task.name }}{% if not task.required %} <span class="badge text-bg-light">{% translate 'Optional' %}</span>{% endif %}
                                             {% if task.waiting_on %}<div class="small text-warning"><i class="fas fa-exclamation-triangle"></i> {% translate 'Started before:' %} {% for key in task.waiting_on %}{{ task_names|get_item:key }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
                                             {% if decision.note %}<div class="small text-muted">« {{ decision.note }} » — {{ decision.decided_by }}, {{ decision.decided_at|date:"SHORT_DATE_FORMAT" }}</div>{% endif %}
                                         </td>

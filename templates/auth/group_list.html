@@ -1,5 +1,5 @@
 {% extends 'layout/base.html' %}
-{% load static i18n bootstrap4 %}
+{% load static i18n django_bootstrap5 %}
 
 {% block content %}
     <div class="row">
@@ -44,8 +44,8 @@
                                     </button>
                                     <button type="button"
                                             class="btn btn-default btn-flat"
-                                            data-toggle="modal"
-                                            data-target="#confirmDeleteModal"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#confirmDeleteModal"
                                             data-url="{% url 'authorization:group_delete' group.pk %}"
                                             data-name="{{ group.name }}">
                                       <i class="fas fa-trash text-danger"></i>
@@ -69,9 +69,7 @@
             <form action="." id="groupForm" method="post">
                 <div class="modal-header">
                     <h5 class="modal-title" id="groupModalLabel">{% translate 'Group' %}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                 </div>
                 <div class="modal-body">
                     {% csrf_token %}
@@ -91,9 +89,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="confirmDeleteLabel">{% translate 'Confirm deletion' %}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
             </div>
             <div class="modal-body">
                 <p>{% translate 'This action cannot be undone. Delete' %} "<span class="delete-group-name"></span>"?</p>
@@ -103,7 +99,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-dismiss="modal">{% translate 'Cancel' %}</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">{% translate 'Cancel' %}</button>
                 <form method="post" action="" id="deleteGroupForm" class="d-inline">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger" id="delete-confirm-btn" disabled>{% translate 'Delete' %}</button>

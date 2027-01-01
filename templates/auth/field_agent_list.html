@@ -1,5 +1,5 @@
 {% extends 'layout/base.html' %}
-{% load static i18n custom_tags bootstrap4 %}
+{% load static i18n custom_tags django_bootstrap5 %}
 
 {% block content %}
     <div class="row">
@@ -23,7 +23,7 @@
                            data-role="" data-commune="" data-supervisor="" data-region=""
                         >{% translate 'Create' %} {% translate 'Field agent' %}</a>
                         {% if request.user.is_staff %}
-                            <a class="btn btn-outline-primary pull-right mr-2" href="{% url 'authorization:field_agent_import' %}"
+                            <a class="btn btn-outline-primary pull-right me-2" href="{% url 'authorization:field_agent_import' %}"
                             ><i class="fas fa-file-excel"></i> {% translate 'Import from Excel' %}</a>
                         {% endif %}
                     </div>
@@ -73,8 +73,8 @@
                                     </button>
                                     <button type="button"
                                             class="btn btn-default btn-flat"
-                                            data-toggle="modal"
-                                            data-target="#confirmDeleteModal"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#confirmDeleteModal"
                                             data-url="{% url 'authorization:field_agent_delete' field_angent.pk %}"
                                             data-name="{{ field_angent.get_full_name }}">
                                       <i class="fas fa-trash text-danger"></i>
@@ -98,9 +98,7 @@
             <form action="." id="fieldAgentForm" method="post">
                 <div class="modal-header">
                     <h5 class="modal-title" id="fieldAgentModalTitle">{% translate 'Edit Field Agent' %}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                 </div>
                 <div class="modal-body" id="fieldAgentModalBody">
                         {% csrf_token %}
@@ -203,9 +201,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="confirmDeleteLabel">{% translate 'Confirm deletion' %}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
             </div>
             <div class="modal-body">
                 <p>{% translate 'This action cannot be undone. Delete' %} "<span class="delete-agent-name"></span>"?</p>
@@ -215,7 +211,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-dismiss="modal">{% translate 'Cancel' %}</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">{% translate 'Cancel' %}</button>
                 <form method="post" action="" id="deleteAgentForm" class="d-inline">
                     {% csrf_token %}
                     <button type="submit" class="btn btn-danger" id="delete-confirm-btn" disabled>{% translate 'Delete' %}</button>
@@ -291,7 +287,7 @@
                 if (stackedUnits[unitId]) return;
                 stackedUnits[unitId] = {name: displayName, commune: commune || null};
                 const item = $('<div class="d-flex align-items-center mb-1 border rounded px-2 py-1 au-stack-item" data-unit-id="' + unitId + '">' +
-                    '<span class="flex-grow-1 mr-2">' + $('<span>').text(displayName).html() + '</span>' +
+                    '<span class="flex-grow-1 me-2">' + $('<span>').text(displayName).html() + '</span>' +
                     '<button type="button" class="btn btn-sm btn-link text-danger p-0 au-stack-remove"><i class="fas fa-times"></i></button>' +
                     '</div>');
                 $('#au-stack-container').append(item).show();

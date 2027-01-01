@@ -14,7 +14,7 @@
                 <h4 class="card-title mb-0 text-center w-100" style="pointer-events: none;">
                     {{ follow_up_event.name }}
                 </h4>
-                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-right" style="font-size:1.4rem;">
+                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-end" style="font-size:1.4rem;">
                     <i class="fas fa-home"></i>
                 </a>
             </div>
@@ -22,10 +22,10 @@
                 {% if follow_up_event.is_one_off %}
                     {% if existing_response %}
                         <a href="{% url 'trackableobjects:mobile:follow_up_event_response_update' follow_up_event.id existing_response.id %}"
-                           class="btn btn-block btn-default text-left d-flex align-items-center" style="font-size: 1.15rem;">
-                            <i class="fas fa-file-contract nav-icon text-warning mr-3"></i>
+                           class="btn w-100 btn-default text-start d-flex align-items-center" style="font-size: 1.15rem;">
+                            <i class="fas fa-file-contract nav-icon text-warning me-3"></i>
                             <span class="btn-label flex-grow-1">{{ existing_response.identifier }}</span>
-                            <i class="fas fa-chevron-right ml-2"></i>
+                            <i class="fas fa-chevron-right ms-2"></i>
                         </a>
                     {% else %}
                         <div class="text-center py-3">
@@ -35,10 +35,10 @@
                 {% else %}
                     {% for resp in responses %}
                         <a href="{% url 'trackableobjects:mobile:follow_up_event_response_update' follow_up_event.id resp.id %}"
-                           class="btn btn-block btn-default text-left d-flex align-items-center" style="font-size: 1.15rem;">
-                            <i class="fas fa-file-contract nav-icon text-warning mr-3"></i>
+                           class="btn w-100 btn-default text-start d-flex align-items-center" style="font-size: 1.15rem;">
+                            <i class="fas fa-file-contract nav-icon text-warning me-3"></i>
                             <span class="btn-label flex-grow-1">{{ resp.identifier }}</span>
-                            <i class="fas fa-chevron-right ml-2"></i>
+                            <i class="fas fa-chevron-right ms-2"></i>
                         </a>
                     {% empty %}
                         <div class="text-center py-3">
@@ -50,10 +50,10 @@
             {% if not follow_up_event.is_one_off or not existing_response %}
             <div class="card-footer p-2">
                 <a href="{% url 'trackableobjects:mobile:standalone_follow_up_event_response_create' follow_up_event.id %}"
-                   class="btn btn-block btn-primary text-left d-flex align-items-center" style="font-size: 1.15rem;">
-                    <i class="fas fa-file-contract nav-icon mr-3"></i>
+                   class="btn w-100 btn-primary text-start d-flex align-items-center" style="font-size: 1.15rem;">
+                    <i class="fas fa-file-contract nav-icon me-3"></i>
                     <span class="btn-label flex-grow-1">{% translate 'Create New Response' %}</span>
-                    <i class="fas fa-chevron-right ml-2"></i>
+                    <i class="fas fa-chevron-right ms-2"></i>
                 </a>
             </div>
             {% endif %}

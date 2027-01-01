@@ -6,11 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>{{ event.title }}</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap5/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'AdminLTE/plugins/fontawesome-free/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/m3-tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/m3-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'css/material.css' %}">
     <style>
-        body { background: #f4f6f9; }
-        .event-header { background: #fff; border-bottom: 1px solid #dee2e6; }
+        body { background: var(--m3-surface); }
+        .event-header { background: var(--m3-surface-container); border-radius: 0 0 28px 28px; }
         .lang-switch a { min-width: 6rem; }
         .event-nav .nav-link { padding: .5rem .6rem; }
         .hp { position: absolute; left: -10000px; height: 0; overflow: hidden; }
@@ -21,7 +24,7 @@
     <div class="container py-3" style="max-width: 720px">
         <div class="lang-switch d-flex justify-content-end mb-2">
             {% for code, label, url, current in language_links %}
-                <a href="{{ url }}" class="btn btn-sm {% if current %}btn-primary{% else %}btn-outline-primary{% endif %} ml-1" lang="{{ code }}">{{ label }}</a>
+                <a href="{{ url }}" class="btn btn-sm {% if current %}btn-primary{% else %}btn-outline-primary{% endif %} ms-1" lang="{{ code }}">{{ label }}</a>
             {% endfor %}
         </div>
         <h1 class="h4 mb-1">{{ event.title }}</h1>

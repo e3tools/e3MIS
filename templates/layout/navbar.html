@@ -1,44 +1,37 @@
 {% load static i18n %}
 
-<!-- Navbar -->
-<nav class="main-header navbar navbar-expand navbar-white navbar-light">
-    <!-- Left navbar links -->
-    <ul class="navbar-nav">
-        {# Below 992px AdminLTE hides the sidebar, and its own toggle with it: open it from here. #}
+<!-- Top bar -->
+<nav class="main-header">
+    <!-- Left: menu button (small screens), back link and the object's name -->
+    <ul class="navbar-nav list-unstyled mb-0">
+        {# Below 992px the navigation rail is hidden: open it from here. #}
         <li class="nav-item d-lg-none">
             <a class="nav-link" data-widget="pushmenu" href="#" role="button" aria-label="{% translate 'Menu' %}">
                 <i class="fas fa-bars"></i>
             </a>
         </li>
         {% if object_tile %}
-            <li class="nav-item white-shaded-nav-item">
-                <a class="nav-link font-weight-bold" href="{{ preview_page }}" 
-                role="button"><i class="fas fa-chevron-left text-primary"></i></a>
-            </li>
-            <li class="nav-item shadow-sm bg-light rounded" style="margin-left: 25px;">
-                <a class="nav-link font-weight-bold" style="color: #599cf7 !important;">
-                    {{ object_tile }}
+            <li class="nav-item">
+                <a class="nav-link" href="{{ preview_page }}" role="button" aria-label="{% translate 'Back' %}">
+                    <i class="fas fa-arrow-left"></i>
                 </a>
+            </li>
+            <li class="nav-item">
+                <span class="object-title">{{ object_tile }}</span>
             </li>
         {% endif %}
     </ul>
 
-    <!-- Right navbar links -->
-    <ul class="navbar-nav ml-auto">
-        <li class="nav-item">
-            <a href="" class="nav-link">
-                <i class="fa fa-bell"></i>
-                <span class="badge badge-danger navbar-badge">4</span>
-            </a>
-        </li>
+    <!-- Right: language and sign-out -->
+    <ul class="navbar-nav list-unstyled mb-0 ms-auto">
         {% if OTHER_LANGUAGES %}
             {% include 'layout/language_dropdown.html' %}
         {% endif %}
-        <li class="nav-item white-shaded-nav-item">
-            <form method="post" action="{% url 'authorization:logout' %}">
+        <li class="nav-item">
+            <form method="post" action="{% url 'authorization:logout' %}" class="mb-0">
                 {% csrf_token %}
-                <button type="submit" class="btn">
-                    <i class="fa fa-sign-out align-bottom"></i>
+                <button type="submit" class="btn" title="{% translate 'Logout' %}" aria-label="{% translate 'Logout' %}">
+                    <i class="fas fa-sign-out-alt"></i>
                 </button>
             </form>
         </li>

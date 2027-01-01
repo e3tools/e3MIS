@@ -31,10 +31,10 @@ CYCLE_BADGES = {"active": "success", "suspended": "warning", "closed": "secondar
 @register.simple_tag
 def task_badge(status):
     label, css = TASK_BADGES.get(status, (status, "secondary"))
-    return format_html('<span class="badge badge-{}">{}</span>', css, label)
+    return format_html('<span class="badge text-bg-{}">{}</span>', css, label)
 
 
 @register.simple_tag
 def cycle_badge(cycle):
-    return format_html('<span class="badge badge-{}">{}</span>', CYCLE_BADGES.get(cycle.status, "secondary"),
+    return format_html('<span class="badge text-bg-{}">{}</span>', CYCLE_BADGES.get(cycle.status, "secondary"),
                        cycle.get_status_display())

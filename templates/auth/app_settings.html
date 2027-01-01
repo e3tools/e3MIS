@@ -12,13 +12,13 @@
                     {% csrf_token %}
                     <div class="card-body">
                         <div class="form-group">
-                            <div class="custom-control custom-switch">
+                            <div class="form-check form-switch">
                                 <input type="checkbox"
-                                       class="custom-control-input"
+                                       class="form-check-input"
                                        id="id_show_all_activities_button"
                                        name="show_all_activities_button"
                                        {% if app_settings.show_all_activities_button %}checked{% endif %}>
-                                <label class="custom-control-label" for="id_show_all_activities_button">
+                                <label class="form-check-label" for="id_show_all_activities_button">
                                     {% translate 'Show "See all my activities" button' %}
                                 </label>
                             </div>

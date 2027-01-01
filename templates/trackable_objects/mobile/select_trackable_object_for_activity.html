@@ -111,10 +111,10 @@
                 <h4 class="card-title mb-0 text-center w-100" style="pointer-events: none;">
                     {% translate 'Submit Activity' %}
                     {% if total_pending %}
-                        <span class="badge badge-light ml-1">{{ total_pending }} {% translate 'pending' %}</span>
+                        <span class="badge text-bg-light ms-1">{{ total_pending }} {% translate 'pending' %}</span>
                     {% endif %}
                 </h4>
-                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-right" style="font-size:1.4rem;">
+                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-end" style="font-size:1.4rem;">
                     <i class="fas fa-home"></i>
                 </a>
             </div>
@@ -135,7 +135,7 @@
                             {% if total_pending %}{{ total_pending }} {% translate 'pending' %} &middot; {% endif %}{% translate 'across every object' %}
                         </div>
                     </div>
-                    <i class="fas fa-chevron-right ml-2" style="color:rgba(255,255,255,.7);"></i>
+                    <i class="fas fa-chevron-right ms-2" style="color:rgba(255,255,255,.7);"></i>
                 </a>
                 {% endif %}
 
@@ -164,21 +164,21 @@
                     {% if standalone_pending %}
                         <span class="pending-badge">{{ standalone_pending }} {% translate 'pending' %}</span>
                     {% endif %}
-                    <i class="fas fa-chevron-down ml-2 text-muted" id="global-chevron"></i>
+                    <i class="fas fa-chevron-down ms-2 text-muted" id="global-chevron"></i>
                 </a>
 
                 <!-- Global activities expandable list -->
                 <div id="global-activities-list" style="display: none; margin-bottom: 10px;">
                     {% for event in standalone_follow_up_events %}
                         <a href="{% url 'trackableobjects:mobile:standalone_follow_up_event_list' event.id %}"
-                           class="object-card ml-3" data-searchable="{{ event.name }}">
+                           class="object-card ms-3" data-searchable="{{ event.name }}">
                             <div class="object-icon-wrap" style="background: #e1bee7; width:36px; height:36px;">
                                 <i class="fas fa-clipboard-list" style="font-size:1rem; color:#8e44ad;"></i>
                             </div>
                             <div class="object-info">
                                 <div class="object-name">{{ event.name }}</div>
                             </div>
-                            <i class="fas fa-chevron-right ml-2 text-muted"></i>
+                            <i class="fas fa-chevron-right ms-2 text-muted"></i>
                         </a>
                     {% endfor %}
                 </div>
@@ -207,7 +207,7 @@
                     {% if item.pending_count %}
                         <span class="pending-badge">{{ item.pending_count }} {% translate 'pending' %}</span>
                     {% endif %}
-                    <i class="fas fa-chevron-right ml-2 text-muted"></i>
+                    <i class="fas fa-chevron-right ms-2 text-muted"></i>
                 </a>
                 {% empty %}
                 <div class="text-center text-muted py-4">

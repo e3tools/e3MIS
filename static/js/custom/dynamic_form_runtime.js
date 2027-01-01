@@ -207,7 +207,7 @@ $(document).ready(function () {
     function evaluateAllConditionalFields() {
         $('[data-conditional="true"]').each(function () {
             const $field = $(this);
-            const $formGroup = $field.closest('.form-group, .custom-file');
+            const $formGroup = $field.closest('.form-group, .mb-3');
 
             // Check if field has multiple conditions (new format)
             const conditionsData = $field.data('conditions');

@@ -1,14 +1,14 @@
 {% load i18n %}
 
 <li class="nav-item dropdown">
-    <a class="nav-link" data-toggle="dropdown" href="#">
+    <a class="nav-link" data-bs-toggle="dropdown" href="#">
         <i class="fa fa-globe"></i>
         {% get_current_language as LANGUAGE_CODE %}
         {% get_language_info for LANGUAGE_CODE as lang %}
         {% get_available_languages as LANGUAGES %}
         {% get_language_info_list for LANGUAGES as languages %} {{ lang.name_local|capfirst }}
     </a>
-    <div class="dropdown-menu dropdown-menu-lg dropdown-menu-right">
+    <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
         {% for language in languages %}
             {% if lang.code != language.code %}
                 <a class="dropdown-item language" data-language_code="{{ language.code }}" style="cursor: pointer;">

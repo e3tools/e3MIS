@@ -31,7 +31,7 @@
                     <h4 class="card-title mb-0 text-center w-100" style="pointer-events: none;">
                         {% translate 'Select Trackable Object' %}
                     </h4>
-                    <a href="{% url 'trackableobjects:mobile:index' %}" class="text-right" style="font-size:1.4rem;">
+                    <a href="{% url 'trackableobjects:mobile:index' %}" class="text-end" style="font-size:1.4rem;">
                         <i class="fas fa-home"></i>
                     </a>
                 </div>
@@ -41,7 +41,7 @@
                             {% for trackable_object in trackable_objects %}
                                 <li class="nav-item">
                                     <a href="#" class="nav-link">
-                                        <i class="fas fa-briefcase mr-3 text-warning"></i>
+                                        <i class="fas fa-briefcase me-3 text-warning"></i>
                                         <p>
                                             {{ trackable_object.name }}
                                             <i class="right fas fa-angle-left"></i>

@@ -1,5 +1,5 @@
 {% extends 'layout/base.html' %}
-{% load i18n bootstrap4 %}
+{% load i18n django_bootstrap5 %}
 
 {% block content %}
     <form method="post">
@@ -20,7 +20,7 @@
                             </select>
                             {% for error in form.commune.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
                         </div>
-                        <div class="form-row">
+                        <div class="row g-2">
                             <div class="col">{% bootstrap_field form.started_on %}</div>
                             <div class="col">{% bootstrap_field form.planned_end %}</div>
                         </div>

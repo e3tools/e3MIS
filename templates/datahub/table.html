@@ -3,7 +3,7 @@
 
 {% block custom_title %}
     <div class="col-sm-12 d-flex align-items-center">
-        <a href="{% url 'datahub:table_list' %}" class="btn btn-default mr-3"><i class="fas fa-arrow-left"></i></a>
+        <a href="{% url 'datahub:table_list' %}" class="btn btn-default me-3"><i class="fas fa-arrow-left"></i></a>
         <div class="m-0 main-title" style="color: #707070 !important;"><h2>{{ title }}</h2></div>
     </div>
 {% endblock %}
@@ -24,16 +24,16 @@
     <div class="card">
         <div class="card-header">
             <form method="get" class="form-inline">
-                <label class="mr-2 small text-muted" for="date_from">{% translate 'From' %}</label>
-                <input type="date" id="date_from" name="date_from" class="form-control form-control-sm mr-3" value="{{ filters.date_from|date:'Y-m-d' }}">
-                <label class="mr-2 small text-muted" for="date_to">{% translate 'To' %}</label>
-                <input type="date" id="date_to" name="date_to" class="form-control form-control-sm mr-3" value="{{ filters.date_to|date:'Y-m-d' }}">
-                <span class="mr-3">{% include 'datahub/_unit_filter.html' with selected=filters.unit_id %}</span>
-                <button type="submit" class="btn btn-sm btn-primary mr-2"><i class="fas fa-filter mr-1"></i>{% translate 'Filter' %}</button>
-                <a href="{% url 'datahub:table' table.slug %}" class="btn btn-sm btn-default mr-auto">{% translate 'Clear' %}</a>
-                <span class="text-muted small mr-3">{{ page.paginator.count }} {% translate 'rows' %}</span>
-                <a class="btn btn-sm btn-outline-secondary mr-1" href="{% url 'datahub:table_export' table.slug 'csv' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download mr-1"></i>CSV</a>
-                <a class="btn btn-sm btn-outline-success" href="{% url 'datahub:table_export' table.slug 'xlsx' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download mr-1"></i>Excel</a>
+                <label class="me-2 small text-muted" for="date_from">{% translate 'From' %}</label>
+                <input type="date" id="date_from" name="date_from" class="form-control form-control-sm me-3" value="{{ filters.date_from|date:'Y-m-d' }}">
+                <label class="me-2 small text-muted" for="date_to">{% translate 'To' %}</label>
+                <input type="date" id="date_to" name="date_to" class="form-control form-control-sm me-3" value="{{ filters.date_to|date:'Y-m-d' }}">
+                <span class="me-3">{% include 'datahub/_unit_filter.html' with selected=filters.unit_id %}</span>
+                <button type="submit" class="btn btn-sm btn-primary me-2"><i class="fas fa-filter me-1"></i>{% translate 'Filter' %}</button>
+                <a href="{% url 'datahub:table' table.slug %}" class="btn btn-sm btn-default me-auto">{% translate 'Clear' %}</a>
+                <span class="text-muted small me-3">{{ page.paginator.count }} {% translate 'rows' %}</span>
+                <a class="btn btn-sm btn-outline-secondary me-1" href="{% url 'datahub:table_export' table.slug 'csv' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download me-1"></i>CSV</a>
+                <a class="btn btn-sm btn-outline-success" href="{% url 'datahub:table_export' table.slug 'xlsx' %}{% if query %}?{{ query }}{% endif %}"><i class="fas fa-download me-1"></i>Excel</a>
             </form>
             {% if can_delete %}
                 {# Administrators only. Nothing is deleted here: the next page shows what would go and asks for a reason. #}
@@ -41,8 +41,8 @@
                     {% csrf_token %}
                     {# One button (Brice, 27 Dec 2026). "which" becomes "all" only when the user chose every row of the list below. #}
                     <input type="hidden" name="which" value="selected" id="delete-which">
-                    <button type="submit" class="btn btn-sm btn-outline-danger mr-3" id="delete-selected" disabled>
-                        <i class="fas fa-trash-alt mr-1"></i>{% translate 'Delete the ticked rows' %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger me-3" id="delete-selected" disabled>
+                        <i class="fas fa-trash-alt me-1"></i>{% translate 'Delete the ticked rows' %}
                     </button>
                     <span class="small text-muted" id="tick-count" data-total="{{ page.paginator.count }}"
                           data-some="{% translate 'rows ticked' %}"
@@ -58,11 +58,11 @@
         <div class="card-body p-0 data-table-box" id="data-table-box">
             <table class="table table-striped table-sm text-nowrap mb-0" style="font-size: .85rem;">
                 <thead>
-                <tr>{% for column in columns %}<th>{% if forloop.first and can_delete and rows %}<input type="checkbox" id="tick-all" class="mr-2" title="{% translate 'Select all' %}" aria-label="{% translate 'Select all' %}">{% endif %}{{ column }}</th>{% endfor %}</tr>
+                <tr>{% for column in columns %}<th>{% if forloop.first and can_delete and rows %}<input type="checkbox" id="tick-all" class="me-2" title="{% translate 'Select all' %}" aria-label="{% translate 'Select all' %}">{% endif %}{{ column }}</th>{% endfor %}</tr>
                 </thead>
                 <tbody>
                 {% for row in rows %}
-                    <tr>{% for cell in row.cells %}<td>{% if forloop.first and can_delete %}<input type="checkbox" name="ids" value="{{ row.pk }}" form="delete-form" class="mr-2 row-tick" aria-label="{% translate 'Tick this row' %}">{% endif %}{{ cell }}</td>{% endfor %}</tr>
+                    <tr>{% for cell in row.cells %}<td>{% if forloop.first and can_delete %}<input type="checkbox" name="ids" value="{{ row.pk }}" form="delete-form" class="me-2 row-tick" aria-label="{% translate 'Tick this row' %}">{% endif %}{{ cell }}</td>{% endfor %}</tr>
                 {% empty %}
                     <tr><td colspan="{{ columns|length }}" class="text-muted">{% translate 'No row for these filters.' %}</td></tr>
                 {% endfor %}

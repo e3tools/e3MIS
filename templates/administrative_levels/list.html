@@ -1,5 +1,5 @@
 {% extends 'layout/base.html' %}
-{% load static i18n bootstrap4 %}
+{% load static i18n django_bootstrap5 %}
 
 {% block content %}
     <div class="row">
@@ -11,7 +11,7 @@
                                 data-position="bottom" data-id="" data-name="" data-order="">
                             {% translate 'Add Child Level' %}
                         </button>
-                        <button type="button" class="btn btn-secondary pull-right mr-2 administrative-level-modal-show"
+                        <button type="button" class="btn btn-secondary pull-right me-2 administrative-level-modal-show"
                                 data-position="top" data-id="" data-name="" data-order="">
                             {% translate 'Add Parent Level' %}
                         </button>
@@ -39,7 +39,7 @@
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <span class="badge badge-info">{{ level.units_count }}</span>
+                                    <span class="badge text-bg-info">{{ level.units_count }}</span>
                                 </td>
                                 <td>
                                     <div class="btn-group">
@@ -75,9 +75,7 @@
             <form action="." id="administrativeLevelForm" method="post">
                 <div class="modal-header">
                     <h5 class="modal-title" id="modal-title">{% translate 'Administrative Level' %}</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="{% translate 'Close' %}">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
                 </div>
                 <div class="modal-body">
                     {% csrf_token %}
@@ -90,7 +88,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">{% translate 'Cancel' %}</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% translate 'Cancel' %}</button>
                     <input type="submit" class="btn btn-primary" value="{% translate 'Submit' %}">
                 </div>
             </form>

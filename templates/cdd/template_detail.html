@@ -4,7 +4,7 @@
 {% block content %}
     <div class="card">
         <div class="card-body">
-            <div class="float-right">
+            <div class="float-end">
                 <a class="btn btn-default" href="{% url 'cdd:template_edit' object.pk %}"><i class="fas fa-pencil-alt text-primary"></i> {% translate 'Edit' %}</a>
                 <a class="btn btn-primary" href="{% url 'cdd:phase_add' object.pk %}"><i class="fas fa-plus"></i> {% translate 'Add phase' %}</a>
             </div>
@@ -28,9 +28,9 @@
             <div class="card card-outline card-primary phase-card" data-id="{{ phase.pk }}">
                 <div class="card-header">
                     <h3 class="card-title">
-                        <i class="fas fa-grip-vertical text-muted mr-2 phase-handle" style="cursor: grab;"></i>
+                        <i class="fas fa-grip-vertical text-muted me-2 phase-handle" style="cursor: grab;"></i>
                         {% translate 'Phase' %} <span class="phase-number">{{ forloop.counter }}</span> · {{ phase.name }}
-                        {% if phase.planned_days %}<small class="text-muted ml-2">{% blocktranslate with days=phase.planned_days %}{{ days }} days planned{% endblocktranslate %}</small>{% endif %}
+                        {% if phase.planned_days %}<small class="text-muted ms-2">{% blocktranslate with days=phase.planned_days %}{{ days }} days planned{% endblocktranslate %}</small>{% endif %}
                     </h3>
                     <div class="card-tools">
                         <a class="btn btn-tool" href="{% url 'cdd:activity_add' phase.pk %}" title="{% translate 'Add activity' %}"><i class="fas fa-plus"></i> {% translate 'Activity' %}</a>
@@ -43,11 +43,11 @@
                     {% for activity in phase.activities.all %}
                         <div class="activity-block mb-3" data-id="{{ activity.pk }}">
                             <div class="d-flex align-items-center border-bottom pb-1 mb-1">
-                                <i class="fas fa-grip-vertical text-muted mr-2 activity-handle" style="cursor: grab;"></i>
-                                <strong class="mr-auto">{{ activity.name }}</strong>
+                                <i class="fas fa-grip-vertical text-muted me-2 activity-handle" style="cursor: grab;"></i>
+                                <strong class="me-auto">{{ activity.name }}</strong>
                                 <a class="btn btn-sm btn-default" href="{% url 'cdd:task_add' activity.pk %}"><i class="fas fa-plus"></i> {% translate 'Task' %}</a>
-                                <a class="btn btn-sm btn-default ml-1" href="{% url 'cdd:activity_edit' activity.pk %}" title="{% translate 'Edit' %}"><i class="fas fa-pencil-alt text-primary"></i></a>
-                                <a class="btn btn-sm btn-default ml-1" href="{% url 'cdd:node_delete' 'activity' activity.pk %}" title="{% translate 'Delete' %}"><i class="fas fa-trash text-danger"></i></a>
+                                <a class="btn btn-sm btn-default ms-1" href="{% url 'cdd:activity_edit' activity.pk %}" title="{% translate 'Edit' %}"><i class="fas fa-pencil-alt text-primary"></i></a>
+                                <a class="btn btn-sm btn-default ms-1" href="{% url 'cdd:node_delete' 'activity' activity.pk %}" title="{% translate 'Delete' %}"><i class="fas fa-trash text-danger"></i></a>
                             </div>
                             <table class="table table-sm mb-0" style="table-layout: fixed;">
                                 <thead class="small text-muted">
@@ -66,7 +66,7 @@
                                     <tr data-id="{{ task.pk }}">
                                         <td><i class="fas fa-grip-vertical text-muted task-handle" style="cursor: grab;"></i></td>
                                         <td>{{ task.name }}
-                                            {% if not task.required %}<span class="badge badge-light">{% translate 'Optional' %}</span>{% endif %}
+                                            {% if not task.required %}<span class="badge text-bg-light">{% translate 'Optional' %}</span>{% endif %}
                                             <div class="small text-muted"><code>{{ task.key }}</code></div></td>
                                         <td>{{ task.get_kind_display }}</td>
                                         <td class="text-nowrap">{% if task.planned_offset_days is not None %}{% blocktranslate with days=task.planned_offset_days %}day {{ days }}{% endblocktranslate %}{% else %}–{% endif %}</td>
@@ -88,7 +88,7 @@
                                                 <span class="text-muted">{% translate 'Marked by hand' %}</span>
                                             {% endfor %}
                                         </td>
-                                        <td class="text-right text-nowrap">
+                                        <td class="text-end text-nowrap">
                                             <a class="btn btn-sm btn-default" href="{% url 'cdd:task_edit' task.pk %}" title="{% translate 'Edit' %}"><i class="fas fa-pencil-alt text-primary"></i></a>
                                             <a class="btn btn-sm btn-default" href="{% url 'cdd:node_delete' 'task' task.pk %}" title="{% translate 'Delete' %}"><i class="fas fa-trash text-danger"></i></a>
                                         </td>

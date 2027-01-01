@@ -847,10 +847,10 @@ $(document).ready(function () {
                 <div class="d-flex justify-content-between align-items-center">
                   <div class="flex-grow-1">
                     <strong>${index + 1}.</strong>
-                    <span class="badge badge-info">${formSource}</span>
-                    <span class="ml-1">"${condition.field_label || condition.field}"</span>
-                    <span class="badge badge-secondary ml-1">${operatorSymbol}</span>
-                    <span class="ml-1">"${condition.value}"</span>
+                    <span class="badge text-bg-info">${formSource}</span>
+                    <span class="ms-1">"${condition.field_label || condition.field}"</span>
+                    <span class="badge text-bg-secondary ms-1">${operatorSymbol}</span>
+                    <span class="ms-1">"${condition.value}"</span>
                   </div>
                   <div>
                     <button type="button" class="btn btn-sm btn-warning edit-condition-btn" data-index="${index}" title="Edit">
@@ -1158,15 +1158,15 @@ $(document).ready(function () {
                 const radioId = `identifierRadio_${fieldName}`;
                 const checked = this.identifierField === fieldName ? 'checked' : '';
                 identifierHtml = `
-                    <div class="custom-control custom-radio">
-                      <input type="radio" id="${radioId}" ${checked} name="identifier_field" class="custom-control-input" value="${fieldName}">
-                      <label class="custom-control-label" for="${radioId}">Use as identifier</label>
+                    <div class="form-check">
+                      <input type="radio" id="${radioId}" ${checked} name="identifier_field" class="form-check-input" value="${fieldName}">
+                      <label class="form-check-label" for="${radioId}">Use as identifier</label>
                     </div>`;
             }
 
             // Move buttons
             const moveButtonsHtml = totalFields > 1 ? `
-                <div class="btn-group btn-group-sm mr-1">
+                <div class="btn-group btn-group-sm me-1">
                   <button type="button" class="btn btn-secondary move-up-btn" data-field-name="${fieldName}"
                     ${fieldIndex === 0 ? 'disabled' : ''} title="Move Up">
                     <i class="fas fa-arrow-up"></i>
@@ -1189,7 +1189,7 @@ $(document).ready(function () {
                     ${help ? `<small class="text-muted d-block">${help}</small>` : ""}
                   </div>
                   <div class="d-flex align-items-center">
-                    ${identifierHtml ? `<div class="mr-2">${identifierHtml}</div>` : ""}
+                    ${identifierHtml ? `<div class="me-2">${identifierHtml}</div>` : ""}
                     ${moveButtonsHtml}
                     <div class="btn-group btn-group-sm">
                       <button type="button" class="btn btn-secondary duplicate-field-btn" data-field-name="${fieldName}" title="Duplicate">

@@ -1,4 +1,4 @@
-{% load bootstrap4 static i18n %}
+{% load django_bootstrap5 static i18n %}
 
 <!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/html">
@@ -9,45 +9,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
     <meta name="description" content=""/>
     <meta name="author" content=""/>
-    <meta name="msapplication-TileColor" content="#da532c">
+    <meta name="theme-color" content="#006A62">
     <title>{% translate 'Log in' %}</title>
 
-    <!-- Google Font: Source Sans Pro -->
-    <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback"/>
-    <!-- Font Awesome -->
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap5/bootstrap.min.css' %}"/>
     <link rel="stylesheet" href="{% static 'AdminLTE/plugins/fontawesome-free/css/all.min.css' %}"/>
-    <!-- icheck bootstrap -->
-    <link rel="stylesheet" href="{% static 'AdminLTE/plugins/icheck-bootstrap/icheck-bootstrap.min.css' %}"/>
-    <!-- Theme style -->
-    <link rel="stylesheet" href="{% static 'AdminLTE/dist/css/adminlte.css' %}"/>
-    <link href="{% static 'css/fonts.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/m3-tokens.css' %}"/>
+    <link rel="stylesheet" href="{% static 'css/m3-icons.css' %}"/>
+    <link rel="stylesheet" href="{% static 'css/material.css' %}"/>
 </head>
-<style>
-    .structure_name {
-        font-size: 22px; /* Taille de police plus grande */
-        font-weight: 500;
-        color: #196A62;
-        margin-bottom: 0px; /* Espace en dessous */
-        line-height: 1.2; /* Pour espacer les lignes */
-    }
-
-</style>
+<body class="login-page">
+{% if OTHER_LANGUAGES %}
+    <nav class="main-header">
+        <ul class="navbar-nav list-unstyled mb-0 ms-auto">
+            {% include 'layout/language_dropdown.html' %}
+        </ul>
+    </nav>
+{% endif %}
 
 <div class="structure_name">
     <small>Programme d’urgence de renforcement</small><br>
     <small>de la résilience et de la sécurité</small><br>
     <small>des communautés</small>
 </div>
-<body class="hold-transition login-page">
-{% if OTHER_LANGUAGES %}
-    <nav class="main-header navbar navbar-expand">
-        <ul class="navbar-nav ml-auto">
-            {% include 'layout/language_dropdown.html' %}
-        </ul>
-    </nav>
-{% endif %}
-
 <div class="login-box">
     <div class="card">
         <div class="card-body login-card-body">
@@ -63,7 +47,7 @@
                 {% bootstrap_field form.password %}
                 <div class="row">
                     <div class="col-12">
-                        <button type="submit" class="btn btn-primary btn-block">
+                        <button type="submit" class="btn btn-primary w-100">
                             {% translate "Log in" %}
                         </button>
                     </div>
@@ -75,10 +59,9 @@
 
 <!-- jQuery -->
 <script src="{% static 'AdminLTE/plugins/jquery/jquery.min.js' %}"></script>
-<!-- Bootstrap 4 -->
-<script src="{% static 'AdminLTE/plugins/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-<!-- AdminLTE App -->
-<script src="{% static 'AdminLTE/dist/js/adminlte.js' %}"></script>
+<!-- Bootstrap 5 -->
+<script src="{% static 'vendor/bootstrap5/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/bootstrap-jquery-bridge.js' %}"></script>
 <!-- Django Translation -->
 <script src="{% static 'js/setLanguajeDjangoTranslation.js' %}"></script>
 </body>

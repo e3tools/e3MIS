@@ -1,5 +1,5 @@
 {% extends 'layout/base.html' %}
-{% load i18n bootstrap4 %}
+{% load i18n django_bootstrap5 %}
 
 {% block content %}
     <form method="post">
@@ -24,7 +24,7 @@
                             <div class="border rounded p-2 mb-2">
                                 {% for hidden in subform.hidden_fields %}{{ hidden }}{% endfor %}
                                 {% bootstrap_field subform.form %}
-                                <div class="form-row">
+                                <div class="row g-2">
                                     <div class="col">{% bootstrap_field subform.min_count %}</div>
                                     <div class="col">{% bootstrap_field subform.required %}</div>
                                     {% if subform.instance.pk %}<div class="col">{% bootstrap_field subform.DELETE %}</div>{% endif %}

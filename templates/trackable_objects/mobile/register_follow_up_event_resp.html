@@ -1,12 +1,12 @@
 {% extends 'subprojects/mobile/layout/mobile_base.html' %}
-{% load static i18n custom_tags bootstrap4 %}
+{% load static i18n custom_tags django_bootstrap5 %}
 
 {% block content %}
 <div class="row justify-content-center">
     <div class="col-12">
         {% if success %}
             <div class="alert alert-success text-center mt-5 mb-4 p-4 fs-5" role="alert" style="border-radius: 16px;">
-                <i class="fas fa-check-circle mr-2"></i>
+                <i class="fas fa-check-circle me-2"></i>
                 {% translate "Form saved successfully!" %}
             </div>
         {% else %}
@@ -19,7 +19,7 @@
                     <h4 class="card-title mb-0 text-center w-100" style="pointer-events: none;">
                         {% if trackable_object_instance %}{{ trackable_object_instance.trackable_object.name }} - {% endif %}{{ follow_up_event.name }}
                     </h4>
-                    <a href="{% url 'trackableobjects:mobile:index' %}" class="text-right" style="font-size:1.4rem;">
+                    <a href="{% url 'trackableobjects:mobile:index' %}" class="text-end" style="font-size:1.4rem;">
                         <i class="fas fa-home"></i>
                     </a>
                 </div>
@@ -28,19 +28,19 @@
                         {% csrf_token %}
                         {% for field in custom_form %}
                             {% if field.field.widget.input_type == "file" %}
-                                {% bootstrap_field field form_group_class="custom-file" label_class="custom-file-label" %}
+                                {% bootstrap_field field wrapper_class="mb-3" label_class="form-label" %}
                             {% else %}
                                 {% bootstrap_field field %}
                             {% endif %}
                         {% endfor %}
                         <div class="d-flex justify-content-end mt-3">
                             <a href="{{ back_url }}"
-                               class="btn btn-outline-secondary btn-lg mr-2">
-                                <i class="fas fa-times mr-1"></i>
+                               class="btn btn-outline-secondary btn-lg me-2">
+                                <i class="fas fa-times me-1"></i>
                                 {% translate 'Cancel' %}
                             </a>
                             <button type="submit" class="btn btn-primary btn-lg">
-                                <i class="fas fa-save mr-1"></i>
+                                <i class="fas fa-save me-1"></i>
                                 {% translate 'Save' %}
                             </button>
                         </div>

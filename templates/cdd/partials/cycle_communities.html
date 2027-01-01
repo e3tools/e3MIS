@@ -1,14 +1,14 @@
 {% load i18n %}
 {% for unit, active in rows %}
-    <div class="custom-control custom-checkbox">
+    <div class="form-check">
         {% if active %}
-            <input type="checkbox" class="custom-control-input" id="community-{{ unit.pk }}" disabled>
-            <label class="custom-control-label text-muted" for="community-{{ unit.pk }}">{{ unit.name }}
+            <input type="checkbox" class="form-check-input" id="community-{{ unit.pk }}" disabled>
+            <label class="form-check-label text-muted" for="community-{{ unit.pk }}">{{ unit.name }}
                 <small>({% blocktranslate with number=active.number %}cycle {{ number }} active{% endblocktranslate %})</small></label>
         {% else %}
-            <input type="checkbox" class="custom-control-input community-box" name="communities" value="{{ unit.pk }}"
+            <input type="checkbox" class="form-check-input community-box" name="communities" value="{{ unit.pk }}"
                    id="community-{{ unit.pk }}" {% if unit.pk|stringformat:'s' in chosen %}checked{% endif %}>
-            <label class="custom-control-label" for="community-{{ unit.pk }}">{{ unit.name }}</label>
+            <label class="form-check-label" for="community-{{ unit.pk }}">{{ unit.name }}</label>
         {% endif %}
     </div>
 {% empty %}

@@ -49,8 +49,8 @@
                                         <!-- Trigger inside the group -->
                                         <button type="button"
                                                 class="btn btn-default btn-flat"
-                                                data-toggle="modal"
-                                                data-target="#confirmDeleteModal"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#confirmDeleteModal"
                                                 data-url="{% url 'trackableobjects:trackable_object_delete' trackable_object.pk %}"
                                                 data-name="{{ trackable_object.name }}"
                                                 title="Delete">
@@ -78,9 +78,7 @@
 
                 <div class="modal-header">
                     <h5 class="modal-title" id="confirmDeleteLabel">Confirm deletion</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <div class="modal-body">
@@ -88,7 +86,7 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
                     <form method="post" action="" class="d-inline">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-danger">Delete</button>

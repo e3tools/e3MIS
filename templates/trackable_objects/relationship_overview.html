@@ -66,12 +66,12 @@
                 <div class="card-header p-0 border-bottom-0">
                     <ul class="nav nav-tabs" id="relationship-tabs" role="tablist">
                         <li class="nav-item">
-                            <a class="nav-link active" data-toggle="tab" href="#tab-objects" role="tab">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#tab-objects" role="tab">
                                 {% translate "By Trackable Object" %}
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#tab-events" role="tab">
+                            <a class="nav-link" data-bs-toggle="tab" href="#tab-events" role="tab">
                                 {% translate "By Follow-up Event" %}
                             </a>
                         </li>
@@ -100,7 +100,7 @@
                                                 hx-swap="innerHTML">
                                                 <td><code>{{ trackable_object.display_id }}</code></td>
                                                 <td>
-                                                    <i class="fas {{ trackable_object.icon }} mr-1"
+                                                    <i class="fas {{ trackable_object.icon }} me-1"
                                                        style="color: {{ trackable_object.color_solid }};"></i>
                                                     {{ trackable_object.name }}
                                                 </td>
@@ -143,21 +143,21 @@
                                                 <td>{{ event.name }}</td>
                                                 <td>
                                                     {% if event.is_active %}
-                                                        <span class="badge badge-success">{% translate "Active" %}</span>
+                                                        <span class="badge text-bg-success">{% translate "Active" %}</span>
                                                     {% else %}
-                                                        <span class="badge badge-secondary">{% translate "Inactive" %}</span>
+                                                        <span class="badge text-bg-secondary">{% translate "Inactive" %}</span>
                                                     {% endif %}
                                                 </td>
                                                 <td>
                                                     {% if event.is_one_off %}
-                                                        <span class="badge badge-info">{% translate "One-off" %}</span>
+                                                        <span class="badge text-bg-info">{% translate "One-off" %}</span>
                                                     {% else %}
-                                                        <span class="badge badge-primary">{% translate "Recurring" %}</span>
+                                                        <span class="badge text-bg-primary">{% translate "Recurring" %}</span>
                                                     {% endif %}
                                                 </td>
                                                 <td>
                                                     {% if event.object_count == 0 %}
-                                                        <span class="badge badge-light">{% translate "Standalone" %}</span>
+                                                        <span class="badge text-bg-light">{% translate "Standalone" %}</span>
                                                     {% else %}
                                                         {{ event.object_count }}
                                                     {% endif %}
@@ -196,9 +196,9 @@
                 <div class="card-body">
                     <strong>{% translate "Legend" %}:</strong>
                     <code>#id</code> {% translate "is the database ID" %} &middot;
-                    <span class="badge badge-success">{% translate "Active" %}</span> {% translate "event accepts new responses" %} &middot;
-                    <span class="badge badge-info">{% translate "One-off" %}</span> {% translate "submitted at most once per instance" %} &middot;
-                    <span class="badge badge-primary">{% translate "Recurring" %}</span> {% translate "can be submitted repeatedly" %} &middot;
+                    <span class="badge text-bg-success">{% translate "Active" %}</span> {% translate "event accepts new responses" %} &middot;
+                    <span class="badge text-bg-info">{% translate "One-off" %}</span> {% translate "submitted at most once per instance" %} &middot;
+                    <span class="badge text-bg-primary">{% translate "Recurring" %}</span> {% translate "can be submitted repeatedly" %} &middot;
                     {% translate "click a row to load its related IDs in the panel on the right" %}.
                 </div>
             </div>
@@ -240,7 +240,7 @@
 
             let activeTable = objectsTable;
 
-            $('#relationship-tabs a[data-toggle="tab"]').on('shown.bs.tab', function (event) {
+            $('#relationship-tabs a[data-bs-toggle="tab"]').on('shown.bs.tab', function (event) {
                 activeTable = $(event.target).attr('href') === '#tab-events' ? eventsTable : objectsTable;
                 activeTable.columns.adjust().draw(false);
             });

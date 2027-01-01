@@ -5,20 +5,20 @@
     <div class="card">
         <div class="card-header">
             <form method="get" class="form-inline">
-                <select name="commune" class="form-control mr-2 mb-2 select2" style="min-width: 200px;">
+                <select name="commune" class="form-control me-2 mb-2 select2" style="min-width: 200px;">
                     <option value="">{% translate 'All communes' %}</option>
                     {% for commune in communes %}<option value="{{ commune.pk }}" {% if selected.commune == commune.pk|stringformat:'s' %}selected{% endif %}>{{ commune.name }}</option>{% endfor %}
                 </select>
-                <select name="status" class="form-control mr-2 mb-2">
+                <select name="status" class="form-control me-2 mb-2">
                     <option value="">{% translate 'All statuses' %}</option>
                     {% for value, label in statuses %}<option value="{{ value }}" {% if selected.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
                 </select>
-                <select name="template" class="form-control mr-2 mb-2">
+                <select name="template" class="form-control me-2 mb-2">
                     <option value="">{% translate 'All cycles' %}</option>
                     {% for template in templates %}<option value="{{ template.pk }}" {% if selected.template == template.pk|stringformat:'s' %}selected{% endif %}>{{ template.name }}</option>{% endfor %}
                 </select>
                 <button class="btn btn-default mb-2" type="submit"><i class="fas fa-filter"></i> {% translate 'Filter' %}</button>
-                <a class="btn btn-primary mb-2 ml-auto" href="{% url 'cdd:cycle_start' %}{% if selected.commune %}?commune={{ selected.commune }}{% endif %}"><i class="fas fa-play"></i> {% translate 'Start cycles' %}</a>
+                <a class="btn btn-primary mb-2 ms-auto" href="{% url 'cdd:cycle_start' %}{% if selected.commune %}?commune={{ selected.commune }}{% endif %}"><i class="fas fa-play"></i> {% translate 'Start cycles' %}</a>
             </form>
         </div>
         <div class="card-body table-responsive">
@@ -50,9 +50,9 @@
                             </td>
                             <td>{{ row.phase.name|default:'–' }}</td>
                             <td class="small">
-                                {% if state.overdue_count %}<span class="badge badge-danger">{% blocktranslate count counter=state.overdue_count %}{{ counter }} overdue task{% plural %}{{ counter }} overdue tasks{% endblocktranslate %}</span>{% endif %}
-                                {% if state.inactive %}<span class="badge badge-warning">{% blocktranslate with days=state.idle_days %}No activity for {{ days }} days{% endblocktranslate %}</span>{% endif %}
-                                {% if state.closed_without_form_count %}<span class="badge badge-light">{% blocktranslate count counter=state.closed_without_form_count %}{{ counter }} closed without form{% plural %}{{ counter }} closed without form{% endblocktranslate %}</span>{% endif %}
+                                {% if state.overdue_count %}<span class="badge text-bg-danger">{% blocktranslate count counter=state.overdue_count %}{{ counter }} overdue task{% plural %}{{ counter }} overdue tasks{% endblocktranslate %}</span>{% endif %}
+                                {% if state.inactive %}<span class="badge text-bg-warning">{% blocktranslate with days=state.idle_days %}No activity for {{ days }} days{% endblocktranslate %}</span>{% endif %}
+                                {% if state.closed_without_form_count %}<span class="badge text-bg-light">{% blocktranslate count counter=state.closed_without_form_count %}{{ counter }} closed without form{% plural %}{{ counter }} closed without form{% endblocktranslate %}</span>{% endif %}
                             </td>
                             <td class="small">{% for user in cycle.facilitators.all %}{{ user }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-danger">{% translate 'None' %}</span>{% endfor %}</td>
                         </tr>

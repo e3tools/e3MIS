@@ -1,9 +1,9 @@
 {% extends 'layout/base.html' %}
-{% load static bootstrap4 i18n custom_tags %}
+{% load static django_bootstrap5 i18n custom_tags %}
 
 {% block custom_title %}
     <div class="col-sm-12 d-flex align-items-center">
-        <a href="{% url 'trackableobjects:trackable_object_list' %}" class="btn btn-default mr-3">
+        <a href="{% url 'trackableobjects:trackable_object_list' %}" class="btn btn-default me-3">
             <i class="fas fa-arrow-left"></i>
         </a>
         <div class="m-0 main-title" style="color: #707070 !important;"><h2>{{ title | safe }}</h2></div>
@@ -25,16 +25,16 @@
                 <div class="row">
 
                     <!-- Form name input -->
-                    {% bootstrap_field form.name form_group_class="form-group col-md-6 col-12" %}
+                    {% bootstrap_field form.name wrapper_class="form-group col-md-6 col-12" %}
 
                     <!-- Form groups input -->
-                    {% bootstrap_field form.groups form_group_class="form-group col-md-6 col-12" %}
+                    {% bootstrap_field form.groups wrapper_class="form-group col-md-6 col-12" %}
 
                 </div>
                 <div class="row">
 
                     <!-- Form description input -->
-                    {% bootstrap_field form.description form_group_class="form-group col-md-6 col-12" %}
+                    {% bootstrap_field form.description wrapper_class="form-group col-md-6 col-12" %}
 
                 </div>
 
@@ -43,7 +43,7 @@
                     <div class="col-md-8">
                         <div class="card card-outline card-secondary mb-3">
                             <div class="card-header">
-                                <h3 class="card-title"><i class="fas fa-palette mr-1"></i> {% translate 'Icon & Color' %}</h3>
+                                <h3 class="card-title"><i class="fas fa-palette me-1"></i> {% translate 'Icon & Color' %}</h3>
                             </div>
                             <div class="card-body">
                                 <!-- Color Swatch Picker -->
@@ -67,12 +67,12 @@
                                 <div class="form-group">
                                     <label>{% translate 'Icon' %}</label>
                                     <div class="d-flex align-items-center">
-                                        <div id="icon-preview-wrap" class="d-flex align-items-center justify-content-center mr-3"
+                                        <div id="icon-preview-wrap" class="d-flex align-items-center justify-content-center me-3"
                                              style="width:48px; height:48px; border-radius:10px; background:#eceff1;">
                                             <i id="icon-preview-glyph" class="fas {{ form.icon.value|default:'fa-cube' }}" style="font-size:1.5rem; color:#546e7a;"></i>
                                         </div>
-                                        <button type="button" class="btn btn-outline-secondary btn-sm" data-toggle="modal" data-target="#iconPickerModal">
-                                            <i class="fas fa-search mr-1"></i> {% translate 'Change Icon' %}
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#iconPickerModal">
+                                            <i class="fas fa-search me-1"></i> {% translate 'Change Icon' %}
                                         </button>
                                     </div>
                                     {{ form.icon }}
@@ -89,15 +89,15 @@
                             </div>
                             <div class="card-body text-center">
                                 <div id="mobile-preview-card" class="d-flex align-items-center p-3 rounded" style="background:#f4f6f8;">
-                                    <div id="preview-icon-wrap" class="d-flex align-items-center justify-content-center mr-3"
+                                    <div id="preview-icon-wrap" class="d-flex align-items-center justify-content-center me-3"
                                          style="width:44px; height:44px; border-radius:10px; background:#eceff1; flex-shrink:0;">
                                         <i id="preview-icon-glyph" class="fas {{ form.icon.value|default:'fa-cube' }}" style="font-size:1.3rem; color:#546e7a;"></i>
                                     </div>
-                                    <div class="text-left flex-grow-1">
+                                    <div class="text-start flex-grow-1">
                                         <strong id="preview-name">{{ form.name.value|default:'Object Name' }}</strong>
                                         <div class="text-muted" style="font-size:.8rem;">0 {% translate 'instances' %}</div>
                                     </div>
-                                    <span class="badge badge-warning" style="font-size:.7rem;">0 {% translate 'pending' %}</span>
+                                    <span class="badge text-bg-warning" style="font-size:.7rem;">0 {% translate 'pending' %}</span>
                                 </div>
                             </div>
                         </div>
@@ -111,7 +111,7 @@
                     <button type="button" class="btn btn-sm btn-primary mb-2" id="add-page-btn" disabled>
                         <i class="fas fa-plus"></i> Add Page
                     </button>
-                    <button type="button" class="btn btn-sm btn-success mb-2 ml-2" id="add-text-field">
+                    <button type="button" class="btn btn-sm btn-success mb-2 ms-2" id="add-text-field">
                         <i class="fas fa-plus"></i> Add Field to Selected Page
                     </button>
 
@@ -143,9 +143,7 @@
 
                 <div class="modal-header bg-primary">
                     <h5 class="modal-title" id="addFieldModalLabel">Add New Field</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
                 <div class="modal-body">
@@ -191,7 +189,7 @@
                     <!-- Enum Display Options (show only for enum type) -->
                     <div class="form-group" id="enum-display-group" style="display: none;">
                         <label>Display as</label><br>
-                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                        <div class="btn-group btn-group-toggle" data-bs-toggle="buttons">
                             <label class="btn btn-outline-primary active" id="btn-enum-select">
                                 <input type="radio" name="enum-display-options" value="select" checked> Dropdown
                             </label>
@@ -203,7 +201,7 @@
                     <!-- Multi Display Options (show only for multi type) -->
                     <div class="form-group" id="multi-display-group" style="display: none;">
                         <label>Display as</label><br>
-                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                        <div class="btn-group btn-group-toggle" data-bs-toggle="buttons">
                             <label class="btn btn-outline-primary active" id="btn-multi-select">
                                 <input type="radio" name="multi-display-options" value="select" checked> Multiselect
                             </label>
@@ -214,7 +212,7 @@
                     </div>
                     <div class="form-group">
                         <label>Is this field required?</label><br>
-                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                        <div class="btn-group btn-group-toggle" data-bs-toggle="buttons">
                             <label class="btn btn-outline-danger" id="btn-required-no">
                                 <input type="radio" name="required-options" value="no"> No
                             </label>
@@ -227,7 +225,7 @@
                     <!-- Text Display Options (show only for string type) -->
                     <div class="form-group" id="text-display-group" style="display: none;">
                         <label>Display as</label><br>
-                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                        <div class="btn-group btn-group-toggle" data-bs-toggle="buttons">
                             <label class="btn btn-outline-primary active" id="btn-text-input">
                                 <input type="radio" name="text-display-options" value="input" checked> Text Input
                             </label>
@@ -238,7 +236,7 @@
                     </div>
                     <!-- Text Field Restrictions (show only for string type) -->
                     <div class="form-group" id="text-restrictions-group" style="display: none;">
-                        <label class="font-weight-bold">Text Restrictions</label>
+                        <label class="fw-bold">Text Restrictions</label>
                         <div class="row">
                             <div class="col-md-6">
                                 <label for="min-length-input">Min Length</label>
@@ -256,7 +254,7 @@
                     <!-- Number Display Options (show only for number type) -->
                     <div class="form-group" id="number-display-group" style="display: none;">
                         <label>Number Type</label><br>
-                        <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                        <div class="btn-group btn-group-toggle" data-bs-toggle="buttons">
                             <label class="btn btn-outline-primary active" id="btn-number-integer">
                                 <input type="radio" name="number-display-options" value="integer" checked> Integer
                             </label>
@@ -267,7 +265,7 @@
                     </div>
                     <!-- Number Field Restrictions (show only for number/integer type) -->
                     <div class="form-group" id="number-restrictions-group" style="display: none;">
-                        <label class="font-weight-bold">Number Restrictions</label>
+                        <label class="fw-bold">Number Restrictions</label>
                         <div class="row">
                             <div class="col-md-6">
                                 <label for="min-number-input">Min Value</label>
@@ -284,7 +282,7 @@
 
                     <!-- Date Field Restrictions (show only for date type) -->
                     <div class="form-group" id="date-restrictions-group" style="display: none;">
-                        <label class="font-weight-bold">Date Restrictions</label>
+                        <label class="fw-bold">Date Restrictions</label>
                         <div class="row">
                             <div class="col-md-6">
                                 <label for="min-date-input">Min Date</label>
@@ -301,7 +299,7 @@
 
                     <!-- Trackable Object Restrictions (show only for trackable_object type) -->
                     <div class="form-group" id="trackable-object-restrictions-group" style="display: none;">
-                        <label class="font-weight-bold">Trackable Object Restrictions</label>
+                        <label class="fw-bold">Trackable Object Restrictions</label>
                         <div class="row">
                             <div class="col-md-6 form-group">
                                 <label for="trackable-object-restriction-input">Type</label>
@@ -313,7 +311,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label>Pull only from assigned administrative levels?</label><br>
-                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                <div class="btn-group btn-group-toggle" data-bs-toggle="buttons">
                                     <label class="btn btn-outline-danger" id="btn-trackable-object-adm-lvl-no">
                                         <input type="radio" name="trackable-objects-options" value="no"> No
                                     </label>
@@ -327,11 +325,11 @@
                     
                     <!-- Administrative Level Restrictions (show only for administrative_level type) -->
                     <div class="form-group" id="admin-level-restrictions-group" style="display: none;">
-                        <label class="font-weight-bold">Administrative Level Restrictions</label>
+                        <label class="fw-bold">Administrative Level Restrictions</label>
                         <div class="row">
                             <div class="col-md-4">
                                 <label>Pull only from assigned administrative levels?</label><br>
-                                <div class="btn-group btn-group-toggle" data-toggle="buttons">
+                                <div class="btn-group btn-group-toggle" data-bs-toggle="buttons">
                                     <label class="btn btn-outline-danger" id="btn-admin-level-restriction-no">
                                         <input type="radio" name="admin-level-options" value="no"> No
                                     </label>
@@ -355,9 +353,9 @@
 
                     <!-- Conditional Display -->
                     <div class="form-group">
-                        <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input" id="enable-conditional">
-                            <label class="custom-control-label font-weight-bold" for="enable-conditional">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="enable-conditional">
+                            <label class="form-check-label fw-bold" for="enable-conditional">
                                 <i class="fas fa-eye"></i> Conditional Display
                             </label>
                             <small class="form-text text-muted">Show this field only when another field meets a
@@ -434,7 +432,7 @@
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="button" class="btn btn-primary" id="save-field-btn">Add Field</button>
                 </div>
 
@@ -446,17 +444,17 @@
         <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
             <div class="modal-content">
                 <div class="modal-header bg-secondary">
-                    <h5 class="modal-title"><i class="fas fa-icons mr-1"></i> {% translate 'Choose an Icon' %}</h5>
-                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                    <h5 class="modal-title"><i class="fas fa-icons me-1"></i> {% translate 'Choose an Icon' %}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <input type="text" class="form-control mb-3" id="icon-search-input" placeholder="{% translate 'Search icons...' %}">
                     <ul class="nav nav-tabs mb-3" id="icon-tabs">
                         <li class="nav-item">
-                            <a class="nav-link active" data-toggle="tab" href="#icons-recommended">{% translate 'Recommended' %}</a>
+                            <a class="nav-link active" data-bs-toggle="tab" href="#icons-recommended">{% translate 'Recommended' %}</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#icons-all">{% translate 'All Icons' %}</a>
+                            <a class="nav-link" data-bs-toggle="tab" href="#icons-all">{% translate 'All Icons' %}</a>
                         </li>
                     </ul>
                     <div class="tab-content" style="max-height:350px; overflow-y:auto;">

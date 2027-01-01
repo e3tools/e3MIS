@@ -14,7 +14,7 @@
                 <h4 class="card-title mb-0 text-center w-100" style="pointer-events: none;">
                     {% translate 'Register' %}
                 </h4>
-                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-right" style="font-size:1.4rem;">
+                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-end" style="font-size:1.4rem;">
                     <i class="fas fa-home"></i>
                 </a>
             </div>
@@ -22,11 +22,11 @@
                 {% if trackable_objects %}
                     {% for trackable_object in trackable_objects %}
                         <a href="{% url 'trackableobjects:mobile:trackable_object_instance_registration_list' trackable_object.id %}"
-                           class="btn btn-block btn-default text-left d-flex align-items-center"
+                           class="btn w-100 btn-default text-start d-flex align-items-center"
                            style="font-size: 1.15rem;">
-                            <i class="fas fa-file-contract nav-icon text-warning mr-3"></i>
+                            <i class="fas fa-file-contract nav-icon text-warning me-3"></i>
                             <span class="btn-label flex-grow-1">{{ trackable_object.name }} Form</span>
-                            <i class="fas fa-chevron-right ml-2"></i>
+                            <i class="fas fa-chevron-right ms-2"></i>
                         </a>
                     {% endfor %}
                 {% else %}

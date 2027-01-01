@@ -155,9 +155,9 @@
                 </a>
                 <h4 class="card-title mb-0 text-center w-100" style="pointer-events: none;">
                     {% translate 'My Activities' %}
-                    <span class="badge badge-light ml-1" id="visible-count">{{ total_count }}</span>
+                    <span class="badge text-bg-light ms-1" id="visible-count">{{ total_count }}</span>
                 </h4>
-                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-right" style="font-size:1.4rem;">
+                <a href="{% url 'trackableobjects:mobile:index' %}" class="text-end" style="font-size:1.4rem;">
                     <i class="fas fa-home"></i>
                 </a>
             </div>
@@ -232,7 +232,7 @@
                         {% elif activity.response_count %}
                             <span class="count-badge-sm">{{ activity.response_count }}</span>
                         {% endif %}
-                        <i class="fas fa-chevron-right ml-2 text-muted"></i>
+                        <i class="fas fa-chevron-right ms-2 text-muted"></i>
                     </a>
                     {% empty %}
                     <div class="text-center text-muted py-4">
